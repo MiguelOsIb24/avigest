@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Alimentación</title>
+</head>
+<body>
+    {% extends "base.html" %}
+
+{% block content %}
+<div class="table table-striped mt-4">
+    <h1 class="text-center">Gestión de Alimentación para {{ lote.nombre }}</h1>
+    <table class="table table-striped mt-4">
+        <thead class="table-primary">
+            <tr>
+                <th>Fecha</th>
+                <th>Cantidad de Alimento (kg)</th>
+                <th>Tipo</th>
+                <th>Observaciones</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for alimentacion in alimentaciones %}
+            <tr>
+                <td>{{ alimentacion.fecha }}</td>
+                <td>{{ alimentacion.cantidad_alimento }}</td>
+                <td>{{ alimentacion.tipo or 'No especificado' }}</td>
+                <td>{{ alimentacion.observaciones or 'Sin observaciones' }}</td>
+                <td>
+                    <!-- Botón Editar -->
+                    <a href="{{ url_for('alimentacion.editar_alimentacion', alimentacion_id=alimentacion.id) }}" class="btn btn-warning btn-sm">Editar</a>
+                    
+                    <!-- Botón Eliminar -->
+                    <form method="POST" action="{{ url_for('alimentacion.eliminar_alimentacion', alimentacion_id=alimentacion.id) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('¿Estás seguro de eliminar este registro?')">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center">No hay registros de alimentación.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <!-- Botón para añadir un nuevo registro de alimentación -->
+    <a href="{{ url_for('alimentacion.registrar_alimentacion', lote_id=lote.id) }}" class="btn btn-primary">Añadir Alimentación</a>
+    <a href="{{ url_for('alimentacion.seleccionar_lote') }}" class="btn btn-secondary">Volver</a>
+</div>
+
+{% endblock %}
+
+</body>
+</html>

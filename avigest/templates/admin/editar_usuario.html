@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <h1>Editar Usuario</h1>
+    <form method="POST" class="mt-4">
+        <div class="mb-3">
+            <label for="nombre_usuario" class="form-label">Nombre de Usuario</label>
+            <input type="text" name="nombre_usuario" id="nombre_usuario" value="{{ usuario.nombre_usuario }}"
+                class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label for="rol" class="form-label">Rol</label>
+            <select name="rol" id="rol" class="form-select" required>
+                <option value="administrador" {% if usuario.rol=='administrador' %}selected{% endif %}>Administrador
+                </option>
+                <option value="empleado" {% if usuario.rol=='empleado' %}selected{% endif %}>Empleado</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-success">Guardar Cambios</button>
+    </form>
+    <a href="{{ url_for('admin.gestion_usuarios') }}" class="btn btn-secondary mt-4">Volver</a>
+
+</body>
+
+</html>

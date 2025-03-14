@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="text-center">Registrar Nuevo Usuario</h1>
+<form method="POST" class="mt-4">
+    <div class="mb-3">
+        <label for="nombre_usuario" class="form-label">Nombre de Usuario</label>
+        <input type="text" name="nombre_usuario" id="nombre_usuario" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label for="contraseña" class="form-label">Contraseña</label>
+        <input type="password" name="contraseña" id="contraseña" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label for="rol" class="form-label">Rol</label>
+        <select name="rol" id="rol" class="form-select" required>
+            <option value="administrador">Administrador</option>
+            <option value="empleado">Empleado</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-success">Registrar Usuario</button>
+</form>
+<a href="{{ url_for('admin.gestion_usuarios') }}" class="btn btn-secondary mt-3">Volver</a>
+{% endblock %}

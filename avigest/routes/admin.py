@@ -1,0 +1,143 @@
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask_login import login_required
+from avigest.extensions import db
+from avigest.models import Usuario
+from avigest.models import Lote
+from avigest.utils import role_required
+admin = Blueprint('admin', __name__)
+
+@admin.route('admin/dashboard')
+@login_required
+@role_required('administrador')
+def dashboard():
+    lotes = Lote.query.all()  # Consulta para obtener todos los lotes
+    return render_template('admin/dashboard.html', lotes=lotes)
+
+# Listar Usuarios
+@admin.route('/admin/usuarios', methods=['GET'])
+@login_required
+@role_required('administrador')
+def gestion_usuarios():
+    query = request.args.get('query')
+    if query:
+        usuarios = Usuario.query.filter(Usuario.nombre_usuario.like(f"%{query}%")).all()
+    else:
+        usuarios = Usuario.query.all()
+
+    return render_template('admin/gestion_usuarios.html', usuarios=usuarios)
+
+# Eliminar Usuario
+@admin.route('/admin/usuarios/eliminar/<int:usuario_id>', methods=['POST'])
+@login_required
+@role_required('administrador')
+def eliminar_usuario(usuario_id):
+    usuario = Usuario.query.get_or_404(usuario_id)
+    try:
+        db.session.delete(usuario)
+        db.session.commit()
+        flash('Usuario eliminado exitosamente', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error al eliminar usuario: {e}', 'danger')
+
+    return redirect(url_for('admin.gestion_usuarios'))
+
+@admin.route('/admin/usuarios/crear', methods=['GET', 'POST'])
+@login_required
+@role_required('administrador')
+def crear_usuario():
+    if request.method == 'POST':
+        nombre_usuario = request.form.get('nombre_usuario')
+        contraseña = request.form.get('contraseña')
+        rol = request.form.get('rol')
+
+        # Validar si el usuario ya existe
+        usuario_existente = Usuario.query.filter_by(nombre_usuario=nombre_usuario).first()
+        if usuario_existente:
+            flash('El nombre de usuario ya existe', 'warning')
+        else:
+            try:
+                nuevo_usuario = Usuario(
+                    nombre_usuario=nombre_usuario,
+                    rol=rol
+                )
+                nuevo_usuario.set_password(contraseña)  # Hashear la contraseña
+                db.session.add(nuevo_usuario)
+                db.session.commit()
+                flash('Usuario creado exitosamente', 'success')
+            except Exception as e:
+                db.session.rollback()
+                flash(f'Error al crear usuario: {e}', 'danger')
+
+        return redirect(url_for('admin.gestion_usuarios'))
+    
+    return render_template('admin/crear_usuario.html')
+
+@admin.route('/admin/usuarios/cambiar_estado/<int:usuario_id>', methods=['POST'])
+@login_required
+@role_required('administrador')
+def cambiar_estado_usuario(usuario_id):
+    usuario = Usuario.query.get_or_404(usuario_id)
+    nuevo_estado = 'inactivo' if usuario.estado == 'activo' else 'activo'
+    usuario.estado = nuevo_estado
+
+    try:
+        db.session.commit()
+        flash(f'Usuario {usuario.nombre_usuario} cambiado a estado {nuevo_estado}', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error al cambiar estado del usuario: {e}', 'danger')
+
+    return redirect(url_for('admin.gestion_usuarios'))
+
+@admin.route('/admin/usuarios/editar/<int:usuario_id>', methods=['GET', 'POST'])
+@login_required
+@role_required('administrador')
+def editar_usuario(usuario_id):
+    usuario = Usuario.query.get_or_404(usuario_id)
+
+    if request.method == 'POST':
+        usuario.nombre_usuario = request.form.get('nombre_usuario')
+        usuario.rol = request.form.get('rol')
+
+        try:
+            db.session.commit()
+            flash('Usuario actualizado exitosamente', 'success')
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error al actualizar usuario: {e}', 'danger')
+
+        return redirect(url_for('admin.gestion_usuarios'))
+
+    return render_template('admin/editar_usuario.html', usuario=usuario)
+
+@admin.route('/admin/usuarios/cambiar_contraseña/<int:usuario_id>', methods=['GET', 'POST'])
+@login_required
+@role_required('administrador')
+def cambiar_contraseña(usuario_id):
+    usuario = Usuario.query.get_or_404(usuario_id)
+
+    if request.method == 'POST':
+        nueva_contraseña = request.form.get('contraseña')
+        confirmar_contraseña = request.form.get('confirmar_contraseña')
+
+        # Validar que ambas contraseñas coincidan
+        if nueva_contraseña != confirmar_contraseña:
+            flash('Las contraseñas no coinciden. Por favor, inténtelo de nuevo.', 'danger')
+            return render_template('admin/cambiar_contraseña.html', usuario=usuario)
+
+        # Cambiar la contraseña del usuario
+        usuario.set_password(nueva_contraseña)
+        try:
+            db.session.commit()
+            flash('Contraseña cambiada exitosamente.', 'success')
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Error al cambiar la contraseña: {e}', 'danger')
+
+        return redirect(url_for('admin.gestion_usuarios'))
+
+    return render_template('admin/cambiar_contraseña.html', usuario=usuario)
+
+
+

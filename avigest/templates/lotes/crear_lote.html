@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="text-center">Crear Nuevo Lote</h1>
+    <form method="POST">
+        <div class="mb-3">
+            <label for="codigo" class="form-label">Código del Lote</label>
+            <input type="text" name="codigo" id="codigo" class="form-control" placeholder="Ingrese el código del lote" required>
+        </div>
+        <div class="mb-3">
+            <label for="nombre" class="form-label">Nombre del Lote</label>
+            <input type="text" name="nombre" id="nombre" class="form-control" placeholder="Ingrese el nombre del lote" required>
+        </div>
+        <div class="mb-3">
+            <label for="descripcion" class="form-label">Descripción</label>
+            <textarea name="descripcion" id="descripcion" class="form-control" rows="3" placeholder="Ingrese una descripción (opcional)"></textarea>
+        </div>
+        <div class="mb-3">
+            <label for="fecha_ingreso" class="form-label">Fecha de Ingreso</label>
+            <input type="date" name="fecha_ingreso" id="fecha_ingreso" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label for="cantidad_aves" class="form-label">Cantidad de Aves</label>
+            <input type="number" name="cantidad_aves" id="cantidad_aves" class="form-control" placeholder="Ingrese la cantidad de aves" required>
+        </div>
+        <button type="submit" class="btn btn-success w-100">Crear Lote</button>
+    </form>
+</div>
+<br>
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary mt-4">Volver al Panel</a>
+{% endblock %}
+

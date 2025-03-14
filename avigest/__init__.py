@@ -1,0 +1,52 @@
+from flask import Flask, render_template
+from flask_login import LoginManager  # Importar LoginManager
+from avigest.extensions import db  # Importar db desde extensions
+
+# Registrar Blueprints
+from avigest.routes.main import main
+from avigest.routes.auth import auth
+from avigest.routes.admin import admin
+from avigest.routes.empleado import empleado
+from avigest.routes.lotes import lotes_bp
+from avigest.routes.mortalidad import mortalidad_bp
+from avigest.routes.alimentacion import alimentacion_bp
+from avigest.models import Usuario  # Importar el modelo Usuario
+
+
+def create_app():
+    app = Flask(__name__)
+    
+
+    # Configuración de la aplicación
+    app.config['SECRET_KEY'] = 'avigest1'
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:@localhost/avigest'
+    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+    # Inicializar extensiones
+    db.init_app(app)
+
+    # Configuración de Flask-Login
+    login_manager = LoginManager()
+    login_manager.init_app(app)  # Asociar Flask-Login con la app
+    login_manager.login_view = 'auth.login'  # Ruta de login para usuarios no autenticados
+    login_manager.login_message = "Por favor, inicia sesión para acceder a esta página."
+    login_manager.login_message_category = "warning"
+
+    @login_manager.user_loader
+    def load_user(user_id):
+        """Cargar el usuario desde la base de datos por ID."""
+        return Usuario.query.get(int(user_id))
+    # Registrar Blueprints
+    app.register_blueprint(main)
+    app.register_blueprint(auth, url_prefix='/auth')
+    app.register_blueprint(admin, url_prefix='/admin')
+    app.register_blueprint(empleado, url_prefix='/empleado')
+    app.register_blueprint(lotes_bp, url_prefix='/lotes')
+    app.register_blueprint(mortalidad_bp, url_prefix='/mortalidad')
+    app.register_blueprint(alimentacion_bp, url_prefix='/alimentacion')
+
+    @app.errorhandler(403)
+    def forbidden_error(e):
+        return render_template('errors/403.html'), 403
+
+    return app
