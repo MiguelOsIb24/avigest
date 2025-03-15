@@ -56,7 +56,6 @@ def registrar_alimentacion(lote_id):
 
     return render_template('registrar_alimentacion.html', lote=lote)
 
-# Editar un registro existente
 @alimentacion_bp.route('/alimentacion/editar/<int:id>', methods=['GET', 'POST'])
 @login_required
 @role_required('administrador')
@@ -64,42 +63,18 @@ def editar_alimentacion(id):
     registro = Alimentacion.query.get_or_404(id)
 
     if request.method == 'POST':
-        try:
-            # Obtener los datos del formulario
-            fecha = request.form.get('fecha')
-            cantidad_alimento = request.form.get('cantidad_alimento')
-            tipo = request.form.get('tipo', None)
-            observaciones = request.form.get('observaciones', None)
+        # Capturar datos del formulario
+        registro.fecha = request.form['fecha']
+        registro.cantidad_alimento = request.form['cantidad_alimento']
+        registro.tipo = request.form.get('tipo', None)
+        registro.observaciones = request.form.get('observaciones', None)
 
-            # Validaciones
-            if not fecha or not cantidad_alimento:
-                flash('La fecha y la cantidad de alimento son obligatorias.', 'danger')
-                return redirect(url_for('alimentacion.editar_alimentacion', id=id))
+        # Guardar cambios en la base de datos
+        db.session.commit()
+        flash('Registro de alimentación actualizado correctamente.', 'success')
+        return redirect(url_for('alimentacion.listar_alimentacion', lote_id=registro.lote_id))
 
-            if float(cantidad_alimento) <= 0:
-                flash('La cantidad de alimento debe ser mayor a cero.', 'danger')
-                return redirect(url_for('alimentacion.editar_alimentacion', id=id))
-
-            # Actualizar los datos del registro
-            registro.fecha = datetime.strptime(fecha, '%Y-%m-%d')
-            registro.cantidad_alimento = float(cantidad_alimento)
-            registro.tipo = tipo if tipo else None  # Permitir que "tipo" sea opcional
-            registro.observaciones = observaciones if observaciones else None  # Permitir que "observaciones" sea opcional
-
-            # Confirmar cambios en la base de datos
-            db.session.commit()
-            flash('Registro de alimentación actualizado correctamente.', 'success')
-            return redirect(url_for('alimentacion.listar_alimentacion', lote_id=registro.lote_id))
-
-        except ValueError:
-            flash('Error en los datos ingresados. Por favor, verifica la información.', 'danger')
-            return redirect(url_for('alimentacion.editar_alimentacion', id=id))
-
-        except Exception as e:
-            db.session.rollback()
-            flash(f'Ocurrió un error al actualizar el registro: {e}', 'danger')
-            return redirect(url_for('alimentacion.editar_alimentacion', id=id))
-
+    # Pasar 'registro' al contexto para renderizar correctamente en la plantilla
     return render_template('editar_alimentacion.html', registro=registro)
 
 
