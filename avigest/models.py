@@ -22,22 +22,7 @@ class Usuario(db.Model, UserMixin):
     @property
     def is_active(self):
         return self.estado == 'activo'
-# class Usuario(db.Model):
-#     __tablename__ = 'usuarios'
 
-#     id = db.Column(db.Integer, primary_key=True)
-#     nombre_usuario = db.Column(db.String(50), nullable=False, unique=True)
-#     contraseña = db.Column(db.String(255), nullable=False)
-
-#     rol = db.Column(db.Enum('administrador', 'empleado'), nullable=False)
-#     fecha_registro = db.Column(db.DateTime, default=db.func.current_timestamp())
-#     estado = db.Column(db.Enum('activo', 'inactivo'), default='activo')
-
-#     def set_password(self, password):
-#         self.contraseña = generate_password_hash(password)
-
-#     def check_password(self, password):
-#         return check_password_hash(self.contraseña, password)
 
 
 class Lote(db.Model):
