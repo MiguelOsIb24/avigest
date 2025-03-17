@@ -33,19 +33,14 @@ def registrar_mortalidad(lote_id):
         elif datetime.strptime(fecha, '%Y-%m-%d').date() < lote.fecha_ingreso:  # Validar la fecha mínima
             flash('La fecha no puede ser anterior a la fecha de ingreso del lote.', 'danger')
         else:
-            # # Calcular el total acumulado y porcentaje de mortalidad
-            # mortalidades_previas = Mortalidad.query.filter_by(lote_id=lote_id).all()
-            # total_acumulado = sum(m.cantidad for m in mortalidades_previas) + int(cantidad)
-            # porcentaje_mortalidad = (total_acumulado / lote.cantidad_aves) * 100
-
+            
             # Crear un nuevo registro de mortalidad
             nuevo_registro = Mortalidad(
                 lote_id=lote_id,
                 fecha=datetime.strptime(fecha, '%Y-%m-%d'),
                 cantidad=int(cantidad),
                 observaciones=observaciones,
-                # total_acumulado=total_acumulado,
-                # porcentaje_mortalidad=porcentaje_mortalidad
+                
             )
             try:
                 db.session.add(nuevo_registro)

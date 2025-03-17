@@ -61,14 +61,7 @@ class Mortalidad(db.Model):
     cantidad = db.Column('numero_decesos', db.Integer, nullable=False)  # Aquí vinculas la columna
     observaciones = db.Column(db.String(255))
     lote = db.relationship('Lote', backref=db.backref('mortalidades', lazy=True))
-    # @property
-    # def porcentaje_mortalidad(self):
-    #     # Calcula el porcentaje acumulado
-    #     total_acumulado = sum(m.cantidad for m in self.lote.mortalidades)
-    #     if self.lote.cantidad_aves > 0:
-    #         return (total_acumulado / self.lote.cantidad_aves) * 100
-    #     return 0.0
-
+ 
 # - - - - - - Miguel - - - - - - -
 
 class Alimentacion(db.Model):
