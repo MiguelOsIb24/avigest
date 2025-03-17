@@ -26,8 +26,7 @@
                 <td>{{ mortalidad.fecha }}</td>
                 <td>{{ mortalidad.cantidad }}</td>
                 <td>{{ mortalidad.observaciones }}</td>
-                <td>{{ mortalidad.total_acumulado }}</td>
-                <td>{{ '%.2f'|format(mortalidad.porcentaje_mortalidad) }}%</td>
+          
                 <td>
                     <!-- Botón Editar -->
                     <a href="{{ url_for('mortalidad.editar_mortalidad', mortalidad_id=mortalidad.id) }}" class="btn btn-warning btn-sm">Editar</a>
