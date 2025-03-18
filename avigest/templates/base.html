@@ -8,21 +8,60 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-    <!-- Barra de Navegación -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
-        <div class="container-fluid">
-            <!-- Nombre del Usuario -->
-            {% if current_user.is_authenticated %}
-            <span class="navbar-text">
-                Bienvenido, <button class="btn btn-link p-0" data-bs-toggle="modal" data-bs-target="#userModal">
-                    {{ current_user.nombre_usuario }}
-                </button>
-            </span>
-            {% else %}
-            <span class="navbar-text text-muted">No has iniciado sesión</span>
-            {% endif %}
+    
+<!-- Navbar Mejorado -->
+<nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+    <div class="container-fluid">
+        <!-- Logo o Nombre de la Aplicación -->
+        <a class="navbar-brand" href="{% if current_user.is_authenticated and current_user.rol == 'administrador' %}{{ url_for('admin.dashboard') }}{% else %}{{ url_for('main.index') }}{% endif %}">
+            Avigest
+        </a>
+
+        <!-- Botón de Menú Hamburguesa -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Contenido del Navbar -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <!-- Elementos del Dashboard del Administrador -->
+                {% if current_user.is_authenticated and current_user.rol == 'administrador' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.gestion_usuarios') }}">Gestión de Usuarios</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('lotes.listar_lotes') }}">Gestión de Lotes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('mortalidad.seleccionar_lote') }}">Mortalidad</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('alimentacion.seleccionar_lote', lote_id=1) }}">Alimentación</a>
+                    </li>
+                {% endif %}
+            </ul>
+
+            <!-- Opciones de Usuario -->
+            <ul class="navbar-nav">
+                {% if current_user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            {{ current_user.nombre_usuario }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Cerrar Sesión</a></li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.login') }}">Iniciar Sesión</a>
+                    </li>
+                {% endif %}
+            </ul>
         </div>
-    </nav>
+    </div>
+</nav>
 
     <!-- Contenido Principal -->
     <div class="container mt-4">
