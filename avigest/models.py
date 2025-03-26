@@ -71,6 +71,7 @@ class Inventario(db.Model):
     fecha_ingreso = db.Column(db.Date, nullable=False)
     fecha_caducidad = db.Column(db.Date, nullable=True)
     observaciones = db.Column(db.Text, nullable=True)
+    activo = db.Column(db.Boolean, default=True)  # Nuevo campo para activar/inactivar
 
 class Asignaciones(db.Model):
     __tablename__ = 'asignaciones'

@@ -68,3 +68,15 @@ def eliminar_producto(producto_id):
     db.session.commit()
     flash('Producto eliminado exitosamente.', 'success')
     return redirect(url_for('inventario.alimentacion.gestion_alimentacion'))
+
+
+## Inactivar producto
+@alimentacion_bp.route('/inactivar/<int:producto_id>', methods=['POST'])
+@login_required
+@role_required('administrador')
+def inactivar_producto(producto_id):
+    producto = Inventario.query.get_or_404(producto_id)
+    producto.activo = not producto.activo  # Cambiar el estado
+    db.session.commit()
+    flash(f'Producto {"activado" if producto.activo else "inactivado"} exitosamente.', 'success')
+    return redirect(url_for('inventario.alimentacion.gestion_alimentacion'))
