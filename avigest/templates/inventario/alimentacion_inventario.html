@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Alimentación{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="text-center">Gestión de Alimentación</h1>
+    <div class="row mt-5">
+        <!-- Botón para abrir el modal de Crear Producto -->
+        <div class="col-12 text-end mb-3">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#crearProductoModal">Crear Producto</button>
+        </div>
+
+        <!-- Tabla de Productos -->
+        <div class="col-12">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nombre</th>
+                        <th>Cantidad Disponible</th>
+                        <th>Fecha de Ingreso</th>
+                        <th>Observaciones</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in productos %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ producto.nombre }}</td>
+                        <td>{{ producto.cantidad_disponible }} {{ producto.unidad }}</td>
+                        <td>{{ producto.fecha_ingreso }}</td>
+                        <td>{{ producto.observaciones or 'N/A' }}</td>
+                        <td>
+                            <!-- Botón para abrir el modal de Editar Producto -->
+                            <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editarProductoModal{{ producto.id }}">Editar</button>
+
+                            <!-- Botón para abrir el modal de Eliminar Producto -->
+                            <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#eliminarProductoModal{{ producto.id }}">Eliminar</button>
+                        </td>
+                    </tr>
+
+                    <!-- Modal de Editar Producto -->
+                    <div class="modal fade" id="editarProductoModal{{ producto.id }}" tabindex="-1" aria-labelledby="editarProductoModalLabel{{ producto.id }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form method="POST" action="{{ url_for('inventario.alimentacion.editar_producto', producto_id=producto.id) }}">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="editarProductoModalLabel{{ producto.id }}">Editar Producto</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label for="nombre{{ producto.id }}" class="form-label">Nombre</label>
+                                            <input type="text" class="form-control" id="nombre{{ producto.id }}" name="nombre" value="{{ producto.nombre }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="cantidad{{ producto.id }}" class="form-label">Cantidad Disponible</label>
+                                            <input type="number" class="form-control" id="cantidad{{ producto.id }}" name="cantidad_disponible" value="{{ producto.cantidad_disponible }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="unidad{{ producto.id }}" class="form-label">Unidad</label>
+                                            <select class="form-select" id="unidad{{ producto.id }}" name="unidad" required>
+                                                <option value="kg" {% if producto.unidad == 'kg' %}selected{% endif %}>Kilogramos (kg)</option>
+                                                <option value="litros" {% if producto.unidad == 'litros' %}selected{% endif %}>Litros</option>
+                                                <option value="unidades" {% if producto.unidad == 'unidades' %}selected{% endif %}>Unidades</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="fecha_ingreso{{ producto.id }}" class="form-label">Fecha de Ingreso</label>
+                                            <input type="date" class="form-control" id="fecha_ingreso{{ producto.id }}" name="fecha_ingreso" value="{{ producto.fecha_ingreso }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="observaciones{{ producto.id }}" class="form-label">Observaciones</label>
+                                            <textarea class="form-control" id="observaciones{{ producto.id }}" name="observaciones" rows="3">{{ producto.observaciones }}</textarea>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal de Eliminar Producto -->
+                    <div class="modal fade" id="eliminarProductoModal{{ producto.id }}" tabindex="-1" aria-labelledby="eliminarProductoModalLabel{{ producto.id }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form method="POST" action="{{ url_for('inventario.alimentacion.eliminar_producto', producto_id=producto.id) }}">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="eliminarProductoModalLabel{{ producto.id }}">Eliminar Producto</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>¿Estás seguro de que deseas eliminar el producto <strong>{{ producto.nombre }}</strong>?</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Crear Producto -->
+<div class="modal fade" id="crearProductoModal" tabindex="-1" aria-labelledby="crearProductoModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('inventario.alimentacion.crear_producto') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="crearProductoModalLabel">Crear Producto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="cantidad_disponible" class="form-label">Cantidad Disponible</label>
+                        <input type="number" class="form-control" id="cantidad_disponible" name="cantidad_disponible" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="unidad" class="form-label">Unidad</label>
+                        <select class="form-select" id="unidad" name="unidad" required>
+                            <option value="kg">Kilogramos (kg)</option>
+                            <option value="litros">Litros</option>
+                            <option value="unidades">Unidades</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="fecha_ingreso" class="form-label">Fecha de Ingreso</label>
+                        <input type="date" class="form-control" id="fecha_ingreso" name="fecha_ingreso" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="observaciones" class="form-label">Observaciones</label>
+                        <textarea class="form-control" id="observaciones" name="observaciones" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Crear</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Función para mostrar/ocultar el campo de texto personalizado
+        function toggleUnidadPersonalizada(select, id = '') {
+            const containerId = id ? `unidadPersonalizadaContainer${id}` : 'unidadPersonalizadaContainer';
+            const container = document.getElementById(containerId);
+            if (select.value === 'otro') {
+                container.classList.remove('d-none');
+                container.classList.add('d-block');
+            } else {
+                container.classList.remove('d-block');
+                container.classList.add('d-none');
+                const input = container.querySelector('input');
+                if (input) input.value = ''; // Limpiar el campo si no se usa
+            }
+        }
+
+        // Asignar el evento onchange a todos los select existentes
+        document.querySelectorAll('select[name="unidad"]').forEach(select => {
+            select.addEventListener('change', function () {
+                const id = select.id.replace('unidad', ''); // Obtener el ID dinámico si existe
+                toggleUnidadPersonalizada(select, id);
+            });
+        });
+    });
+</script>

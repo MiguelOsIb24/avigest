@@ -9,8 +9,9 @@ from avigest.routes.admin import admin
 from avigest.routes.empleado import empleado
 from avigest.routes.lotes import lotes_bp
 from avigest.routes.mortalidad import mortalidad_bp
-from avigest.routes.alimentacion import alimentacion_bp
+# from avigest.routes.alimentacion import alimentacion_bp
 from avigest.models import Usuario  # Importar el modelo Usuario
+from avigest.routes.inventario import inventario_bp  # Importar el Blueprint principal de inventario
 
 
 def create_app():
@@ -43,7 +44,9 @@ def create_app():
     app.register_blueprint(empleado, url_prefix='/empleado')
     app.register_blueprint(lotes_bp, url_prefix='/lotes')
     app.register_blueprint(mortalidad_bp, url_prefix='/mortalidad')
-    app.register_blueprint(alimentacion_bp, url_prefix='/alimentacion')
+    # app.register_blueprint(alimentacion_bp, url_prefix='/alimentacion')
+    app.register_blueprint(inventario_bp, url_prefix='/inventario')  # Registrar inventario
+
 
     @app.errorhandler(403)
     def forbidden_error(e):

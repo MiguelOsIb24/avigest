@@ -1,7 +1,7 @@
 from avigest import db
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
-
+from avigest.extensions import db
 from flask_login import UserMixin
 
 class Usuario(db.Model, UserMixin):
@@ -47,16 +47,40 @@ class Mortalidad(db.Model):
     observaciones = db.Column(db.String(255))
     lote = db.relationship('Lote', backref=db.backref('mortalidades', lazy=True))
  
-# - - - - - - Miguel - - - - - - -
+# # - - - - - - Miguel - - - - - - -
 
-class Alimentacion(db.Model):
-    __tablename__ = 'alimentacion'
+# class Alimentacion(db.Model):
+#     __tablename__ = 'alimentacion'
+#     id = db.Column(db.Integer, primary_key=True)
+#     lote_id = db.Column(db.Integer, db.ForeignKey('lotes.id'), nullable=False)
+#     fecha = db.Column(db.Date, nullable=False)
+#     cantidad_alimento = db.Column(db.Float, nullable=False)
+#     tipo = db.Column(db.String(100), nullable=True)
+#     observaciones = db.Column(db.Text, nullable=True)
+
+#     lote = db.relationship('Lote', backref=db.backref('alimentacion', cascade="all, delete-orphan"))
+
+class Inventario(db.Model):
+    __tablename__ = 'inventario'
+
     id = db.Column(db.Integer, primary_key=True)
-    lote_id = db.Column(db.Integer, db.ForeignKey('lotes.id'), nullable=False)
-    fecha = db.Column(db.Date, nullable=False)
-    cantidad_alimento = db.Column(db.Float, nullable=False)
-    tipo = db.Column(db.String(100), nullable=True)
+    nombre = db.Column(db.String(100), nullable=False)
+    unidad = db.Column(db.String(50), nullable=False)  # Nuevo campo
+    tipo = db.Column(db.Enum('alimentacion', 'medicamentos', 'suministros'), nullable=False)
+    cantidad_disponible = db.Column(db.Integer, nullable=False)
+    fecha_ingreso = db.Column(db.Date, nullable=False)
+    fecha_caducidad = db.Column(db.Date, nullable=True)
     observaciones = db.Column(db.Text, nullable=True)
 
-    lote = db.relationship('Lote', backref=db.backref('alimentacion', cascade="all, delete-orphan"))
+class Asignaciones(db.Model):
+    __tablename__ = 'asignaciones'
 
+    id = db.Column(db.Integer, primary_key=True)
+    lote_id = db.Column(db.Integer, db.ForeignKey('lotes.id'), nullable=False)
+    inventario_id = db.Column(db.Integer, db.ForeignKey('inventario.id'), nullable=False)
+    cantidad_asignada = db.Column(db.Integer, nullable=False)
+    fecha_asignacion = db.Column(db.Date, nullable=False)
+    observaciones = db.Column(db.Text, nullable=True)
+
+    lote = db.relationship('Lote', backref='asignaciones')
+    inventario = db.relationship('Inventario', backref='asignaciones')

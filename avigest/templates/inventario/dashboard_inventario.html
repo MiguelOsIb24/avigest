@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard de Inventario{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="text-center">Panel de Inventario</h1>
+    <div class="row mt-5">
+        <!-- Tarjeta: Alimentación -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-primary">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-primary">Gestión de Alimentación</h5>
+                    <p class="card-text">Registra, visualiza y edita los productos de alimentación.</p>
+                    <a href="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}" class="btn btn-primary">Ir a Alimentación</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
