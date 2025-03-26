@@ -17,7 +17,7 @@
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Código</th> <!-- Nueva columna -->
+                        
                         <th>Nombre</th>
                         <th>Cantidad Disponible</th>
                         <th>Fecha de Ingreso</th>
@@ -29,25 +29,40 @@
                     {% for producto in productos %}
                     <tr>
                         <td>{{ loop.index }}</td>
-                        <td>{{ producto.codigo }}</td> <!-- Mostrar el código -->
                         <td>{{ producto.nombre }}</td>
                         <td>{{ producto.cantidad_disponible }} {{ producto.unidad }}</td>
                         <td>{{ producto.fecha_ingreso }}</td>
                         <td>{{ producto.observaciones or 'N/A' }}</td>
                         <td>
-                            <!-- Botón para abrir el modal de Editar Producto -->
-                            <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editarProductoModal{{ producto.id }}">Editar</button>
-
-                            <!-- Botón para abrir el modal de Eliminar Producto -->
-                            <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#eliminarProductoModal{{ producto.id }}">Eliminar</button>
-
-                            <button class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#inactivarProductoModal{{ producto.id }}">
-                                {% if producto.activo %}
-                                Inactivar
-                                {% else %}
-                                Activar
-                                {% endif %}
-                            </button>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-warning dropdown-toggle" type="button" id="accionesDropdown{{ producto.id }}" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-ellipsis-v"></i> <!-- Ícono de tres puntos verticales -->
+                                </button>
+                                <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ producto.id }}">
+                                    <!-- Botón para abrir el modal de Editar Producto -->
+                                    <li>
+                                        <button class="dropdown-item text-warning" data-bs-toggle="modal" data-bs-target="#editarProductoModal{{ producto.id }}">
+                                            <i class="fas fa-edit"></i> Editar
+                                        </button>
+                                    </li>
+                                    <!-- Botón para abrir el modal de Eliminar Producto -->
+                                    <li>
+                                        <button class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#eliminarProductoModal{{ producto.id }}">
+                                            <i class="fas fa-trash-alt"></i> Eliminar
+                                        </button>
+                                    </li>
+                                    <!-- Botón para abrir el modal de Inactivar/Activar Producto -->
+                                    <li>
+                                        <button class="dropdown-item text-primary" data-bs-toggle="modal" data-bs-target="#inactivarProductoModal{{ producto.id }}">
+                                            {% if producto.activo %}
+                                            <i class="fas fa-ban"></i> Inactivar
+                                            {% else %}
+                                            <i class="fas fa-check"></i> Activar
+                                            {% endif %}
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
                         </td>
                     </tr>
 

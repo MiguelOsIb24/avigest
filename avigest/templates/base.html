@@ -36,7 +36,16 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('mortalidad.seleccionar_lote') }}">Mortalidad</a>
                     </li>
-                    
+                    <!-- Menú Desplegable de Inventario -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" id="inventarioDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Inventario
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="inventarioDropdown">
+                            <li><a class="dropdown-item" href="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}">Alimentación</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('inventario.medicacion.gestion_medicacion') }}">Medicación</a></li>
+                        </ul>
+                    </li>
                 {% endif %}
             </ul>
 
