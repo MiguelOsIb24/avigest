@@ -47,19 +47,6 @@ class Mortalidad(db.Model):
     observaciones = db.Column(db.String(255))
     lote = db.relationship('Lote', backref=db.backref('mortalidades', lazy=True))
  
-# # - - - - - - Miguel - - - - - - -
-
-# class Alimentacion(db.Model):
-#     __tablename__ = 'alimentacion'
-#     id = db.Column(db.Integer, primary_key=True)
-#     lote_id = db.Column(db.Integer, db.ForeignKey('lotes.id'), nullable=False)
-#     fecha = db.Column(db.Date, nullable=False)
-#     cantidad_alimento = db.Column(db.Float, nullable=False)
-#     tipo = db.Column(db.String(100), nullable=True)
-#     observaciones = db.Column(db.Text, nullable=True)
-
-#     lote = db.relationship('Lote', backref=db.backref('alimentacion', cascade="all, delete-orphan"))
-
 class Inventario(db.Model):
     __tablename__ = 'inventario'
 
