@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Modulo Operativo{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <h1 class="text-center">Módulo Operativo</h1>
+    <div class="row mt-5">
+        <!-- Tabla de Lotes -->
+        <div class="col-12">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Cantidad de Aves</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lote in lotes %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ lote.codigo }}</td>
+                        <td>{{ lote.nombre }}</td>
+                        <td>{{ lote.cantidad_aves }}</td>
+                        <td>
+                            <!-- Botones para Medicación, Alimentación y Suministros -->
+                            <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='medicacion') }}" class="btn btn-sm btn-primary">Medicación</a>
+                            <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='alimentacion') }}" class="btn btn-sm btn-success">Alimentación</a>
+                            <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='suministros') }}" class="btn btn-sm btn-warning">Suministros</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
