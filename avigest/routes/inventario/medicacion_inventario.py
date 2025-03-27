@@ -11,8 +11,18 @@ medicacion_bp = Blueprint('medicacion', __name__)
 @login_required
 @role_required('administrador')
 def gestion_medicacion():
-    medicamentos = Inventario.query.filter_by(tipo='medicamentos').all()
-    return render_template('inventario/medicacion_inventario.html', medicamentos=medicamentos)
+    query = request.args.get('query', '')  # Obtener el término de búsqueda desde los parámetros
+    if query:
+        # Filtrar medicamentos que coincidan con el término de búsqueda
+        medicamentos = Inventario.query.filter(
+            Inventario.tipo == 'medicamentos',
+            Inventario.nombre.ilike(f"%{query}%")
+        ).all()
+    else:
+        # Si no hay búsqueda, mostrar todos los medicamentos
+        medicamentos = Inventario.query.filter_by(tipo='medicamentos').all()
+
+    return render_template('inventario/medicacion_inventario.html', medicamentos=medicamentos, query=query)
 
 @medicacion_bp.route('/crear', methods=['POST'])
 @login_required
