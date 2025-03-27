@@ -11,6 +11,18 @@
             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#crearMedicamentoModal">Agregar Medicamento</button>
         </div>
 
+        <!-- Barra de búsqueda -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <form method="GET" action="{{ url_for('inventario.medicacion.gestion_medicacion') }}">
+                    <div class="input-group">
+                        <input type="text" name="query" class="form-control" placeholder="Buscar medicamento..." value="{{ query }}">
+                        <button class="btn btn-primary" type="submit">Buscar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <!-- Tabla de Medicamentos -->
         <div class="col-12">
             <table class="table table-striped">
@@ -21,17 +33,25 @@
                         <th>Cantidad Disponible</th>
                         <th>Fecha de Ingreso</th>
                         <th>Observaciones</th>
+                        <th>Estado</th> <!-- Nueva columna para el estado -->
                         <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for medicamento in medicamentos %}
                     <tr>
-                        <td>{{ medicamento.id }}</td> <!-- Usa el id como identificador -->
+                        <td>{{ loop.index }}</td>
                         <td>{{ medicamento.nombre }}</td>
                         <td>{{ medicamento.cantidad_disponible }} {{ medicamento.unidad }}</td>
-                        <td>{{ medicamento.fecha_ingreso }}</td> <!-- Mostrar la fecha de ingreso -->
+                        <td>{{ medicamento.fecha_ingreso }}</td>
                         <td>{{ medicamento.observaciones or 'N/A' }}</td>
+                        <td>
+                            {% if medicamento.activo %}
+                                <span class="badge bg-success">Activo</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactivo</span>
+                            {% endif %}
+                        </td>
                         <td>
                             <div class="dropdown">
                                 <button class="btn btn-sm btn-warning dropdown-toggle" type="button" id="accionesDropdown{{ medicamento.id }}" data-bs-toggle="dropdown" aria-expanded="false">
