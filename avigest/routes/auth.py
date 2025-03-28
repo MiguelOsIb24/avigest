@@ -24,7 +24,7 @@ def login():
 
         usuario = Usuario.query.filter_by(nombre_usuario=nombre_usuario).first()
         if usuario:
-            if usuario.estado != 'activo':
+            if usuario.estado != 1:  # Verificar si el usuario está activo
                 flash('Tu cuenta está desactivada. Por favor, contacta al administrador.', 'danger')
                 return render_template('login.html')
             if usuario.check_password(contraseña):
