@@ -1,16 +1,15 @@
 {% extends "base.html" %}
-
 {% block content %}
-<div class="login-box">
-    <h2 class="text-center">Iniciar sesión</h2>
-    <form method="POST">
-        <div class="mb-3">
-            <input type="text" name="nombre_usuario" id="nombre_usuario" class="form-control" placeholder="Usuario" required>
-        </div>
-        <div class="mb-3">
-            <input type="password" name="contraseña" id="contraseña" class="form-control" placeholder="Contraseña" required>
-        </div>
-        <button type="submit" class="btn btn-custom-green w-100">Iniciar Sesión</button>
-    </form>
-</div>
+<h1 class="text-center">Iniciar Sesión</h1>
+<form method="POST" class="mt-4">
+    <div class="mb-3">
+        <label for="nombre_usuario" class="form-label">Nombre de Usuario</label>
+        <input type="text" name="nombre_usuario" id="nombre_usuario" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label for="contraseña" class="form-label">Contraseña</label>
+        <input type="password" name="contraseña" id="contraseña" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-primary w-100">Iniciar Sesión</button>
+</form>
 {% endblock %}
