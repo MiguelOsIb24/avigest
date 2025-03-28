@@ -47,17 +47,19 @@ def eliminar_usuario(usuario_id):
 @role_required('administrador')
 def crear_usuario():
     if request.method == 'POST':
+        documento = request.form.get('documento')  # Capturar el número de documento
         nombre_usuario = request.form.get('nombre_usuario')
         contraseña = request.form.get('contraseña')
         rol = request.form.get('rol')
 
         # Validar si el usuario ya existe
-        usuario_existente = Usuario.query.filter_by(nombre_usuario=nombre_usuario).first()
+        usuario_existente = Usuario.query.filter_by(documento=documento).first()
         if usuario_existente:
-            flash('El nombre de usuario ya existe', 'warning')
+            flash('El número de documento ya está registrado', 'warning')
         else:
             try:
                 nuevo_usuario = Usuario(
+                    documento=documento,
                     nombre_usuario=nombre_usuario,
                     rol=rol
                 )
@@ -78,12 +80,13 @@ def crear_usuario():
 @role_required('administrador')
 def cambiar_estado_usuario(usuario_id):
     usuario = Usuario.query.get_or_404(usuario_id)
-    nuevo_estado = 'inactivo' if usuario.estado == 'activo' else 'activo'
+    nuevo_estado = 0 if usuario.estado == 1 else 1
     usuario.estado = nuevo_estado
 
     try:
         db.session.commit()
-        flash(f'Usuario {usuario.nombre_usuario} cambiado a estado {nuevo_estado}', 'success')
+        estado_texto = "activo" if nuevo_estado == 1 else "inactivo"
+        flash(f'El usuario {usuario.nombre_usuario} ha sido cambiado a estado {estado_texto}', 'success')
     except Exception as e:
         db.session.rollback()
         flash(f'Error al cambiar estado del usuario: {e}', 'danger')

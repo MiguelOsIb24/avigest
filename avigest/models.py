@@ -7,9 +7,10 @@ from flask_login import UserMixin
 class Usuario(db.Model, UserMixin):
     __tablename__ = 'usuarios'
     id = db.Column(db.Integer, primary_key=True)
+    documento = db.Column(db.String(20), unique=True, nullable=False)  # Nuevo campo
     nombre_usuario = db.Column(db.String(50), unique=True, nullable=False)
     contraseña = db.Column(db.String(255), nullable=False)
-    estado = db.Column(db.String(10), default='activo')  # activo o inactivo
+    estado = db.Column(db.String(10), default=1)  # activo o inactivo
     rol = db.Column(db.String(20), nullable=False, default='empleado')
 
     def set_password(self, password):
@@ -21,7 +22,7 @@ class Usuario(db.Model, UserMixin):
     # Método para definir si el usuario está activo
     @property
     def is_active(self):
-        return self.estado == 'activo'
+        return self.estado == 1  # Activo
 
 
 
