@@ -284,4 +284,22 @@
         </div>
     </div>
 </div>
+<script>
+     document.addEventListener('DOMContentLoaded', function () {
+       // Escuchar el evento de apertura del modal
+       const crearAsignacionModal = document.getElementById('crearMedicamentoModal');
+       if (crearAsignacionModal) {
+           crearAsignacionModal.addEventListener('show.bs.modal', function () {
+               // Obtener el campo de fecha
+               const fechaAsignacionInput = document.getElementById('fecha_ingreso');
+               if (fechaAsignacionInput) {
+                   // Establecer la fecha actual en formato YYYY-MM-DD
+                   const hoy = new Date();
+                   const fechaActual = hoy.toISOString().split('T')[0];
+                   fechaAsignacionInput.value = fechaActual;
+               }
+           });
+       }
+   });
+</script>
 {% endblock %}

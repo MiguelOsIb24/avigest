@@ -180,31 +180,24 @@
         </div>
     </div>
 </div>
-{% endblock %}
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        // Función para mostrar/ocultar el campo de texto personalizado
-        function toggleUnidadPersonalizada(select, id = '') {
-            const containerId = id ? `unidadPersonalizadaContainer${id}` : 'unidadPersonalizadaContainer';
-            const container = document.getElementById(containerId);
-            if (select.value === 'otro') {
-                container.classList.remove('d-none');
-                container.classList.add('d-block');
-            } else {
-                container.classList.remove('d-block');
-                container.classList.add('d-none');
-                const input = container.querySelector('input');
-                if (input) input.value = ''; // Limpiar el campo si no se usa
-            }
-        }
-
-        // Asignar el evento onchange a todos los select existentes
-        document.querySelectorAll('select[name="unidad"]').forEach(select => {
-            select.addEventListener('change', function () {
-                const id = select.id.replace('unidad', ''); // Obtener el ID dinámico si existe
-                toggleUnidadPersonalizada(select, id);
-            });
-        });
-    });
+       // Escuchar el evento de apertura del modal
+       const crearAsignacionModal = document.getElementById('crearProductoModal');
+       if (crearAsignacionModal) {
+           crearAsignacionModal.addEventListener('show.bs.modal', function () {
+               // Obtener el campo de fecha
+               const fechaAsignacionInput = document.getElementById('fecha_ingreso');
+               if (fechaAsignacionInput) {
+                   // Establecer la fecha actual en formato YYYY-MM-DD
+                   const hoy = new Date();
+                   const fechaActual = hoy.toISOString().split('T')[0];
+                   fechaAsignacionInput.value = fechaActual;
+               }
+           });
+       }
+   });
+   
 </script>
+{% endblock %}

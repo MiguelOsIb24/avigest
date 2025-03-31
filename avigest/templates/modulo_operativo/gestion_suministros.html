@@ -25,7 +25,7 @@
             <tr>
                 <td>{{ loop.index }}</td>
                 <td>{{ asignacion.inventario.nombre }}</td>
-                <td>{{ asignacion.cantidad_asignada }}</td>
+                <td>{{ asignacion.cantidad_asignada }} {{ asignacion.inventario.unidad }}</td>
                 <td>{{ asignacion.fecha_asignacion }}</td>
                 <td>{{ asignacion.observaciones or 'N/A' }}</td>
                 <td>
@@ -57,7 +57,7 @@
                         <label for="inventario_id" class="form-label">Producto</label>
                         <select class="form-select" id="inventario_id" name="inventario_id" required>
                             {% for producto in inventario %}
-                            <option value="{{ producto.id }}">{{ producto.nombre }} (Disponible: {{ producto.cantidad_disponible }})</option>
+                            <option value="{{ producto.id }}">{{ producto.nombre }} (Disponible: {{ producto.cantidad_disponible }} {{ producto.unidad }})</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -112,4 +112,22 @@
     </div>
 </div>
 {% endfor %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Escuchar el evento de apertura del modal
+        const crearAsignacionModal = document.getElementById('crearAsignacionModal');
+        if (crearAsignacionModal) {
+            crearAsignacionModal.addEventListener('show.bs.modal', function () {
+                // Obtener el campo de fecha
+                const fechaAsignacionInput = document.getElementById('fecha_asignacion');
+                if (fechaAsignacionInput) {
+                    // Establecer la fecha actual en formato YYYY-MM-DD
+                    const hoy = new Date();
+                    const fechaActual = hoy.toISOString().split('T')[0];
+                    fechaAsignacionInput.value = fechaActual;
+                }
+            });
+        }
+    });
+</script>
 {% endblock %}
