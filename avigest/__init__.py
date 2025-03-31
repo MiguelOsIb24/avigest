@@ -11,7 +11,7 @@ from avigest.routes.lotes import lotes_bp
 from avigest.models import Usuario  # Importar el modelo Usuario
 from avigest.routes.inventario import inventario_bp  # Importar el Blueprint principal de inventario
 from avigest.routes.modulo_operativo import modulo_operativo_bp
-
+from avigest.routes.modulo_gestion import modulo_gestion_bp
 def create_app():
     app = Flask(__name__)
     
@@ -43,7 +43,8 @@ def create_app():
     app.register_blueprint(lotes_bp, url_prefix='/lotes')
     app.register_blueprint(inventario_bp, url_prefix='/inventario')  # Registrar inventario
     app.register_blueprint(modulo_operativo_bp, url_prefix='/modulo_operativo')
-
+    app.register_blueprint(modulo_gestion_bp)
+    
     @app.errorhandler(403)
     def forbidden_error(e):
         return render_template('errors/403.html'), 403

@@ -65,3 +65,16 @@ class Asignaciones(db.Model):
 
     lote = db.relationship('Lote', backref='asignaciones')
     inventario = db.relationship('Inventario')
+
+class Mortalidad(db.Model):
+    __tablename__ = 'mortalidad'
+
+    id = db.Column(db.Integer, primary_key=True)
+    lote_id = db.Column(db.Integer, db.ForeignKey('lotes.id'), nullable=False)
+    fecha = db.Column(db.Date, nullable=False)
+    numero_decesos = db.Column(db.Integer, nullable=False)
+    peso_promedio = db.Column(db.Float, nullable=True)
+    observaciones = db.Column(db.Text, nullable=True)
+
+    # Relación con el modelo Lote
+    lote = db.relationship('Lote', backref=db.backref('mortalidad', cascade='all, delete-orphan'))
