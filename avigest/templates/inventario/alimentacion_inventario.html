@@ -41,7 +41,18 @@
                     <tr>
                         <td>{{ producto.nombre }}</td>
                         <td>{{ producto.cantidad_inicial }} {{ producto.unidad }}</td>
-                        <td>{{ producto.cantidad_disponible }} {{ producto.unidad }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if producto.cantidad_disponible / producto.cantidad_inicial > 0.66 %}
+                                    bg-success
+                                {% elif producto.cantidad_disponible / producto.cantidad_inicial > 0.33 %}
+                                    bg-warning
+                                {% else %}
+                                    bg-danger
+                                {% endif %}">
+                                {{ producto.cantidad_disponible }} {{ producto.unidad }}
+                            </span>
+                        </td>
                         <td>{{ producto.fecha_ingreso }}</td>
                         <td>{{ producto.observaciones or 'N/A' }}</td>
                         <td>

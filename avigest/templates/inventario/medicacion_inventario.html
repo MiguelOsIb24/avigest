@@ -43,7 +43,18 @@
                     <tr>
                         <td>{{ medicamento.nombre }}</td>
                         <td>{{ medicamento.cantidad_inicial }} {{ medicamento.unidad }}</td>
-                        <td>{{ medicamento.cantidad_disponible }} {{ medicamento.unidad }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if medicamento.cantidad_disponible / medicamento.cantidad_inicial > 0.66 %}
+                                    bg-success
+                                {% elif medicamento.cantidad_disponible / medicamento.cantidad_inicial > 0.33 %}
+                                    bg-warning
+                                {% else %}
+                                    bg-danger
+                                {% endif %}">
+                                {{ medicamento.cantidad_disponible }} {{ medicamento.unidad }}
+                            </span>
+                        </td>
                         <td>{{ medicamento.fecha_ingreso }}</td>
                         <td>{{ medicamento.observaciones or 'N/A' }}</td>
                         <td>

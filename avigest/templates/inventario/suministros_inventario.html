@@ -44,7 +44,18 @@
                         
                         <td>{{ suministro.nombre }}</td>
                         <td>{{ suministro.cantidad_inicial }} {{ suministro.unidad }}</td>
-                        <td>{{ suministro.cantidad_disponible }} {{ suministro.unidad }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if suministro.cantidad_disponible / suministro.cantidad_inicial > 0.66 %}
+                                    bg-success
+                                {% elif suministro.cantidad_disponible / suministro.cantidad_inicial > 0.33 %}
+                                    bg-warning
+                                {% else %}
+                                    bg-danger
+                                {% endif %}">
+                                {{ suministro.cantidad_disponible }} {{ suministro.unidad }}
+                            </span>
+                        </td>
                         <td>{{ suministro.fecha_ingreso }}</td>
                         <td>{{ suministro.observaciones or 'N/A' }}</td>
                         <td>
