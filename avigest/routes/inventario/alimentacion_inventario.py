@@ -29,11 +29,11 @@ def gestion_alimentacion():
 def crear_producto():
     nombre = request.form.get('nombre')
     unidad = request.form.get('unidad')
-    cantidad_disponible = request.form.get('cantidad_disponible')
+    cantidad_inicial = request.form.get('cantidad_disponible')  # Usamos el valor ingresado como cantidad inicial
     fecha_ingreso = request.form.get('fecha_ingreso')
     observaciones = request.form.get('observaciones')
 
-    if not nombre or not unidad or not cantidad_disponible or int(cantidad_disponible) <= 0:
+    if not nombre or not unidad or not cantidad_inicial or int(cantidad_inicial) <= 0:
         flash('Por favor, ingresa un nombre, una unidad válida y una cantidad mayor a 0.', 'danger')
         return redirect(url_for('inventario.alimentacion.gestion_alimentacion'))
 
@@ -41,7 +41,8 @@ def crear_producto():
         nombre=nombre,
         unidad=unidad,
         tipo='alimentacion',
-        cantidad_disponible=int(cantidad_disponible),
+        cantidad_inicial=int(cantidad_inicial),  # Registrar cantidad inicial
+        cantidad_disponible=int(cantidad_inicial),  # Inicialmente igual a la cantidad inicial
         fecha_ingreso=fecha_ingreso,
         observaciones=observaciones
     )
@@ -57,11 +58,19 @@ def editar_producto(producto_id):
     producto = Inventario.query.get_or_404(producto_id)
     producto.nombre = request.form.get('nombre')
     producto.unidad = request.form.get('unidad')
-    producto.cantidad_disponible = request.form.get('cantidad_disponible')
+    nueva_cantidad_inicial = int(request.form.get('cantidad_inicial'))  # Actualizar cantidad inicial
     producto.observaciones = request.form.get('observaciones')
 
-    if not producto.nombre or not producto.unidad or not producto.cantidad_disponible or int(producto.cantidad_disponible) <= 0:
-        flash('Por favor, ingresa un nombre, una unidad válida y una cantidad mayor a 0.', 'danger')
+    # Validar que la nueva cantidad inicial no sea menor que la cantidad gastada
+    if nueva_cantidad_inicial < (producto.cantidad_inicial - producto.cantidad_disponible):
+        flash('La cantidad inicial no puede ser menor que la cantidad ya utilizada.', 'danger')
+        return redirect(url_for('inventario.alimentacion.gestion_alimentacion'))
+
+    producto.cantidad_disponible += (nueva_cantidad_inicial - producto.cantidad_inicial)  # Ajustar cantidad disponible
+    producto.cantidad_inicial = nueva_cantidad_inicial
+
+    if not producto.nombre or not producto.unidad or producto.cantidad_inicial <= 0:
+        flash('Por favor, ingresa un nombre, una unidad válida y una cantidad inicial mayor a 0.', 'danger')
         return redirect(url_for('inventario.alimentacion.gestion_alimentacion'))
 
     db.session.commit()
@@ -74,6 +83,12 @@ def editar_producto(producto_id):
 @role_required('administrador')
 def eliminar_producto(producto_id):
     producto = Inventario.query.get_or_404(producto_id)
+
+    # Verificar si hay asignaciones relacionadas
+    if producto.asignaciones:
+        flash('No se puede eliminar el producto porque tiene asignaciones relacionadas.', 'danger')
+        return redirect(url_for('inventario.alimentacion.gestion_alimentacion'))
+
     db.session.delete(producto)
     db.session.commit()
     flash('Producto eliminado exitosamente.', 'success')

@@ -28,20 +28,19 @@
             <table class="table table-striped">
                 <thead>
                     <tr>
-                        <th>#</th>
                         <th>Nombre</th>
+                        <th>Cantidad Inicial</th>
                         <th>Cantidad Disponible</th>
                         <th>Fecha de Ingreso</th>
                         <th>Observaciones</th>
-                        <th>Estado</th> <!-- Nueva columna para el estado -->
                         <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for producto in productos %}
                     <tr>
-                        <td>{{ loop.index }}</td>
                         <td>{{ producto.nombre }}</td>
+                        <td>{{ producto.cantidad_inicial }} {{ producto.unidad }}</td>
                         <td>{{ producto.cantidad_disponible }} {{ producto.unidad }}</td>
                         <td>{{ producto.fecha_ingreso }}</td>
                         <td>{{ producto.observaciones or 'N/A' }}</td>
@@ -55,7 +54,7 @@
                         <td>
                             <div class="dropdown">
                                 <button class="btn btn-sm btn-warning dropdown-toggle" type="button" id="accionesDropdown{{ producto.id }}" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="fas fa-ellipsis-v"></i> <!-- Ícono de tres puntos verticales -->
+                                    <i class="fas fa-ellipsis-v"></i>
                                 </button>
                                 <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ producto.id }}">
                                     <!-- Botón para abrir el modal de Editar Producto -->
@@ -66,25 +65,28 @@
                                     </li>
                                     <!-- Botón para abrir el modal de Eliminar Producto -->
                                     <li>
-                                        <button class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#eliminarProductoModal{{ producto.id }}">
-                                            <i class="fas fa-trash-alt"></i> Eliminar
-                                        </button>
+                                        <form method="POST" action="{{ url_for('inventario.alimentacion.eliminar_producto', producto_id=producto.id) }}" style="display:inline;">
+                                            <button type="submit" class="dropdown-item text-danger">
+                                                <i class="fas fa-trash-alt"></i> Eliminar
+                                            </button>
+                                        </form>
                                     </li>
                                     <!-- Botón para abrir el modal de Inactivar/Activar Producto -->
                                     <li>
-                                        <button class="dropdown-item text-primary" data-bs-toggle="modal" data-bs-target="#inactivarProductoModal{{ producto.id }}">
-                                            {% if producto.activo %}
-                                            <i class="fas fa-ban"></i> Inactivar
-                                            {% else %}
-                                            <i class="fas fa-check"></i> Activar
-                                            {% endif %}
-                                        </button>
+                                        <form method="POST" action="{{ url_for('inventario.alimentacion.inactivar_producto', producto_id=producto.id) }}" style="display:inline;">
+                                            <button type="submit" class="dropdown-item text-primary">
+                                                {% if producto.activo %}
+                                                <i class="fas fa-ban"></i> Inactivar
+                                                {% else %}
+                                                <i class="fas fa-check"></i> Activar
+                                                {% endif %}
+                                            </button>
+                                        </form>
                                     </li>
                                 </ul>
                             </div>
                         </td>
                     </tr>
-
                     <!-- Modal de Editar Producto -->
                     <div class="modal fade" id="editarProductoModal{{ producto.id }}" tabindex="-1" aria-labelledby="editarProductoModalLabel{{ producto.id }}" aria-hidden="true">
                         <div class="modal-dialog">
@@ -100,8 +102,8 @@
                                             <input type="text" class="form-control" id="nombre{{ producto.id }}" name="nombre" value="{{ producto.nombre }}" required>
                                         </div>
                                         <div class="mb-3">
-                                            <label for="cantidad{{ producto.id }}" class="form-label">Cantidad Disponible</label>
-                                            <input type="number" class="form-control" id="cantidad{{ producto.id }}" name="cantidad_disponible" value="{{ producto.cantidad_disponible }}" required>
+                                            <label for="cantidad_inicial{{ producto.id }}" class="form-label">Cantidad Inicial</label>
+                                            <input type="number" class="form-control" id="cantidad_inicial{{ producto.id }}" name="cantidad_inicial" value="{{ producto.cantidad_inicial }}" required>
                                         </div>
                                         <div class="mb-3">
                                             <label for="unidad{{ producto.id }}" class="form-label">Unidad</label>
@@ -119,10 +121,6 @@
                                             <label for="observaciones{{ producto.id }}" class="form-label">Observaciones</label>
                                             <textarea class="form-control" id="observaciones{{ producto.id }}" name="observaciones" rows="3">{{ producto.observaciones }}</textarea>
                                         </div>
-                                        <div class="mb-3">
-                                            <label for="codigo{{ producto.id }}" class="form-label">Código</label>
-                                            <input type="text" class="form-control" id="codigo{{ producto.id }}" name="codigo" value="{{ producto.codigo }}" readonly>
-                                        </div>
                                     </div>
                                     <div class="modal-footer">
                                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
@@ -131,67 +129,7 @@
                                 </form>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Modal de Eliminar Producto -->
-                    <div class="modal fade" id="eliminarProductoModal{{ producto.id }}" tabindex="-1" aria-labelledby="eliminarProductoModalLabel{{ producto.id }}" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <form method="POST" action="{{ url_for('inventario.alimentacion.eliminar_producto', producto_id=producto.id) }}">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="eliminarProductoModalLabel{{ producto.id }}">Eliminar Producto</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <p>¿Estás seguro de que deseas eliminar el producto <strong>{{ producto.nombre }}</strong>?</p>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                        <button type="submit" class="btn btn-danger">Eliminar</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Modal de Inactivar/Activar Producto -->
-                    <div class="modal fade" id="inactivarProductoModal{{ producto.id }}" tabindex="-1" aria-labelledby="inactivarProductoModalLabel{{ producto.id }}" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <form method="POST" action="{{ url_for('inventario.alimentacion.inactivar_producto', producto_id=producto.id) }}">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="inactivarProductoModalLabel{{ producto.id }}">
-                                            {% if producto.activo %}
-                                            Inactivar Producto
-                                            {% else %}
-                                            Activar Producto
-                                            {% endif %}
-                                        </h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <p>
-                                            {% if producto.activo %}
-                                            ¿Estás seguro de que deseas inactivar el producto <strong>{{ producto.nombre }}</strong>?
-                                            {% else %}
-                                            ¿Estás seguro de que deseas activar el producto <strong>{{ producto.nombre }}</strong>?
-                                            {% endif %}
-                                        </p>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                        <button type="submit" class="btn btn-primary">
-                                            {% if producto.activo %}
-                                            Inactivar
-                                            {% else %}
-                                            Activar
-                                            {% endif %}
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
+                    </div>      
                     {% endfor %}
                 </tbody>
             </table>

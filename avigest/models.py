@@ -53,13 +53,14 @@ class Inventario(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(100), nullable=False)
-    unidad = db.Column(db.String(50), nullable=False)  # Nuevo campo
+    asignaciones = db.relationship('Asignaciones', backref='producto_asignaciones', cascade='all, delete-orphan')  # Cambiar el backref
+    unidad = db.Column(db.String(50), nullable=False)
     tipo = db.Column(db.Enum('alimentacion', 'medicamentos', 'suministros'), nullable=False)
+    cantidad_inicial = db.Column(db.Integer, nullable=False)  # Campo para la cantidad inicial
     cantidad_disponible = db.Column(db.Integer, nullable=False)
     fecha_ingreso = db.Column(db.Date, nullable=False)
-    fecha_caducidad = db.Column(db.Date, nullable=True)
     observaciones = db.Column(db.Text, nullable=True)
-    activo = db.Column(db.Boolean, default=True)  # Nuevo campo para activar/inactivar
+    activo = db.Column(db.Boolean, default=True)
 
 class Asignaciones(db.Model):
     __tablename__ = 'asignaciones'
@@ -72,4 +73,4 @@ class Asignaciones(db.Model):
     observaciones = db.Column(db.Text, nullable=True)
 
     lote = db.relationship('Lote', backref='asignaciones')
-    inventario = db.relationship('Inventario', backref='asignaciones')
+    inventario = db.relationship('Inventario')

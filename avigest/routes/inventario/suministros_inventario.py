@@ -29,19 +29,22 @@ def gestion_suministros():
 def crear_suministro():
     nombre = request.form.get('nombre')
     unidad = request.form.get('unidad')
-    cantidad_disponible = request.form.get('cantidad_disponible')
+    # cantidad_disponible = request.form.get('cantidad_disponible')
+    cantidad_inicial = request.form.get('cantidad_inicial')  # Usamos el valor ingresado como cantidad inicial
     fecha_ingreso = request.form.get('fecha_ingreso')
     observaciones = request.form.get('observaciones')
 
-    if not nombre or not unidad or not cantidad_disponible or int(cantidad_disponible) <= 0:
-        flash('Por favor, ingresa un nombre, una unidad válida y una cantidad mayor a 0.', 'danger')
+    # Validaciones
+    if not nombre or not unidad or not cantidad_inicial or int(cantidad_inicial) <= 0:
+        flash('Por favor, ingresa un nombre, una unidad válida y una cantidad inicial mayor a 0.', 'danger')
         return redirect(url_for('inventario.suministros.gestion_suministros'))
 
     nuevo_suministro = Inventario(
         nombre=nombre,
         unidad=unidad,
         tipo='suministros',
-        cantidad_disponible=int(cantidad_disponible),
+        cantidad_inicial=int(cantidad_inicial),  # Registrar cantidad inicial
+        cantidad_disponible=int(cantidad_inicial),  # Inicialmente igual a la cantidad inicial
         fecha_ingreso=fecha_ingreso,
         observaciones=observaciones
     )
@@ -57,9 +60,18 @@ def editar_suministro(suministro_id):
     suministro = Inventario.query.get_or_404(suministro_id)
     suministro.nombre = request.form.get('nombre')
     suministro.unidad = request.form.get('unidad')
-    suministro.cantidad_disponible = request.form.get('cantidad_disponible')
+    nueva_cantidad_inicial = int(request.form.get('cantidad_inicial'))  # Actualizar cantidad inicial
     suministro.observaciones = request.form.get('observaciones')
 
+# Validar que la nueva cantidad inicial no sea menor que la cantidad gastada
+    if nueva_cantidad_inicial < (suministro.cantidad_inicial - suministro.cantidad_disponible):
+        flash('La cantidad inicial no puede ser menor que la cantidad ya utilizada.', 'danger')
+        return redirect(url_for('inventario.suministros.gestion_suministros'))
+
+    suministro.cantidad_disponible += (nueva_cantidad_inicial - suministro.cantidad_inicial)  # Ajustar cantidad disponible
+    suministro.cantidad_inicial = nueva_cantidad_inicial
+    suministro.fecha_ingreso = request.form.get('fecha_ingreso')
+    
     if not suministro.nombre or not suministro.unidad or not suministro.cantidad_disponible or int(suministro.cantidad_disponible) <= 0:
         flash('Por favor, ingresa un nombre, una unidad válida y una cantidad mayor a 0.', 'danger')
         return redirect(url_for('inventario.suministros.gestion_suministros'))

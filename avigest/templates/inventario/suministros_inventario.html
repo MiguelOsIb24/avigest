@@ -28,8 +28,9 @@
             <table class="table table-striped">
                 <thead>
                     <tr>
-                        <th>#</th>
+                        
                         <th>Nombre</th>
+                        <th>Cantidad Inicial</th>
                         <th>Cantidad Disponible</th>
                         <th>Fecha de Ingreso</th>
                         <th>Observaciones</th>
@@ -40,8 +41,9 @@
                 <tbody>
                     {% for suministro in suministros %}
                     <tr>
-                        <td>{{ loop.index }}</td>
+                        
                         <td>{{ suministro.nombre }}</td>
+                        <td>{{ suministro.cantidad_inicial }} {{ suministro.unidad }}</td>
                         <td>{{ suministro.cantidad_disponible }} {{ suministro.unidad }}</td>
                         <td>{{ suministro.fecha_ingreso }}</td>
                         <td>{{ suministro.observaciones or 'N/A' }}</td>
@@ -100,8 +102,8 @@
                                             <input type="text" class="form-control" id="nombre{{ suministro.id }}" name="nombre" value="{{ suministro.nombre }}" required>
                                         </div>
                                         <div class="mb-3">
-                                            <label for="cantidad{{ suministro.id }}" class="form-label">Cantidad Disponible</label>
-                                            <input type="number" class="form-control" id="cantidad{{ suministro.id }}" name="cantidad_disponible" value="{{ suministro.cantidad_disponible }}" required>
+                                            <label for="cantidad{{ suministro.id }}" class="form-label">Cantidad Inicial</label>
+                                            <input type="number" class="form-control" id="cantidad{{ suministro.id }}" name="cantidad_inicial" value="{{ suministro.cantidad_inicial }}" required>
                                         </div>
                                         <div class="mb-3">
                                             <label for="unidad{{ suministro.id }}" class="form-label">Unidad</label>
@@ -210,8 +212,8 @@
                         <input type="text" class="form-control" id="nombre" name="nombre" required>
                     </div>
                     <div class="mb-3">
-                        <label for="cantidad_disponible" class="form-label">Cantidad Disponible</label>
-                        <input type="number" class="form-control" id="cantidad_disponible" name="cantidad_disponible" required>
+                        <label for="cantidad_disponible" class="form-label">Cantidad Inicial</label>
+                        <input type="number" class="form-control" id="cantidad_inicial" name="cantidad_inicial" required>
                     </div>
                     <div class="mb-3">
                         <label for="unidad" class="form-label">Unidad</label>
