@@ -15,7 +15,7 @@ def listar_asignaciones_suministros(lote_id):
     """
     lote = Lote.query.get_or_404(lote_id)
     asignaciones = Asignaciones.query.filter_by(lote_id=lote_id).join(Inventario).filter(Inventario.tipo == 'suministros').all()
-    inventario = Inventario.query.filter_by(tipo='suministros').filter(Inventario.cantidad_disponible > 0).all()
+    inventario = Inventario.query.filter_by(tipo='suministros', activo=True).filter(Inventario.cantidad_disponible > 0).all()
     return render_template('modulo_operativo/gestion_suministros.html', lote=lote, asignaciones=asignaciones, inventario=inventario)
 
 
