@@ -41,7 +41,7 @@ body::before {
 
 /* Contenedor de la caja de login */
 .login-box {
-    background: rgba(0, 0, 0, 0.5); /* Fondo semitransparente */
+    background: #5f5c5c;
     padding: 30px;
     border-radius: 10px;
     width: 350px;
@@ -88,3 +88,5 @@ body::before {
     z-index: 1050; /* Superior a los elementos comunes */
     max-width: 400px;
 }
+
+
