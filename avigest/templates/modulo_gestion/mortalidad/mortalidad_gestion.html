@@ -5,7 +5,16 @@
 {% block content %}
 <div class="container mt-4">
     <h1 class="text-center">Gestión de Mortalidad</h1>
+    <h3 class="text-center text-muted">Lote: {{ lote.nombre }}</h3>
 
+    <div class="card bg-light mb-4">
+        <div class="card-body">
+            <h4 class="card-title text-center">Resumen del Lote</h4>
+            <p class="card-text text-center"><strong>Total de Aves Fallecidas:</strong> {{ total_decesos }}</p>
+            <p class="card-text text-center"><strong>Promedio de Mortalidad:</strong> {{ promedio_mortalidad }} %</p>
+            <p class="card-text text-center"><strong>Cantidad de Aves en el Lote:</strong> {{ cantidad_aves }}</p>
+        </div>
+    </div>
     <!-- Botón para abrir el modal de registro -->
     <div class="text-end mb-3">
         <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarMortalidadModal">
@@ -17,44 +26,40 @@
     <table class="table table-striped">
         <thead>
             <tr>
-
                 <th>Fecha</th>
                 <th>Número de Aves Fallecidas</th>
                 <th>Peso Promedio</th>
-                <th>% Mortalidad</th>
                 <th>Observaciones</th>
                 <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
             {% if mortalidad %}
-                {% for registro in mortalidad %}
-                <tr>
-                    
-                    <td>{{ registro.fecha }}</td>
-                    <td>{{ registro.numero_decesos }}</td>
-                    <td>{{ registro.peso_promedio or 'N/A' }}</td>
-                    <td>{{ (registro.numero_decesos / registro.cantidad_aves) * 100 }}%</td>
-                    <td>{{ registro.observaciones or 'N/A' }}</td>
-                    <td>
-                        <!-- Botón para abrir el modal de edición -->
-                        <button class="btn btn-warning btn-sm" data-bs-toggle="modal"
-                            data-bs-target="#editarMortalidadModal{{ registro.id }}">
-                            Editar
-                        </button>
+            {% for registro in mortalidad %}
+            <tr>
+                <td>{{ registro.fecha }}</td>
+                <td>{{ registro.numero_decesos }} </td>
+                <td>{{ registro.peso_promedio or 'N/A' }} Kilogramos</td>
+                <td>{{ registro.observaciones or 'N/A' }}</td>
+                <td>
+                    <!-- Botón para abrir el modal de edición -->
+                    <button class="btn btn-warning btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#editarMortalidadModal{{ registro.id }}">
+                        Editar
+                    </button>
 
-                        <!-- Botón para abrir el modal de eliminación -->
-                        <button class="btn btn-danger btn-sm" data-bs-toggle="modal"
-                            data-bs-target="#eliminarMortalidadModal{{ registro.id }}">
-                            Eliminar
-                        </button>
-                    </td>
-                </tr>
-                {% endfor %}
+                    <!-- Botón para abrir el modal de eliminación -->
+                    <button class="btn btn-danger btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#eliminarMortalidadModal{{ registro.id }}">
+                        Eliminar
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
             {% else %}
-                <tr>
-                    <td colspan="7" class="text-center">No hay registros de mortalidad disponibles.</td>
-                </tr>
+            <tr>
+                <td colspan="7" class="text-center">No hay registros de mortalidad disponibles.</td>
+            </tr>
             {% endif %}
         </tbody>
     </table>
@@ -66,6 +71,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form method="POST" action="{{ url_for('modulo_gestion.mortalidad_gestion.registrar_mortalidad') }}">
+                <input type="hidden" name="lote_id" value="{{ lote.id }}">
                 <div class="modal-header">
                     <h5 class="modal-title" id="registrarMortalidadModalLabel">Registrar Mortalidad</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -104,11 +110,13 @@
     aria-labelledby="editarMortalidadModalLabel{{ registro.id }}" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form method="POST" action="{{ url_for('modulo_gestion.mortalidad_gestion.editar_mortalidad', id=registro.id) }}">
+            <form method="POST"
+                action="{{ url_for('modulo_gestion.mortalidad_gestion.editar_mortalidad', id=registro.id) }}">
                 <div class="modal-header">
                     <h5 class="modal-title" id="editarMortalidadModalLabel{{ registro.id }}">Editar Mortalidad</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
+                 <input type="hidden" name="lote_id" value="{{ lote.id }}">
                 <div class="modal-body">
                     <div class="mb-3">
                         <label for="fecha_{{ registro.id }}" class="form-label">Fecha</label>
@@ -116,7 +124,8 @@
                             value="{{ registro.fecha }}" required>
                     </div>
                     <div class="mb-3">
-                        <label for="numero_decesos_{{ registro.id }}" class="form-label">Número de Aves Fallecidas</label>
+                        <label for="numero_decesos_{{ registro.id }}" class="form-label">Número de Aves
+                            Fallecidas</label>
                         <input type="number" name="numero_decesos" id="numero_decesos_{{ registro.id }}"
                             class="form-control" value="{{ registro.numero_decesos }}" min="0" required>
                     </div>
@@ -145,14 +154,15 @@
     aria-labelledby="eliminarMortalidadModalLabel{{ registro.id }}" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form method="POST" action="{{ url_for('modulo_gestion.mortalidad_gestion.eliminar_mortalidad', id=registro.id) }}">
+            <form method="POST"
+                action="{{ url_for('modulo_gestion.mortalidad_gestion.eliminar_mortalidad', id=registro.id) }}">
                 <div class="modal-header">
                     <h5 class="modal-title" id="eliminarMortalidadModalLabel{{ registro.id }}">Eliminar Mortalidad</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <p>¿Estás seguro de que deseas eliminar este registro de mortalidad?</p>
-                    <p><strong>Lote:</strong> {{ registro.lote_nombre }}</p>
+                    <p><strong>Lote:</strong> {{ lote.nombre }}</p>
                     <p><strong>Fecha:</strong> {{ registro.fecha }}</p>
                     <p><strong>Número de Aves Fallecidas:</strong> {{ registro.numero_decesos }}</p>
                 </div>
@@ -165,4 +175,22 @@
     </div>
 </div>
 {% endfor %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Escuchar el evento de apertura del modal
+        const crearAsignacionModal = document.getElementById('registrarMortalidadModal');
+        if (crearAsignacionModal) {
+            crearAsignacionModal.addEventListener('show.bs.modal', function () {
+                // Obtener el campo de fecha
+                const fechaAsignacionInput = document.getElementById('fecha');
+                if (fechaAsignacionInput) {
+                    // Establecer la fecha actual en formato YYYY-MM-DD
+                    const hoy = new Date();
+                    const fechaActual = hoy.toISOString().split('T')[0];
+                    fechaAsignacionInput.value = fechaActual;
+                }
+            });
+        }
+    });
+</script>
 {% endblock %}

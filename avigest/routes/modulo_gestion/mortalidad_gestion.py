@@ -4,7 +4,7 @@ from avigest.extensions import db
 from flask_login import login_required
 
 # Crear el blueprint para el submódulo de mortalidad
-mortalidad_gestion_bp = Blueprint('mortalidad_gestion', __name__, url_prefix='/gestion/mortalidad')
+mortalidad_gestion_bp = Blueprint('mortalidad_gestion', __name__, url_prefix='/mortalidad')
 
 @mortalidad_gestion_bp.route('/registrar', methods=['POST'])
 @login_required
@@ -12,6 +12,7 @@ def registrar_mortalidad():
     """
     Registrar un nuevo evento de mortalidad desde el modal.
     """
+    print(request.form)
     lote_id = request.form.get('lote_id')
     fecha = request.form.get('fecha')
     numero_decesos = int(request.form.get('numero_decesos'))
@@ -25,7 +26,7 @@ def registrar_mortalidad():
     aves_vivas = lote.cantidad_aves - lote.numero_de_decesos
     if numero_decesos > aves_vivas:
         flash(f"No puedes registrar más decesos ({numero_decesos}) que las aves vivas ({aves_vivas}).", "danger")
-        return redirect(url_for('modulo_gestion.mortalidad_gestion.listar_mortalidad'))
+        return redirect(url_for('modulo_gestion.mortalidad_gestion.listar_mortalidad_por_lote', lote_id=lote.id))
 
     # Registrar el evento de mortalidad
     mortalidad = Mortalidad(
@@ -69,13 +70,20 @@ def listar_mortalidad_por_lote(lote_id):
     Listar los registros de mortalidad para un lote específico.
     """
     lote = Lote.query.get_or_404(lote_id)
-    mortalidad = Mortalidad.query.join(Lote).add_columns(
-        Mortalidad.id, Mortalidad.fecha, Mortalidad.numero_decesos,
-        Mortalidad.peso_promedio, Mortalidad.observaciones,
-        Lote.cantidad_aves
-    ).filter(Mortalidad.lote_id == lote_id).all()
+    mortalidad = Mortalidad.query.filter_by(lote_id=lote_id).all()
 
-    return render_template('modulo_gestion/mortalidad/mortalidad_gestion.html', mortalidad=mortalidad, lote=lote)
+    # Calcular el total de aves fallecidas y el promedio de mortalidad
+    total_decesos = sum([registro.numero_decesos for registro in mortalidad])
+    promedio_mortalidad = (total_decesos / lote.cantidad_aves) * 100 if lote.cantidad_aves > 0 else 0
+
+    return render_template(
+        'modulo_gestion/mortalidad/mortalidad_gestion.html',
+        mortalidad=mortalidad,
+        lote=lote,
+        cantidad_aves=lote.cantidad_aves,
+        total_decesos=total_decesos,
+        promedio_mortalidad=round(promedio_mortalidad, 2)
+    )
 
 
 @mortalidad_gestion_bp.route('/editar/<int:id>', methods=['POST'])
@@ -84,6 +92,7 @@ def editar_mortalidad(id):
     """
     Editar un registro de mortalidad desde el modal.
     """
+    print(request.form)
     mortalidad = Mortalidad.query.get_or_404(id)
     lote = Lote.query.get_or_404(mortalidad.lote_id)
 
@@ -97,7 +106,7 @@ def editar_mortalidad(id):
     aves_vivas = lote.cantidad_aves - (lote.numero_de_decesos - mortalidad.numero_decesos)
     if numero_decesos > aves_vivas:
         flash(f"No puedes registrar más decesos ({numero_decesos}) que las aves vivas ({aves_vivas}).", "danger")
-        return redirect(url_for('modulo_gestion.mortalidad_gestion.listar_mortalidad'))
+        return redirect(url_for('modulo_gestion.mortalidad_gestion.listar_mortalidad_por_lote', lote_id=lote.id))
 
     # Actualizar el registro de mortalidad
     lote.numero_de_decesos -= mortalidad.numero_decesos  # Revertir el conteo anterior
@@ -121,6 +130,7 @@ def eliminar_mortalidad(id):
     """
     Eliminar un registro de mortalidad.
     """
+    print(request.form)
     mortalidad = Mortalidad.query.get_or_404(id)
     lote = Lote.query.get_or_404(mortalidad.lote_id)
 
@@ -133,7 +143,8 @@ def eliminar_mortalidad(id):
     db.session.commit()
 
     flash("Registro de mortalidad eliminado correctamente.", "success")
-    return redirect(url_for('modulo_gestion.mortalidad_gestion.listar_mortalidad'))
+    # Redirigir a la lista de mortalidades del lote
+    return redirect(url_for('modulo_gestion.mortalidad_gestion.listar_mortalidad_por_lote', lote_id=lote.id))
 
 
 @mortalidad_gestion_bp.route('/lotes', methods=['GET'])
