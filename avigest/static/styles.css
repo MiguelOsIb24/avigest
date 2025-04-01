@@ -2,7 +2,7 @@
 body {
     margin: 0;
     padding: 0;
-    background-image: url("https://cdn.thewirecutter.com/wp-content/media/2023/02/inflatedchickens-2048px-1217649450-2x1-1.jpg?auto=webp&amp;quality=75&amp;crop=1.91:1&amp;width=1200");
+    background-image: url("https://pets.24tv.ua/resources/photos/news/202101/1522772.jpg?v=1661265401000&amp;w=1200&amp;h=675");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -79,4 +79,12 @@ body::before {
 
 .btn-custom-green:hover {
     background-color: #28A745; /* Verde más oscuro */
+}
+
+.alert {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1050; /* Superior a los elementos comunes */
+    max-width: 400px;
 }
