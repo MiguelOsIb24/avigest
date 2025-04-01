@@ -12,11 +12,11 @@
     {% extends "base.html" %}
 
     {% block content %}
-    
+
     <div class="container mt-4">
         <h1 class="text-center">Panel de Administración</h1>
         <div class="row mt-5">
-        
+
             <!-- Tarjeta: Gestión de Usuarios -->
             <div class="col-md-4">
                 <div class="card shadow-sm border-primary">
@@ -38,19 +38,9 @@
                     </div>
                 </div>
             </div>
-            
-            <!-- Tarjeta: Gestión y Seguimiento -->
-            <div class="col-md-4">
-                <div class="card shadow-sm border-warning">
-                    <div class="card-body text-center">
-                        <h5 class="card-title text-warning">Mortalidad</h5>
-                        <p class="card-text">Administra y supervisa la mortalidad.</p>
-                        <a href="{{ url_for('mortalidad.seleccionar_lote') }}" class="btn btn-warning">Ir al módulo</a>
-                    </div>
-                </div>
-            </div>
-       
-            
+
+
+
 
             <!-- Tarjeta: INVENTARIO -->
             <div class="col-md-4">
@@ -58,7 +48,8 @@
                     <div class="card-body text-center">
                         <h5 class="card-title text-info">Inventario</h5>
                         <p class="card-text">Registra, visualiza y edita los productos existentes.</p>
-                        <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" class="btn btn-info">Gestionar Inventario</a>
+                        <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}"
+                            class="btn btn-info">Gestionar Inventario</a>
                     </div>
                 </div>
             </div>
@@ -67,8 +58,23 @@
                 <div class="card shadow-sm border-secondary">
                     <div class="card-body text-center">
                         <h5 class="card-title text-secondary">Módulo Operativo</h5>
-                        <p class="card-text">Gestiona las asignaciones de medicación, alimentación y suministros para los lotes.</p>
-                        <a href="{{ url_for('modulo_operativo.dashboard') }}" class="btn btn-secondary">Ir al Módulo Operativo</a>
+                        <p class="card-text">Gestiona las asignaciones de medicación, alimentación y suministros para
+                            los lotes.</p>
+                        <a href="{{ url_for('modulo_operativo.dashboard') }}" class="btn btn-secondary">Ir al Módulo
+                            Operativo</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta: Módulo de Gestión -->
+            <div class="col-md-4">
+                <div class="card shadow-sm border-warning">
+                    <div class="card-body text-center">
+                        <h5 class="card-title text-warning">Módulo de Gestión</h5>
+                        <p class="card-text">Accede al módulo de gestión para administrar los submódulos disponibles.
+                        </p>
+                        <a href="{{ url_for('modulo_gestion.dashboard') }}" class="btn btn-warning">Ir al Módulo de
+                            Gestión</a>
                     </div>
                 </div>
             </div>

@@ -1,0 +1,10 @@
+from flask import Blueprint
+
+# Crear el blueprint para el módulo de gestión
+modulo_gestion_bp = Blueprint('modulo_gestion', __name__, url_prefix='/gestion')
+
+# Importar las rutas del módulo
+from . import dashboard_gestion
+from .mortalidad_gestion import mortalidad_gestion_bp
+
+modulo_gestion_bp.register_blueprint(mortalidad_gestion_bp)
