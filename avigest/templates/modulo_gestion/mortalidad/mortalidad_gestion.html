@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Mortalidad{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="text-center">Gestión de Mortalidad</h1>
+    <h3 class="text-center text-muted">Lote: {{ lote.nombre }}</h3>
+
+    <div class="card bg-light mb-4">
+        <div class="card-body">
+            <h4 class="card-title text-center">Resumen del Lote</h4>
+            <p class="card-text text-center"><strong>Total de Aves Fallecidas:</strong> {{ total_decesos }}</p>
+            <p class="card-text text-center"><strong>Promedio de Mortalidad:</strong> {{ promedio_mortalidad }} %</p>
+            <p class="card-text text-center"><strong>Cantidad de Aves en el Lote:</strong> {{ cantidad_aves }}</p>
+        </div>
+    </div>
+    <!-- Botón para abrir el modal de registro -->
+    <div class="text-end mb-3">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarMortalidadModal">
+            Registrar Mortalidad
+        </button>
+    </div>
+
+    <!-- Tabla para listar los registros -->
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Número de Aves Fallecidas</th>
+                <th>Peso Promedio</th>
+                <th>Observaciones</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if mortalidad %}
+            {% for registro in mortalidad %}
+            <tr>
+                <td>{{ registro.fecha }}</td>
+                <td>{{ registro.numero_decesos }} </td>
+                <td>{{ registro.peso_promedio or 'N/A' }} Kilogramos</td>
+                <td>{{ registro.observaciones or 'N/A' }}</td>
+                <td>
+                    <!-- Botón para abrir el modal de edición -->
+                    <button class="btn btn-warning btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#editarMortalidadModal{{ registro.id }}">
+                        Editar
+                    </button>
+
+                    <!-- Botón para abrir el modal de eliminación -->
+                    <button class="btn btn-danger btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#eliminarMortalidadModal{{ registro.id }}">
+                        Eliminar
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="7" class="text-center">No hay registros de mortalidad disponibles.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal para Registrar Mortalidad -->
+<div class="modal fade" id="registrarMortalidadModal" tabindex="-1" aria-labelledby="registrarMortalidadModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('modulo_gestion.mortalidad_gestion.registrar_mortalidad') }}">
+                <input type="hidden" name="lote_id" value="{{ lote.id }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="registrarMortalidadModalLabel">Registrar Mortalidad</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="fecha" class="form-label">Fecha</label>
+                        <input type="date" name="fecha" id="fecha" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="numero_decesos" class="form-label">Número de Aves Fallecidas</label>
+                        <input type="number" name="numero_decesos" id="numero_decesos" class="form-control" min="0"
+                            required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="peso_promedio" class="form-label">Peso Promedio (kg)</label>
+                        <input type="number" step="0.01" name="peso_promedio" id="peso_promedio" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label for="observaciones" class="form-label">Observaciones</label>
+                        <textarea name="observaciones" id="observaciones" class="form-control"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Registrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Editar Mortalidad -->
+{% for registro in mortalidad %}
+<div class="modal fade" id="editarMortalidadModal{{ registro.id }}" tabindex="-1"
+    aria-labelledby="editarMortalidadModalLabel{{ registro.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST"
+                action="{{ url_for('modulo_gestion.mortalidad_gestion.editar_mortalidad', id=registro.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editarMortalidadModalLabel{{ registro.id }}">Editar Mortalidad</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                 <input type="hidden" name="lote_id" value="{{ lote.id }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="fecha_{{ registro.id }}" class="form-label">Fecha</label>
+                        <input type="date" name="fecha" id="fecha_{{ registro.id }}" class="form-control"
+                            value="{{ registro.fecha }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="numero_decesos_{{ registro.id }}" class="form-label">Número de Aves
+                            Fallecidas</label>
+                        <input type="number" name="numero_decesos" id="numero_decesos_{{ registro.id }}"
+                            class="form-control" value="{{ registro.numero_decesos }}" min="0" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="peso_promedio_{{ registro.id }}" class="form-label">Peso Promedio (kg)</label>
+                        <input type="number" step="0.01" name="peso_promedio" id="peso_promedio_{{ registro.id }}"
+                            class="form-control" value="{{ registro.peso_promedio }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="observaciones_{{ registro.id }}" class="form-label">Observaciones</label>
+                        <textarea name="observaciones" id="observaciones_{{ registro.id }}"
+                            class="form-control">{{ registro.observaciones }}</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Confirmar Eliminación -->
+<div class="modal fade" id="eliminarMortalidadModal{{ registro.id }}" tabindex="-1"
+    aria-labelledby="eliminarMortalidadModalLabel{{ registro.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST"
+                action="{{ url_for('modulo_gestion.mortalidad_gestion.eliminar_mortalidad', id=registro.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="eliminarMortalidadModalLabel{{ registro.id }}">Eliminar Mortalidad</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Estás seguro de que deseas eliminar este registro de mortalidad?</p>
+                    <p><strong>Lote:</strong> {{ lote.nombre }}</p>
+                    <p><strong>Fecha:</strong> {{ registro.fecha }}</p>
+                    <p><strong>Número de Aves Fallecidas:</strong> {{ registro.numero_decesos }}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Escuchar el evento de apertura del modal
+        const crearAsignacionModal = document.getElementById('registrarMortalidadModal');
+        if (crearAsignacionModal) {
+            crearAsignacionModal.addEventListener('show.bs.modal', function () {
+                // Obtener el campo de fecha
+                const fechaAsignacionInput = document.getElementById('fecha');
+                if (fechaAsignacionInput) {
+                    // Establecer la fecha actual en formato YYYY-MM-DD
+                    const hoy = new Date();
+                    const fechaActual = hoy.toISOString().split('T')[0];
+                    fechaAsignacionInput.value = fechaActual;
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

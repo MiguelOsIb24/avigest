@@ -9,90 +9,105 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
         
         <!-- Incluir styles.css en todas las páginas EXCEPTO en dashboard.html -->
-        {% if not request.path.startswith(('/admin', '/empleado', '/inventario', '/lotes', '/modulo_operativo', '/mortalidad')) %}
+        {% if not request.path.startswith(('/admin', '/empleado', '/inventario', '/lotes', '/modulo_operativo', '/gestion')) %}
         <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
         {% endif %}
     
     </head>
     
+
 <body>
-    
-<!-- Navbar Mejorado -->
-<nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
-    <div class="container-fluid">
-        <!-- Logo o Nombre de la Aplicación -->
-        <a class="navbar-brand" href="{% if current_user.is_authenticated and current_user.rol == 'administrador' %}{{ url_for('admin.dashboard') }}{% else %}{{ url_for('main.index') }}{% endif %}">
-            Avigest
-        </a>
 
-        <!-- Botón de Menú Hamburguesa -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+    <!-- Navbar Mejorado -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+        <div class="container-fluid">
+            <!-- Logo o Nombre de la Aplicación -->
+            <a class="navbar-brand"
+                href="{% if current_user.is_authenticated and current_user.rol == 'administrador' %}{{ url_for('admin.dashboard') }}{% else %}{{ url_for('main.index') }}{% endif %}">
+                Avigest
+            </a>
 
-        <!-- Contenido del Navbar -->
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <!-- Elementos del Dashboard del Administrador -->
-                {% if current_user.is_authenticated and current_user.rol == 'administrador' %}
+            <!-- Botón de Menú Hamburguesa -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Contenido del Navbar -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <!-- Elementos del Dashboard del Administrador -->
+                    {% if current_user.is_authenticated and current_user.rol == 'administrador' %}
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('admin.gestion_usuarios') }}">Gestión de Usuarios</a>
                     </li>
+
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('lotes.listar_lotes') }}">Gestión de Lotes</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('modulo_operativo.dashboard') }}">Módulo Operativo</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('modulo_gestion.dashboard') }}">Módulo de Gestión</a>
+                    </li>
                     <!-- Menú Desplegable de Inventario -->
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" id="inventarioDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <a class="nav-link dropdown-toggle"
+                            href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" id="inventarioDropdown"
+                            role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             Inventario
                         </a>
                         <ul class="dropdown-menu" aria-labelledby="inventarioDropdown">
-                            <li><a class="dropdown-item" href="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}">Alimentación</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('inventario.medicacion.gestion_medicacion') }}">Medicación</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('inventario.suministros.gestion_suministros') }}">Suministros</a></li>
+                            <li><a class="dropdown-item"
+                                    href="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}">Alimentación</a>
+                            </li>
+                            <li><a class="dropdown-item"
+                                    href="{{ url_for('inventario.medicacion.gestion_medicacion') }}">Medicación</a></li>
+                            <li><a class="dropdown-item"
+                                    href="{{ url_for('inventario.suministros.gestion_suministros') }}">Suministros</a>
+                            </li>
                         </ul>
                     </li>
-                {% endif %}
-            </ul>
+                    {% endif %}
+                </ul>
 
-            <!-- Opciones de Usuario -->
-            <ul class="navbar-nav">
-                {% if current_user.is_authenticated %}
+                <!-- Opciones de Usuario -->
+                <ul class="navbar-nav">
+                    {% if current_user.is_authenticated %}
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
                             {{ current_user.nombre_usuario }}
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
                             <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Cerrar Sesión</a></li>
                         </ul>
                     </li>
-                {% else %}
+                    {% else %}
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('auth.login') }}">Iniciar Sesión</a>
                     </li>
-                {% endif %}
-            </ul>
+                    {% endif %}
+                </ul>
+            </div>
         </div>
-    </div>
-</nav>
+    </nav>
 
     <!-- Contenido Principal -->
     <div class="container mt-4">
         <!-- Mensajes Flash -->
         {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-            {% for category, message in messages %}
-                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            {% endfor %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
         {% endif %}
         {% endwith %}
-        
+
         {% block content %}
         {% endblock %}
     </div>
@@ -130,4 +145,5 @@
         }, 5000);
     </script>
 </body>
+
 </html>
