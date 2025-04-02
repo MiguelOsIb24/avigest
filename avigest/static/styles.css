@@ -75,7 +75,12 @@ body::before {
     border-radius: 5px;
     border: none;
     transition: background 0.3s;
+    text-decoration: none !important; /* Elimina cualquier subrayado */
+    display: inline-block; /* Mantiene el tamaño correcto */
+    text-align: center;
+    cursor: pointer;
 }
+
 
 .btn-custom-green:hover {
     background-color: #28A745; /* Verde más oscuro */
