@@ -49,6 +49,8 @@
                             {% endif %}
                         </td>
                         <td>
+                                                  
+
                             <!-- Menú desplegable de acciones -->
                             <div class="dropdown">
                                 <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="accionesDropdown{{ usuario.id }}" data-bs-toggle="dropdown" aria-expanded="false">
@@ -57,7 +59,7 @@
                                 <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ usuario.id }}">
                                     <!-- Opción para cambiar contraseña -->
                                     <li>
-                                        <a class="dropdown-item text-warning" href="{{ url_for('admin.cambiar_contraseña', usuario_id=usuario.id) }}">
+                                        <a class="dropdown-item text-warning" href="#" data-bs-toggle="modal" data-bs-target="#cambiarContraseñaModal{{ usuario.id }}">
                                             <i class="fas fa-key"></i> Cambiar Contraseña
                                         </a>
                                     </li>
@@ -83,10 +85,180 @@
                                             </button>
                                         </form>
                                     </li>
+                                    <!-- Opción para editar usuario -->
+                                    <li>
+                                        <a class="dropdown-item text-info" href="#" data-bs-toggle="modal" data-bs-target="#editarUsuarioModal{{ usuario.id }}">
+                                            <i class="fas fa-edit"></i> Editar Usuario
+                                        </a>
+                                    </li>
                                 </ul>
                             </div>
                         </td>
                     </tr>
+                    <!-- Modal: Cambiar Contraseña -->
+                    <div class="modal fade" id="cambiarContraseñaModal{{ usuario.id }}" tabindex="-1"
+                        aria-labelledby="cambiarContraseñaLabel{{ usuario.id }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="cambiarContraseñaLabel{{ usuario.id }}">Cambiar Contraseña</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form method="POST" action="{{ url_for('admin.cambiar_contraseña', usuario_id=usuario.id) }}">
+                                        <div class="mb-3">
+                                            <label for="contraseña{{ usuario.id }}" class="form-label">Nueva Contraseña</label>
+                                            <input type="password" name="contraseña" id="contraseña{{ usuario.id }}" class="form-control"
+                                                placeholder="Ingrese la nueva contraseña" required>
+                                            <small id="passwordStrength{{ usuario.id }}" class="form-text"></small>
+                                            <ul id="passwordConditions{{ usuario.id }}" class="form-text">
+                                                <li id="lengthCondition{{ usuario.id }}" style="color: red;">Debe tener al menos 8 caracteres</li>
+                                                <li id="uppercaseCondition{{ usuario.id }}" style="color: red;">Debe incluir al menos una letra mayúscula</li>
+                                                <li id="lowercaseCondition{{ usuario.id }}" style="color: red;">Debe incluir al menos una letra minúscula</li>
+                                                <li id="numberCondition{{ usuario.id }}" style="color: red;">Debe incluir al menos un número</li>
+                                                <li id="specialCharCondition{{ usuario.id }}" style="color: red;">Debe incluir al menos un carácter especial (@, $, !, %, *, ?, &)</li>
+                                            </ul>
+                                        </div>
+                                        <script>
+                                            document.addEventListener('DOMContentLoaded', function () {
+                                                const passwordInput = document.getElementById('contraseña{{ usuario.id }}');
+                                                const confirmPasswordInput = document.getElementById('confirmar_contraseña{{ usuario.id }}');
+                                                const passwordStrength = document.getElementById('passwordStrength{{ usuario.id }}');
+                                                const passwordMatch = document.getElementById('passwordMatch{{ usuario.id }}');
+                                                const saveButton = document.querySelector(`#cambiarContraseñaModal{{ usuario.id }} .btn-success.w-100`);
+
+                                                // Condiciones individuales
+                                                const lengthCondition = document.getElementById('lengthCondition{{ usuario.id }}');
+                                                const uppercaseCondition = document.getElementById('uppercaseCondition{{ usuario.id }}');
+                                                const lowercaseCondition = document.getElementById('lowercaseCondition{{ usuario.id }}');
+                                                const numberCondition = document.getElementById('numberCondition{{ usuario.id }}');
+                                                const specialCharCondition = document.getElementById('specialCharCondition{{ usuario.id }}');
+
+                                                if (!passwordInput || !confirmPasswordInput || !passwordStrength || !passwordMatch || !saveButton) {
+                                                    console.error('No se encontraron los elementos necesarios para la validación.');
+                                                    return;
+                                                }
+
+                                                function evaluatePasswordStrength(password) {
+                                                    let strength = 0;
+                                                    if (password.length >= 8) strength++; // Longitud mínima
+                                                    if (/[A-Z]/.test(password)) strength++; // Al menos una letra mayúscula
+                                                    if (/[a-z]/.test(password)) strength++; // Al menos una letra minúscula
+                                                    if (/[0-9]/.test(password)) strength++; // Al menos un número
+                                                    if (/[@$!%*?&]/.test(password)) strength++; // Al menos un carácter especial
+
+                                                    switch (strength) {
+                                                        case 0:
+                                                        case 1:
+                                                            return { text: 'Muy débil', color: 'red' };
+                                                        case 2:
+                                                            return { text: 'Débil', color: 'orange' };
+                                                        case 3:
+                                                            return { text: 'Moderada', color: 'yellow' };
+                                                        case 4:
+                                                            return { text: 'Fuerte', color: 'lightgreen' };
+                                                        case 5:
+                                                            return { text: 'Muy fuerte', color: 'green' };
+                                                    }
+                                                }
+
+                                                function validatePasswordConditions(password) {
+                                                    // Validar cada condición
+                                                    lengthCondition.style.color = password.length >= 8 ? 'green' : 'red';
+                                                    uppercaseCondition.style.color = /[A-Z]/.test(password) ? 'green' : 'red';
+                                                    lowercaseCondition.style.color = /[a-z]/.test(password) ? 'green' : 'red';
+                                                    numberCondition.style.color = /[0-9]/.test(password) ? 'green' : 'red';
+                                                    specialCharCondition.style.color = /[@$!%*?&]/.test(password) ? 'green' : 'red';
+                                                }
+
+                                                function validatePasswords() {
+                                                    const password = passwordInput.value;
+                                                    const confirmPassword = confirmPasswordInput.value;
+
+                                                    // Evaluar la fortaleza de la contraseña
+                                                    const strength = evaluatePasswordStrength(password);
+                                                    passwordStrength.textContent = `Seguridad: ${strength.text}`;
+                                                    passwordStrength.style.color = strength.color;
+
+                                                    // Validar las condiciones de la contraseña
+                                                    validatePasswordConditions(password);
+
+                                                    // Validar si las contraseñas coinciden y si la fortaleza es suficiente
+                                                    if (password !== confirmPassword) {
+                                                        passwordMatch.textContent = 'Las contraseñas no coinciden.';
+                                                        passwordMatch.style.color = 'red';
+                                                        saveButton.disabled = true;
+                                                    } else if (strength.text === 'Muy débil' || strength.text === 'Débil') {
+                                                        passwordMatch.textContent = '';
+                                                        passwordStrength.textContent = 'La contraseña es demasiado débil.';
+                                                        passwordStrength.style.color = 'red';
+                                                        saveButton.disabled = true;
+                                                    } else {
+                                                        passwordMatch.textContent = 'Las contraseñas coinciden.';
+                                                        passwordMatch.style.color = 'green';
+                                                        saveButton.disabled = false;
+                                                    }
+                                                }
+
+                                                // Agregar eventos de entrada para validar en tiempo real
+                                                passwordInput.addEventListener('input', validatePasswords);
+                                                confirmPasswordInput.addEventListener('input', validatePasswords);
+                                            });
+                                        </script>
+                                        <div class="mb-3">
+                                            <label for="confirmar_contraseña{{ usuario.id }}" class="form-label">Confirmar
+                                                Contraseña</label>
+                                            <input type="password" name="confirmar_contraseña" id="confirmar_contraseña{{ usuario.id }}"
+                                                class="form-control" placeholder="Confirme la nueva contraseña" required>
+                                            <small id="passwordMatch{{ usuario.id }}" class="form-text"></small>
+                                        </div>
+                                        <div class="text-center">
+                                            <button type="submit" class="btn btn-success w-100">Guardar Cambios</button>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Modal: Editar Usuario -->
+                    <div class="modal fade" id="editarUsuarioModal{{ usuario.id }}" tabindex="-1" aria-labelledby="editarUsuarioLabel{{ usuario.id }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="editarUsuarioLabel{{ usuario.id }}">Editar Usuario</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form method="POST" action="{{ url_for('admin.editar_usuario', usuario_id=usuario.id) }}">
+                                        <div class="mb-3">
+                                            <label for="documento{{ usuario.id }}" class="form-label">Número de Documento</label>
+                                            <input type="text" name="documento" id="documento{{ usuario.id }}" value="{{ usuario.documento }}" class="form-control" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="nombre_usuario{{ usuario.id }}" class="form-label">Nombre de Usuario</label>
+                                            <input type="text" name="nombre_usuario" id="nombre_usuario{{ usuario.id }}" value="{{ usuario.nombre_usuario }}" class="form-control" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="rol{{ usuario.id }}" class="form-label">Rol</label>
+                                            <select name="rol" id="rol{{ usuario.id }}" class="form-select" required>
+                                                <option value="administrador" {% if usuario.rol=='administrador' %}selected{% endif %}>Administrador</option>
+                                                <option value="empleado" {% if usuario.rol=='empleado' %}selected{% endif %}>Empleado</option>
+                                            </select>
+                                        </div>
+                                        <div class="text-center">
+                                            <button type="submit" class="btn btn-success w-100">Guardar Cambios</button>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     {% endfor %}
                 </tbody>
             </table>
