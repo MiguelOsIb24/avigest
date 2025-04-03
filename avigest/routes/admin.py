@@ -100,8 +100,19 @@ def editar_usuario(usuario_id):
     usuario = Usuario.query.get_or_404(usuario_id)
 
     if request.method == 'POST':
-        usuario.nombre_usuario = request.form.get('nombre_usuario')
-        usuario.rol = request.form.get('rol')
+        documento = request.form.get('documento')
+        nombre_usuario = request.form.get('nombre_usuario')
+        rol = request.form.get('rol')
+
+        # Validar si el número de documento ya existe para otro usuario
+        usuario_existente = Usuario.query.filter_by(documento=documento).first()
+        if usuario_existente and usuario_existente.id != usuario.id:
+            flash('El número de documento ya está registrado para otro usuario.', 'warning')
+            return redirect(url_for('admin.gestion_usuarios'))
+
+        usuario.documento = documento
+        usuario.nombre_usuario = nombre_usuario
+        usuario.rol = rol
 
         try:
             db.session.commit()
@@ -127,7 +138,6 @@ def cambiar_contraseña(usuario_id):
         # Validar que ambas contraseñas coincidan
         if nueva_contraseña != confirmar_contraseña:
             flash('Las contraseñas no coinciden. Por favor, inténtelo de nuevo.', 'danger')
-            return render_template('admin/cambiar_contraseña.html', usuario=usuario)
 
         # Cambiar la contraseña del usuario
         usuario.set_password(nueva_contraseña)
