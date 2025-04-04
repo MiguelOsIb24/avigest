@@ -1,19 +1,22 @@
- /* Estilos Generales */
+/* Estilos Generales */
 body {
     background-color: #212529;
     color: white;
     display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
 /* Sidebar - Menú lateral */
 .sidebar {
     width: 250px;
-    height: 100vh;
+    min-height: 100%;
     background: #5f5c5c;
     padding: 20px;
     position: fixed;
     top: 0;
     left: 0;
+    transition: transform 0.3s ease-in-out;
     
 }
 
@@ -29,12 +32,13 @@ body {
     color: white;
     text-decoration: none;
     margin: 10px 0;
-    transition: 0.3s;
+    transition: background 0.3s ease-in-out, transform 0.2s ease-in-out;
 }
 
 .sidebar a:hover {
     background: #495057;
     border-radius: 5px;
+    transform: translateX(5px);
 }
 
 /* Usuario Dropdown */
@@ -70,8 +74,84 @@ body {
 
 /* Contenido Principal */
 .content {
-    margin-left: 270px; /* Espacio para la barra lateral */
+    transition: margin-left 0.3s ease-in-out;
+    margin-left: 250px; /* Espacio cuando la barra está abierta */
     padding: 20px;
-    flex-grow: 1;
-    width: 100%;
+    width: calc(100% - 250px);
+    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+
+/* Tarjetas */
+.card {
+    transition: transform 0.3s ease-in-out;
+    flex: 1 1 300px; /* Evita que se deformen en pantallas pequeñas */
+    max-width: 400px; /* Limita el tamaño en pantallas grandes */
+}
+
+.card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Botones */
+.btn {
+    font-weight: bold;
+}
+
+/* Ajustes para pantallas pequeñas */
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+        position: fixed;
+        left: -250px;
+    }
+
+    /* Mostrar barra cuando está activa */
+    .sidebar.active {
+        transform: translateX(0);
+        left: 0;
+    }
+
+    .content {
+        margin-left: 0;
+        width: 100%;
+        transition: margin-left 0.3s ease-in-out;
+    }
+
+    /* Hacer que el contenido se desplace en lugar de reducirse */
+    .content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow-x: hidden;
+    }
+
+    .card {
+        width: 90%;
+    }
+}
+
+/* Botón de menú */
+.menu-btn {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    background: #333;
+    color: white;
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+    z-index: 1000;
+    border-radius: 5px;
+}
+
+/* Ocultar el botón del menú en pantallas grandes */
+@media (min-width: 769px) {
+    .menu-btn {
+        display: none;
+    }
 }
