@@ -1,0 +1,94 @@
+body {
+    background-color: #353c43;
+}
+
+h1 {
+    color: #fdfbfb;
+    font-weight: bold;
+}
+
+.card {
+    transition: transform 0.3s ease-in-out;
+}
+
+.card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn {
+    font-weight: bold;
+}
+/* ---------------------------------------- */
+
+
+/* Estilos generales para la barra lateral */
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    background: #1e1919; /* Color de fondo oscuro */
+    color: #ffffff;
+    padding: 20px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    overflow-y: auto;
+    transition: all 0.3s ease-in-out;
+}
+
+/* Título del menú */
+.sidebar h2 {
+    font-size: 22px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 20px;
+    color: #fff;
+}
+
+/* Estilo para los enlaces */
+.sidebar a {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: #ffffff;
+    font-size: 16px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    transition: background 0.3s ease-in-out, transform 0.2s ease-in-out;
+}
+
+/* Iconos dentro del menú */
+.sidebar a i {
+    margin-right: 10px;
+    font-size: 18px;
+}
+
+/* Efecto hover */
+.sidebar a:hover {
+    background: #555555;
+    transform: translateX(5px);
+}
+
+/* Estilo del ícono de usuario en la parte inferior */
+.sidebar .user-section {
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+    text-align: center;
+}
+
+.sidebar .user-section a {
+    font-size: 14px;
+    color: #ccc;
+}
+
+.sidebar .user-section a:hover {
+    color: #fff;
+}
+
+/* Para hacer el menú más atractivo con Glassmorphism */
+.sidebar-glass {
+    background: rgba(61, 61, 61, 0.8);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
