@@ -1,57 +1,89 @@
-{% extends "base.html" %}
-
-{% block title %}Dashboard de Inventario{% endblock %}
-
-{% block content %}
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administrador</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles3.css') }}">
-
-
+    <title>Inventario</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles2.css') }}">
 </head>
 
 <body>
 
-<div class="container mt-4">
-    <h1 class="text-center">Panel de Inventario</h1>
-    <div class="row mt-5">
-        <!-- Tarjeta: Alimentación -->
-        <div class="col-md-4">
-            <div class="card shadow-sm border-primary">
-                <div class="card-body text-center">
-                    <h5 class="card-title text-primary">Gestión de Alimentación</h5>
-                    <p class="card-text">Registra, visualiza y edita los productos de alimentación.</p>
-                    <a href="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}" class="btn btn-primary">Ir a Alimentación</a>
-                </div>
-            </div>
-        </div>
+    {% block content %}
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
 
-        <!-- Tarjeta: Medicación -->
-        <div class="col-md-4">
-            <div class="card shadow-sm border-success">
-                <div class="card-body text-center">
-                    <h5 class="card-title text-success">Gestión de Medicación</h5>
-                    <p class="card-text">Registra, visualiza y edita los medicamentos disponibles.</p>
-                    <a href="{{ url_for('inventario.medicacion.gestion_medicacion') }}" class="btn btn-success">Ir a Medicación</a>
-                </div>
-            </div>
-        </div>
+    <!-- Menú lateral -->
+    <div class="sidebar">
+        <a href="{{ url_for('main.index') }}" class="logo-link"><h2>AviGest</h2></a>
+        <a href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-gauge-high"></i> Panel Principal</a>
+        <a href="{{ url_for('admin.gestion_usuarios') }}"><i class="fa-solid fa-users"></i> Gestión de Usuarios</a>
+        <a href="{{ url_for('lotes.listar_lotes') }}"><i class="fa-solid fa-th"></i> Gestión de Lotes</a>
+        <a href="{{ url_for('modulo_gestion.dashboard') }}"><i class="fas fa-tasks icon"></i> Modulo de Gestion</a>
+        <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}"><i class="fa-solid fa-box"></i> Inventario</a>
+        <a href="{{ url_for('modulo_operativo.dashboard') }}"><i class="fa-solid fa-cogs"></i> Módulo Operativo</a>
 
-        <!-- Tarjeta: Suministros -->
-        <div class="col-md-4">
-            <div class="card shadow-sm border-info">
-                <div class="card-body text-center">
-                    <h5 class="card-title text-info">Gestión de Suministros</h5>
-                    <p class="card-text">Registra, visualiza y edita los suministros disponibles.</p>
-                    <a href="{{ url_for('inventario.suministros.gestion_suministros') }}" class="btn btn-info">Ir a Suministros</a>
-                </div>
-            </div>
+        <!-- Dropdown del usuario -->
+        <div class="dropdown">
+            <button class="btn dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown"
+                aria-expanded="false">
+                <i class="fa-solid fa-user"></i> {{ current_user.nombre_usuario }}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-dark text-center" aria-labelledby="dropdownMenuButton">
+                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i
+                            class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión</a></li>
+            </ul>
         </div>
     </div>
-</div>
-{% endblock %}
+
+    <!-- Contenido principal -->
+    <div class="content">
+        <h1 class="text-center">Panel de Inventario</h1>
+        <div class="row mt-4">
+
+            <!-- Tarjeta: Alimentación -->
+            <div class="col-md-4 mt-4">
+                <div class="card bg-primary text-white text-center p-3">
+                    <i class="fas fa-drumstick-bite icon"></i>
+                    <h5>Gestión de Alimentación</h5>
+                    <p>Registra, visualiza y edita los productos de alimentación.</p>
+                    <a href="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}"
+                        class="btn btn-light btn-sm">Ir a Alimentación</a>
+                </div>
+            </div>
+
+            <!-- Tarjeta: Medicación -->
+            <div class="col-md-4 mt-4">
+                <div class="card bg-success text-white text-center p-3">
+                    <i class="fas fa-pills icon"></i>
+                    <h5>Gestión de Medicación</h5>
+                    <p>Registra, visualiza y edita los medicamentos disponibles.</p>
+                    <a href="{{ url_for('inventario.medicacion.gestion_medicacion') }}"
+                        class="btn btn-light btn-sm">Ir a Medicación</a>
+                </div>
+            </div>
+
+            <!-- Tarjeta: Suministros -->
+            <div class="col-md-4 mt-4">
+                <div class="card bg-info text-white text-center p-3">
+                    <i class="fas fa-box-open icon"></i>
+                    <h5>Gestión de Suministros</h5>
+                    <p>Registra, visualiza y edita los suministros disponibles.</p>
+                    <a href="{{ url_for('inventario.suministros.gestion_suministros') }}"
+                        class="btn btn-light btn-sm">Ir a Suministros</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    {% endblock %}
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='funciones.js') }}"></script>
+
+</body>
+
+</html>

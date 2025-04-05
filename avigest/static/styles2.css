@@ -1,155 +1,298 @@
-/* Estilos Generales */
-body {
-    background-color: #212529;
-    color: white;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
-
-/* Sidebar - Menú lateral */
-.sidebar {
-    width: 250px;
-    min-height: 100%;
-    background: #5f5c5c;
-    padding: 20px;
-    position: fixed;
-    top: 0;
-    left: 0;
-    transition: transform 0.3s ease-in-out;
-    
-}
-
-.sidebar h2 {
-    color: white;
-    text-align: center;
-    font-weight: bold;
-}
-
-.sidebar a {
-    display: block;
-    padding: 10px;
-    color: white;
-    text-decoration: none;
-    margin: 10px 0;
-    transition: background 0.3s ease-in-out, transform 0.2s ease-in-out;
-}
-
-.sidebar a:hover {
-    background: #495057;
-    border-radius: 5px;
-    transform: translateX(5px);
-}
-
-/* Usuario Dropdown */
-.dropdown {
-    position: absolute;
-    bottom: 20px;
-    width: 100%;
-    text-align: left;
-}
-
-.dropdown button {
-    background: transparent;
-    border: none;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.dropdown-menu {
-    background: #2a2a2a;
-    border: 1px solid #495057;
-}
-
-.dropdown-menu a {
-    color: white;
-    text-decoration: none;
-}
-
-.dropdown-menu a:hover {
-    background: #495057;
-}
-
-/* Contenido Principal */
-.content {
-    transition: margin-left 0.3s ease-in-out;
-    margin-left: 250px; /* Espacio cuando la barra está abierta */
-    padding: 20px;
-    width: calc(100% - 250px);
-    text-align: center;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 20px;
-}
-
-/* Animación en las tarjetas Tarjetas */
-.card {
-    transition: transform 0.3s ease-in-out;
-    flex: 1 1 300px; /* Evita que se deformen en pantallas pequeñas */
-    max-width: 400px; /* Limita el tamaño en pantallas grandes */
-}
-
-.card:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-}
-
-/* Botones */
-.btn {
-    font-weight: bold;
-}
-
-/* Ajustes para pantallas pequeñas */
-@media (max-width: 768px) {
-    .sidebar {
-        transform: translateX(-100%);
-        position: fixed;
-        left: -250px;
-    }
-
-    /* Mostrar barra cuando está activa */
-    .sidebar.active {
-        transform: translateX(0);
-        left: 0;
-    }
-
-    .content {
-        margin-left: 0;
-        width: 100%;
-        transition: margin-left 0.3s ease-in-out;
-    }
-
-    /* Hacer que el contenido se desplace en lugar de reducirse */
-    .content {
+    /* Estilos Generales */
+    body {
+        background-color: #212529;
+        color: white;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        overflow-x: hidden;
+        min-height: 100vh;
     }
 
-    
-}
+    /* Sidebar - Menú lateral */
+    .sidebar {
+        width: 250px;
+        min-height: 100%;
+        background: #5f5c5c;
+        padding: 20px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        transition: transform 0.3s ease-in-out;
+        
+    }
 
-/* Botón de menú */
-.menu-btn {
-    position: fixed;
-    top: 15px;
-    left: 15px;
-    background: #333;
-    color: white;
-    border: none;
-    padding: 10px;
-    cursor: pointer;
-    z-index: 1000;
-    border-radius: 5px;
-}
+    .sidebar h2 {
+        color: white;
+        text-align: center;
+        font-weight: bold;
+    }
 
-/* Ocultar el botón del menú en pantallas grandes */
-@media (min-width: 769px) {
+    .sidebar a {
+        display: block;
+        padding: 10px;
+        color: white;
+        text-decoration: none;
+        margin: 10px 0;
+        transition: background 0.3s ease-in-out, transform 0.2s ease-in-out;
+    }
+
+    .sidebar a:hover {
+        background: #495057;
+        border-radius: 5px;
+        transform: translateX(5px);
+    }
+
+    /* Usuario Dropdown */
+    .dropdown {
+        position: absolute;
+        bottom: 20px;
+        width: 100%;
+        text-align: left;
+    }
+
+    .dropdown button {
+        background: transparent;
+        border: none;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .dropdown-menu {
+        background: #2a2a2a;
+        border: 1px solid #495057;
+    }
+
+    .dropdown-menu a {
+        color: white;
+        text-decoration: none;
+    }
+
+    .dropdown-menu a:hover {
+        background: #495057;
+    }
+
+    /* Contenido Principal */
+    .content {
+        transition: margin-left 0.3s ease-in-out;
+        margin-left: 250px; /* Espacio cuando la barra está abierta */
+        padding: 20px;
+        width: calc(100% - 250px);
+        text-align: center;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+    }
+
+    /* Animación en las tarjetas Tarjetas */
+    .card {
+        transition: transform 0.3s ease-in-out;
+        flex: 1 1 300px; /* Evita que se deformen en pantallas pequeñas */
+        max-width: 400px; /* Limita el tamaño en pantallas grandes */
+    }
+
+    .card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Botones */
+    .btn {
+        font-weight: bold;
+    }
+
+    /* Ajustes para pantallas pequeñas */
+    @media (max-width: 768px) {
+        .sidebar {
+            transform: translateX(-100%);
+            position: fixed;
+            left: -250px;
+        }
+
+        /* Mostrar barra cuando está activa */
+        .sidebar.active {
+            transform: translateX(0);
+            left: 0;
+        }
+
+        .content {
+            margin-left: 0;
+            width: 100%;
+            transition: margin-left 0.3s ease-in-out;
+        }
+
+        /* Hacer que el contenido se desplace en lugar de reducirse */
+        .content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        
+    }
+
+    /* Botón de menú */
     .menu-btn {
+        position: fixed;
+        top: 15px;
+        left: 15px;
+        background: #333;
+        color: white;
+        border: none;
+        padding: 10px;
+        cursor: pointer;
+        z-index: 1000;
+        border-radius: 5px;
+    }
+
+    /* Ocultar el botón del menú en pantallas grandes */
+    @media (min-width: 769px) {
+        .menu-btn {
+            display: none;
+        }
+    }
+
+
+    /* CSS PARA LAS TABLAS */
+
+
+
+
+    /* Encabezado y campo de búsqueda */
+h1 {
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.search-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.search-container input[type="text"] {
+    width: 60%;
+    min-width: 250px;
+    padding: 10px;
+    border-radius: 5px;
+    border: none;
+}
+
+.search-container button {
+    padding: 10px 20px;
+    border-radius: 5px;
+    border: none;
+}
+
+/* Tabla de usuarios */
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 30px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #343a40;
+    color: white;
+    text-align: center;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+thead th {
+    background-color: #495057;
+    color: #fff;
+    padding: 12px;
+}
+
+tbody td {
+    padding: 10px;
+    border-top: 1px solid #6c757d;
+}
+
+/* Estado de usuario activo */
+.badge-success {
+    background-color: #198754;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-weight: bold;
+    color: white;
+}
+
+/* Estado de usuario inactivo*/
+.badge-success-danger {
+    background-color: #e42d2d;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-weight: bold;
+    color: white;
+}
+
+.btn-primary,
+.btn-secondary {
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+/* Responsive tabla */
+@media (max-width: 768px) {
+    thead {
         display: none;
     }
+
+    table, tbody, tr, td {
+        display: block;
+        width: 100%;
+    }
+
+    tr {
+        margin-bottom: 15px;
+    }
+
+    td {
+        text-align: left;
+        padding-left: 50%;
+        position: relative;
+    }
+
+    td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 10px;
+        top: 10px;
+        font-weight: bold;
+    }
 }
+
+
+/* Ajustes visuales del dropdown de acciones */
+.dropdown.actions .btn {
+    background-color: #343a40; /* Fondo oscuro */
+    color: #fff;               /* Texto blanco */
+    border: 1px solid #6c757d;
+    padding: 5px 10px;
+    font-size: 0.9rem;
+    border-radius: 6px;
+    transition: background-color 0.3s ease;
+}
+
+.btn-acciones {
+    background-color: #fd990d;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    color: white;
+    border: none;
+    font-size: 0.9rem;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+
+
