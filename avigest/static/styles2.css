@@ -85,7 +85,7 @@ body {
     gap: 20px;
 }
 
-/* Tarjetas */
+/* Animación en las tarjetas Tarjetas */
 .card {
     transition: transform 0.3s ease-in-out;
     flex: 1 1 300px; /* Evita que se deformen en pantallas pequeñas */
@@ -130,9 +130,7 @@ body {
         overflow-x: hidden;
     }
 
-    .card {
-        width: 90%;
-    }
+    
 }
 
 /* Botón de menú */
