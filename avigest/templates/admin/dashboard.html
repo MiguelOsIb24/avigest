@@ -33,7 +33,7 @@
         <div class="dropdown">
             <button class="btn dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown"
                 aria-expanded="false">
-                <i class="fa-solid fa-user"></i> {{ current_user.username }}
+                <i class="fa-solid fa-user"></i> {{ current_user.nombre_usuario }}
             </button>
             <ul class="dropdown-menu dropdown-menu-dark text-center" aria-labelledby="dropdownMenuButton">
                 <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i
@@ -47,7 +47,7 @@
         <h1 class="text-center">Panel de Administración</h1>
         <div class="row mt-4">
             <!-- Tarjeta: Gestión de Usuarios -->
-            <div class="col-md-4">
+            <div class="col-md-4 mt-4">
                 <div class="card bg-primary text-white text-center p-3">
                     <i class="fas fa-user icon"></i>
                     <h5>Gestión de Usuarios</h5>
@@ -58,7 +58,7 @@
             </div>
 
             <!-- Tarjeta: Gestión de Lotes -->
-            <div class="col-md-4">
+            <div class="col-md-4 mt-4">
                 <div class="card bg-success text-white text-center p-3">
                     <i class="fas fa-th-large icon"></i>
                     <h5>Gestión de Lotes</h5>
@@ -69,7 +69,7 @@
 
 
             <!-- Tarjeta: Inventario -->
-            <div class="col-md-4">
+            <div class="col-md-4 mt-4">
                 <div class="card bg-info text-white text-center p-3">
                     <i class="fas fa-boxes icon"></i>
                     <h5>Inventario</h5>
