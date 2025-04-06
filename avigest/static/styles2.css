@@ -1,166 +1,160 @@
-    /* Estilos Generales */
-    body {
-        background-color: #212529;
-        color: white;
+/* Estilos Generales */
+body {
+    background-color: #3F448D;
+background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 1200 800'%3E%3Cdefs%3E%3CradialGradient id='a' cx='0' cy='800' r='800' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23202247'/%3E%3Cstop offset='1' stop-color='%23202247' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='1200' cy='800' r='800' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23491e50'/%3E%3Cstop offset='1' stop-color='%23491e50' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='c' cx='600' cy='0' r='600' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23060203'/%3E%3Cstop offset='1' stop-color='%23060203' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='d' cx='600' cy='800' r='600' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%233F448D'/%3E%3Cstop offset='1' stop-color='%233F448D' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='e' cx='0' cy='0' r='800' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23000000'/%3E%3Cstop offset='1' stop-color='%23000000' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='f' cx='1200' cy='0' r='800' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%230D0406'/%3E%3Cstop offset='1' stop-color='%230D0406' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect fill='url(%23a)' width='1200' height='800'/%3E%3Crect fill='url(%23b)' width='1200' height='800'/%3E%3Crect fill='url(%23c)' width='1200' height='800'/%3E%3Crect fill='url(%23d)' width='1200' height='800'/%3E%3Crect fill='url(%23e)' width='1200' height='800'/%3E%3Crect fill='url(%23f)' width='1200' height='800'/%3E%3C/svg%3E");
+background-attachment: fixed;
+background-size: cover;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Sidebar - Menú lateral */
+.sidebar {
+    width: 250px;
+    min-height: 100%;
+    background: #5f5c5c;
+    padding: 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    transition: transform 0.3s ease-in-out;
+}
+
+.sidebar h2 {
+    color: white;
+    text-align: center;
+    font-weight: bold;
+}
+
+.sidebar a {
+    display: block;
+    padding: 10px;
+    color: white;
+    text-decoration: none;
+    margin: 10px 0;
+    transition: background 0.3s ease-in-out, transform 0.2s ease-in-out;
+}
+
+.sidebar a:hover {
+    background: #495057;
+    border-radius: 5px;
+    transform: translateX(5px);
+}
+
+/* Usuario Dropdown */
+.dropdown {
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+    text-align: left;
+}
+
+.dropdown button {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.dropdown-menu {
+    background: #2a2a2a;
+    border: 1px solid #495057;
+}
+
+.dropdown-menu a {
+    color: white;
+    text-decoration: none;
+}
+
+.dropdown-menu a:hover {
+    background: #495057;
+}
+
+/* Contenido Principal */
+.content {
+    transition: margin-left 0.3s ease-in-out;
+    margin-left: 250px; /* Espacio cuando la barra está abierta */
+    padding: 20px;
+    width: calc(100% - 250px);
+    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+
+/* Animación en las tarjetas Tarjetas */
+.card {
+    transition: transform 0.3s ease-in-out;
+    flex: 1 1 300px; /* Evita que se deformen en pantallas pequeñas */
+    max-width: 400px; /* Limita el tamaño en pantallas grandes */
+}
+
+.card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Botones */
+.btn {
+    font-weight: bold;
+}
+
+/* Ajustes para pantallas pequeñas */
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+        position: fixed;
+        left: -250px;
+    }
+
+    /* Mostrar barra cuando está activa */
+    .sidebar.active {
+        transform: translateX(0);
+        left: 0;
+    }
+
+    .content {
+        margin-left: 0;
+        width: 100%;
+        transition: margin-left 0.3s ease-in-out;
+    }
+
+    /* Hacer que el contenido se desplace en lugar de reducirse */
+    .content {
         display: flex;
         flex-direction: column;
-        min-height: 100vh;
+        align-items: center;
+        overflow-x: hidden;
     }
+}
 
-    /* Sidebar - Menú lateral */
-    .sidebar {
-        width: 250px;
-        min-height: 100%;
-        background: #5f5c5c;
-        padding: 20px;
-        position: fixed;
-        top: 0;
-        left: 0;
-        transition: transform 0.3s ease-in-out;
-        
-    }
+/* Botón de menú */
+.menu-btn {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    background: #333;
+    color: white;
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+    z-index: 1000;
+    border-radius: 5px;
+}
 
-    .sidebar h2 {
-        color: white;
-        text-align: center;
-        font-weight: bold;
-    }
-
-    .sidebar a {
-        display: block;
-        padding: 10px;
-        color: white;
-        text-decoration: none;
-        margin: 10px 0;
-        transition: background 0.3s ease-in-out, transform 0.2s ease-in-out;
-    }
-
-    .sidebar a:hover {
-        background: #495057;
-        border-radius: 5px;
-        transform: translateX(5px);
-    }
-
-    /* Usuario Dropdown */
-    .dropdown {
-        position: absolute;
-        bottom: 20px;
-        width: 100%;
-        text-align: left;
-    }
-
-    .dropdown button {
-        background: transparent;
-        border: none;
-        color: white;
-        font-size: 16px;
-        font-weight: bold;
-        cursor: pointer;
-    }
-
-    .dropdown-menu {
-        background: #2a2a2a;
-        border: 1px solid #495057;
-    }
-
-    .dropdown-menu a {
-        color: white;
-        text-decoration: none;
-    }
-
-    .dropdown-menu a:hover {
-        background: #495057;
-    }
-
-    /* Contenido Principal */
-    .content {
-        transition: margin-left 0.3s ease-in-out;
-        margin-left: 250px; /* Espacio cuando la barra está abierta */
-        padding: 20px;
-        width: calc(100% - 250px);
-        text-align: center;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 20px;
-    }
-
-    /* Animación en las tarjetas Tarjetas */
-    .card {
-        transition: transform 0.3s ease-in-out;
-        flex: 1 1 300px; /* Evita que se deformen en pantallas pequeñas */
-        max-width: 400px; /* Limita el tamaño en pantallas grandes */
-    }
-
-    .card:hover {
-        transform: scale(1.05);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    }
-
-    /* Botones */
-    .btn {
-        font-weight: bold;
-    }
-
-    /* Ajustes para pantallas pequeñas */
-    @media (max-width: 768px) {
-        .sidebar {
-            transform: translateX(-100%);
-            position: fixed;
-            left: -250px;
-        }
-
-        /* Mostrar barra cuando está activa */
-        .sidebar.active {
-            transform: translateX(0);
-            left: 0;
-        }
-
-        .content {
-            margin-left: 0;
-            width: 100%;
-            transition: margin-left 0.3s ease-in-out;
-        }
-
-        /* Hacer que el contenido se desplace en lugar de reducirse */
-        .content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            overflow-x: hidden;
-        }
-
-        
-    }
-
-    /* Botón de menú */
+/* Ocultar el botón del menú en pantallas grandes */
+@media (min-width: 769px) {
     .menu-btn {
-        position: fixed;
-        top: 15px;
-        left: 15px;
-        background: #333;
-        color: white;
-        border: none;
-        padding: 10px;
-        cursor: pointer;
-        z-index: 1000;
-        border-radius: 5px;
+        display: none;
     }
+}
 
-    /* Ocultar el botón del menú en pantallas grandes */
-    @media (min-width: 769px) {
-        .menu-btn {
-            display: none;
-        }
-    }
-
-
-    /* CSS PARA LAS TABLAS */
-
-
-
-
-    /* Encabezado y campo de búsqueda */
+/* Encabezado y campo de búsqueda */
 h1 {
     margin-bottom: 20px;
     font-weight: bold;
@@ -225,7 +219,7 @@ tbody td {
     color: white;
 }
 
-/* Estado de usuario inactivo*/
+/* Estado de usuario inactivo */
 .badge-success-danger {
     background-color: #e42d2d;
     padding: 5px 10px;
@@ -241,41 +235,10 @@ tbody td {
     font-weight: bold;
 }
 
-/* Responsive tabla */
-@media (max-width: 768px) {
-    thead {
-        display: none;
-    }
-
-    table, tbody, tr, td {
-        display: block;
-        width: 100%;
-    }
-
-    tr {
-        margin-bottom: 15px;
-    }
-
-    td {
-        text-align: left;
-        padding-left: 50%;
-        position: relative;
-    }
-
-    td::before {
-        content: attr(data-label);
-        position: absolute;
-        left: 10px;
-        top: 10px;
-        font-weight: bold;
-    }
-}
-
-
 /* Ajustes visuales del dropdown de acciones */
 .dropdown.actions .btn {
-    background-color: #343a40; /* Fondo oscuro */
-    color: #fff;               /* Texto blanco */
+    background-color: #343a40;
+    color: #fff;
     border: 1px solid #6c757d;
     padding: 5px 10px;
     font-size: 0.9rem;
@@ -294,5 +257,65 @@ tbody td {
     transition: background-color 0.3s, transform 0.2s;
 }
 
+/* PARA LOS MODALES */
 
 
+
+  /* Fondo del modal */
+  .modal-content {
+    background-color: #f8f9fa; /* Fondo claro */
+    color: #212529;
+    border-radius: 12px;
+    overflow: hidden; /* Para que el header oscuro no sobresalga */
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  }
+  
+  /* Encabezado oscuro */
+  .modal-header {
+    background-color: #2a2f3a; /* Oscuro */
+    color: #ffffff;
+    border-bottom: 1px solid #444;
+    padding: 1rem 1.5rem;
+  }
+  
+  .modal-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #ffffff;
+  }
+  
+  /* Botón cerrar (X) */
+  .btn-close {
+    filter: invert(1);
+  }
+  
+  /* Inputs */
+  .modal input.form-control {
+    background-color: #ffffff;
+    border: 1px solid #ced4da;
+    color: #212529;
+  }
+  
+  .modal input.form-control::placeholder {
+    color: #6c757d;
+  }
+  
+  /* Validaciones */
+  .modal ul {
+    list-style-type: disc;
+    padding-left: 1.5rem;
+    color: #dc3545; /* Rojo Bootstrap */
+  }
+  
+  /* Botones */
+  .modal .btn-success {
+    background-color: #28a745;
+    border: none;
+    font-weight: bold;
+  }
+  
+  .modal .btn-secondary {
+    background-color: #6c757d;
+    border: none;
+    font-weight: bold;
+  }
