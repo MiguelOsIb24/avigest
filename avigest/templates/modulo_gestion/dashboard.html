@@ -1,19 +1,49 @@
 {% extends "base.html" %}
 
-{% block title %}Dashboard de Gestión{% endblock %}
+{% block title %}Gestión de Lotes{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-    <h1 class="text-center">Dashboard del Módulo de Gestión</h1>
-    <p class="text-center">Aquí se mostrarán los submódulos de gestión disponibles.</p>
-    <!-- Tarjeta: Mortalidad -->
-    <div class="col-md-4">
-        <div class="card shadow-sm border-danger">
-            <div class="card-body text-center">
-                <h5 class="card-title text-danger">Gestión de Mortalidad</h5>
-                <p class="card-text">Gestiona los registros de mortalidad por lote.</p>
-                <a href="{{ url_for('modulo_gestion.mortalidad_gestion.listar_lotes_mortalidad') }}" class="btn btn-danger">Ir a Mortalidad</a>
-            </div>
+    <h1 class="text-center">Gestión de Lotes</h1>
+    <div class="row mt-5">
+        <!-- Tabla de Lotes -->
+        <div class="col-12">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nombre del Lote</th>
+                        <th>Cantidad de Aves</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lote in lotes %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ lote.nombre }}</td>
+                        <td>{{ lote.cantidad_aves }}</td>
+                        <td>
+                            <!-- Botón para gestionar Mortalidad -->
+                            <a href="{{ url_for('modulo_gestion.mortalidad_gestion.listar_mortalidad_por_lote', lote_id=lote.id) }}"
+                               class="btn btn-danger btn-sm">
+                                Mortalidad
+                            </a>
+                            <!-- Botón para gestionar Peso Promedio -->
+                            <a href="{{ url_for('modulo_gestion.peso_promedio_gestion.listar_peso_promedio', lote_id=lote.id) }}"
+                               class="btn btn-secondary btn-sm">
+                                Peso Promedio
+                            </a>
+                            <!-- Aquí puedes añadir más botones para otros submódulos -->
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center">No hay lotes registrados.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
 </div>

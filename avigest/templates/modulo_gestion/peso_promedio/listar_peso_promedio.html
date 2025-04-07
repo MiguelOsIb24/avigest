@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Peso Promedio{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="text-center">Gestión de Peso Promedio - {{ lote.nombre }}</h1>
+
+    <!-- Botón para abrir el modal de registro -->
+    <div class="text-end mb-3">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarPesoPromedioModal">
+            Registrar Peso Promedio
+        </button>
+    </div>
+
+    <!-- Tabla para listar los registros -->
+    <table class="table table-striped">
+        <thead>
+            <tr>
+              
+                <th>Fecha</th>
+                <th>Peso Promedio</th>
+                <th>Responsable</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if registros %}
+            {% for registro in registros %}
+            <tr>
+         
+                <td>{{ registro.fecha_registro }}</td>
+                <td>{{ registro.peso_promedio }} kg</td>
+                <td>{{ registro.responsable }}</td>
+                <td>
+                    <!-- Botón para abrir el modal de edición -->
+                    <button class="btn btn-warning btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#editarPesoPromedioModal{{ registro.id }}">
+                        Editar
+                    </button>
+
+                    <!-- Botón para abrir el modal de eliminación -->
+                    <button class="btn btn-danger btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#eliminarPesoPromedioModal{{ registro.id }}">
+                        Eliminar
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr>
+                <td colspan="6" class="text-center">No hay registros de peso promedio disponibles.</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal para Registrar Peso Promedio -->
+<div class="modal fade" id="registrarPesoPromedioModal" tabindex="-1"
+    aria-labelledby="registrarPesoPromedioModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST"
+                action="{{ url_for('modulo_gestion.peso_promedio_gestion.registrar_peso_promedio', lote_id=lote.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="registrarPesoPromedioModalLabel">Registrar Peso Promedio</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="fecha_registro" class="form-label">Fecha de Registro</label>
+                        <input type="date" name="fecha_registro" id="fecha_registro" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Pesos de las Aves (kg)</label>
+                        <div id="pesos-container">
+                            <!-- Campos iniciales para los pesos -->
+                            {% for i in range(5) %}
+                            <input type="number" step="0.01" name="pesos_aves[]" class="form-control mb-2"
+                                placeholder="Peso del Ave {{ i + 1 }}" required>
+                            {% endfor %}
+                        </div>
+                        <!-- Botón para añadir más campos -->
+                        <button type="button" id="add-peso" class="btn btn-secondary btn-sm">Añadir otra ave</button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Registrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modales para Editar y Eliminar Peso Promedio -->
+{% for registro in registros %}
+<!-- Modal para Editar Peso Promedio -->
+<div class="modal fade" id="editarPesoPromedioModal{{ registro.id }}" tabindex="-1"
+    aria-labelledby="editarPesoPromedioModalLabel{{ registro.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST"
+                action="{{ url_for('modulo_gestion.peso_promedio_gestion.editar_peso_promedio', id=registro.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editarPesoPromedioModalLabel{{ registro.id }}">Editar Peso Promedio</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="fecha_registro{{ registro.id }}" class="form-label">Fecha de Registro</label>
+                        <input type="date" name="fecha_registro" id="fecha_registro{{ registro.id }}"
+                            class="form-control" value="{{ registro.fecha_registro }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="peso_promedio{{ registro.id }}" class="form-label">Peso Promedio (kg)</label>
+                        <input type="number" step="0.01" id="peso_promedio{{ registro.id }}" class="form-control" 
+                            value="{{ registro.peso_promedio }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Pesos de las Aves (kg)</label>
+                        <div id="pesos-container-{{ registro.id }}" data-registro-id="{{ registro.id }}">
+                            {% for peso_ave in registro.pesos_aves %}
+                            <div class="input-group mb-2">
+                                <input type="hidden" name="peso_ave_ids[]" value="{{ peso_ave.id }}">
+                                <input type="number" step="0.01" name="pesos_aves[]" class="form-control"
+                                    value="{{ peso_ave.peso }}" required>
+                                <button type="button" class="btn btn-danger btn-sm remove-peso">Eliminar</button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <input type="hidden" id="pesos-eliminados-{{ registro.id }}" name="pesos_eliminados" value="">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="addPesoField('{{ registro.id }}')">Añadir otra ave</button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Eliminar Peso Promedio -->
+<div class="modal fade" id="eliminarPesoPromedioModal{{ registro.id }}" tabindex="-1"
+    aria-labelledby="eliminarPesoPromedioModalLabel{{ registro.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST"
+                action="{{ url_for('modulo_gestion.peso_promedio_gestion.eliminar_peso_promedio', id=registro.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="eliminarPesoPromedioModalLabel{{ registro.id }}">Eliminar Peso Promedio</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Está seguro de que desea eliminar el registro de peso promedio?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const pesosContainer = document.getElementById('pesos-container');
+        const addPesoButton = document.getElementById('add-peso');
+
+        addPesoButton.addEventListener('click', function () {
+            // Crear un nuevo campo de texto para el peso
+            const nuevoCampo = document.createElement('input');
+            nuevoCampo.type = 'number';
+            nuevoCampo.step = '0.01';
+            nuevoCampo.name = 'pesos_aves[]';
+            nuevoCampo.className = 'form-control mb-2';
+            nuevoCampo.placeholder = `Peso del Ave ${pesosContainer.children.length + 1}`;
+            nuevoCampo.required = true;
+
+            // Añadir el nuevo campo al contenedor
+            pesosContainer.appendChild(nuevoCampo);
+        });
+    });
+    
+    document.addEventListener('DOMContentLoaded', function () {
+        // Escuchar el evento de apertura del modal
+        const crearAsignacionModal = document.getElementById('registrarPesoPromedioModal');
+        if (crearAsignacionModal) {
+            crearAsignacionModal.addEventListener('show.bs.modal', function () {
+                // Obtener el campo de fecha
+                const fechaAsignacionInput = document.getElementById('fecha_registro');
+                if (fechaAsignacionInput) {
+                    // Establecer la fecha actual en formato YYYY-MM-DD
+                    const hoy = new Date();
+                    const fechaActual = hoy.toISOString().split('T')[0];
+                    fechaAsignacionInput.value = fechaActual;
+                }
+            });
+        }
+    });
+
+    function addPesoField(registroId) {
+        const pesosContainer = document.getElementById(`pesos-container-${registroId}`);
+        const totalCampos = pesosContainer.children.length;
+
+        // Crear un nuevo campo de peso
+        const nuevoCampo = document.createElement('div');
+        nuevoCampo.className = 'input-group mb-2';
+        nuevoCampo.innerHTML = `
+            <input type="number" step="0.01" name="pesos_aves[]" class="form-control" 
+                placeholder="Peso del Ave ${totalCampos + 1}" required>
+            <button type="button" class="btn btn-danger btn-sm remove-peso">Eliminar</button>
+        `;
+        pesosContainer.appendChild(nuevoCampo);
+    }
+
+    document.addEventListener('click', function (event) {
+        if (event.target.classList.contains('remove-peso')) {
+            const campo = event.target.closest('.input-group');
+            const pesosContainer = campo.parentElement;
+            const totalCampos = pesosContainer.children.length;
+
+            // Verificar si el campo es uno de los primeros 5
+            const index = Array.from(pesosContainer.children).indexOf(campo);
+            if (totalCampos <= 5) {
+                alert("Debe haber al menos 5 pesos para guardar.");
+                return;
+            }
+
+            if (index < 5) {
+                alert("No se pueden eliminar los primeros 5 pesos, ya que son obligatorios.");
+                return;
+            }
+
+            // Si el campo tiene un ID, agregarlo a la lista de eliminados
+            const pesoIdInput = campo.querySelector('input[name="peso_ave_ids[]"]');
+            if (pesoIdInput) {
+                const pesoId = pesoIdInput.value;
+                const eliminadosInput = document.getElementById(`pesos-eliminados-${pesosContainer.dataset.registroId}`);
+                eliminadosInput.value += pesoId + ',';
+            }
+
+            // Eliminar el campo de la vista
+            campo.remove();
+        }
+    });
+</script>
+{% endblock %}

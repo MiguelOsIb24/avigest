@@ -147,14 +147,6 @@ def eliminar_mortalidad(id):
     return redirect(url_for('modulo_gestion.mortalidad_gestion.listar_mortalidad_por_lote', lote_id=lote.id))
 
 
-@mortalidad_gestion_bp.route('/lotes', methods=['GET'])
-@login_required
-def listar_lotes_mortalidad():
-    """
-    Mostrar los lotes con opciones para gestionar la mortalidad.
-    """
-    lotes = Lote.query.all()  # Obtener todos los lotes
-    return render_template('modulo_gestion/mortalidad/lotes_mortalidad.html', lotes=lotes)
 
 
 

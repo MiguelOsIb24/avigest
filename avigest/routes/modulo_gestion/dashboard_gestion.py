@@ -1,9 +1,14 @@
-from flask import redirect, url_for
+from flask import render_template
+from flask_login import login_required
+from avigest.models import Lote
 from . import modulo_gestion_bp
 
 @modulo_gestion_bp.route('/')
+@login_required
 def dashboard():
     """
-    Redirigir al listado de lotes con opciones para gestionar la mortalidad.
+    Mostrar todos los lotes con opciones para gestionar cada submódulo.
     """
-    return redirect(url_for('modulo_gestion.mortalidad_gestion.listar_lotes_mortalidad'))
+    # Obtener todos los lotes registrados
+    lotes = Lote.query.all()
+    return render_template('modulo_gestion/dashboard.html', lotes=lotes)
