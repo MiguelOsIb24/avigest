@@ -79,9 +79,9 @@
                         </button>
                         <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ lote.id }}">
                             <li>
-                                <a class="dropdown-item text-info" href="{{ url_for('lotes.editar_lote', lote_id=lote.id) }}">
+                                <button class="dropdown-item text-info" data-bs-toggle="modal" data-bs-target="#editarLoteModal{{ lote.id }}">
                                     <i class="fas fa-edit"></i> Editar
-                                </a>
+                                </button>
                             </li>
                             <li>
                                 <form method="POST" action="{{ url_for('lotes.eliminar_lote', lote_id=lote.id) }}" style="display:inline;">
