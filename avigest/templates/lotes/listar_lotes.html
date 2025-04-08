@@ -73,13 +73,26 @@
                 <td>{{ lote.cantidad_aves }}</td>
                 <td>{{ lote.descripcion }}</td>
                 <td>
-                    <a href="{{ url_for('lotes.editar_lote', lote_id=lote.id) }}" class="btn btn-warning btn-sm">Editar</a>
-                    <form method="POST" action="{{ url_for('lotes.eliminar_lote', lote_id=lote.id) }}" style="display:inline;">
-                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('¿Estás seguro de que deseas eliminar este lote?')">Eliminar</button>
-                    </form>
+                    <div class="dropdown.actions .btn">
+                        <button class="btn-acciones" type="button" id="accionesDropdown{{ lote.id }}" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-caret-down"></i>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ lote.id }}">
+                            <li>
+                                <a class="dropdown-item text-info" href="{{ url_for('lotes.editar_lote', lote_id=lote.id) }}">
+                                    <i class="fas fa-edit"></i> Editar
+                                </a>
+                            </li>
+                            <li>
+                                <form method="POST" action="{{ url_for('lotes.eliminar_lote', lote_id=lote.id) }}" style="display:inline;">
+                                    <button type="submit" class="dropdown-item text-danger" onclick="return confirm('¿Estás seguro de que deseas eliminar este lote?')">
+                                        <i class="fas fa-trash-alt"></i> Eliminar
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
                 </td>
-                
-                
             </tr>
             {% else %}
             <tr>
@@ -88,6 +101,7 @@
             {% endfor %}
         </tbody>
     </table>
+    
     <div class="text-center d-grid gap-2">
         <a href="{{ url_for('lotes.crear_lote') }}" class="btn btn-primary">Registrar Nuevo Usuario</a>
         <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Volver al Panel</a>
