@@ -1,11 +1,25 @@
-/* logo */
-.logo {
-    display: block;
-    margin: 20px auto;
-    max-width: 80px;
-    height: auto;
+/* Contenedor horizontal del logo y título */
+.logo-header {
+    display: flex;
+    align-items: center;
+    justify-content: center; /* o start si quieres que esté alineado a la izquierda */
+    margin: 20px 0;
 }
 
+/* Logo */
+.logo {
+    max-width: 80px;
+    height: auto;
+    margin: 0; /* eliminamos el centrado automático anterior */
+}
+
+/* Título junto al logo */
+.logo-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: white;
+}
 
 /* Estilos Generales */
 body {
@@ -18,6 +32,7 @@ background-size: cover;
     flex-direction: column;
     min-height: 100vh;
 }
+
 
 /* Sidebar - Menú lateral */
 .sidebar {
@@ -109,6 +124,10 @@ background-size: cover;
 
 /* Botones */
 .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
     font-weight: bold;
 }
 
