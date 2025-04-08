@@ -19,8 +19,8 @@
     <button class="menu-btn" onclick="toggleMenu()">☰</button>
     <!-- Menú lateral -->
     <div class="sidebar">
-        <h2>AviGest</h2>
-        <a href="#"><i class="fa-solid fa-gauge-high"></i> Panel Principal</a>
+       <h2>AviGest</h2></a>
+        <a href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-gauge-high"></i> Panel Principal</a>
         <a href="{{ url_for('admin.gestion_usuarios') }}"><i class="fa-solid fa-users"></i> Gestión de Usuarios</a>
         <a href="{{ url_for('lotes.listar_lotes') }}"><i class="fa-solid fa-th"></i> Gestión de Lotes</a>
         <a href="{{ url_for('modulo_gestion.dashboard') }}"><i class="fas fa-tasks icon"></i>

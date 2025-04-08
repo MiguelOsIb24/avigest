@@ -1,6 +1,9 @@
 /* Estilos Generales */
 body {
-    background-color: #212529;
+    background-color: #3F448D;
+background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 1200 800'%3E%3Cdefs%3E%3CradialGradient id='a' cx='0' cy='800' r='800' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23202247'/%3E%3Cstop offset='1' stop-color='%23202247' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='1200' cy='800' r='800' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23491e50'/%3E%3Cstop offset='1' stop-color='%23491e50' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='c' cx='600' cy='0' r='600' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23060203'/%3E%3Cstop offset='1' stop-color='%23060203' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='d' cx='600' cy='800' r='600' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%233F448D'/%3E%3Cstop offset='1' stop-color='%233F448D' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='e' cx='0' cy='0' r='800' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23000000'/%3E%3Cstop offset='1' stop-color='%23000000' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='f' cx='1200' cy='0' r='800' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%230D0406'/%3E%3Cstop offset='1' stop-color='%230D0406' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect fill='url(%23a)' width='1200' height='800'/%3E%3Crect fill='url(%23b)' width='1200' height='800'/%3E%3Crect fill='url(%23c)' width='1200' height='800'/%3E%3Crect fill='url(%23d)' width='1200' height='800'/%3E%3Crect fill='url(%23e)' width='1200' height='800'/%3E%3Crect fill='url(%23f)' width='1200' height='800'/%3E%3C/svg%3E");
+background-attachment: fixed;
+background-size: cover;
     color: white;
     display: flex;
     flex-direction: column;
@@ -17,7 +20,6 @@ body {
     top: 0;
     left: 0;
     transition: transform 0.3s ease-in-out;
-    
 }
 
 .sidebar h2 {
@@ -129,8 +131,6 @@ body {
         align-items: center;
         overflow-x: hidden;
     }
-
-    
 }
 
 /* Botón de menú */
@@ -153,3 +153,170 @@ body {
         display: none;
     }
 }
+
+/* Encabezado y campo de búsqueda */
+h1 {
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.search-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.search-container input[type="text"] {
+    width: 60%;
+    min-width: 250px;
+    padding: 10px;
+    border-radius: 5px;
+    border: none;
+}
+
+.search-container button {
+    padding: 10px 20px;
+    border-radius: 5px;
+    border: none;
+}
+
+/* Tabla de usuarios */
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 30px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #343a40;
+    color: white;
+    text-align: center;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+thead th {
+    background-color: #495057;
+    color: #fff;
+    padding: 12px;
+}
+
+tbody td {
+    padding: 10px;
+    border-top: 1px solid #6c757d;
+}
+
+/* Estado de usuario activo */
+.badge-success {
+    background-color: #198754;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-weight: bold;
+    color: white;
+}
+
+/* Estado de usuario inactivo */
+.badge-success-danger {
+    background-color: #e42d2d;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-weight: bold;
+    color: white;
+}
+
+.btn-primary,
+.btn-secondary {
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+/* Ajustes visuales del dropdown de acciones */
+.dropdown.actions .btn {
+    background-color: #343a40;
+    color: #fff;
+    border: 1px solid #6c757d;
+    padding: 5px 10px;
+    font-size: 0.9rem;
+    border-radius: 6px;
+    transition: background-color 0.3s ease;
+}
+
+.btn-acciones {
+    background-color: #fd990d;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    color: white;
+    border: none;
+    font-size: 0.9rem;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+/* PARA LOS MODALES */
+
+
+
+  /* Fondo del modal */
+  .modal-content {
+    background-color: #f8f9fa; /* Fondo claro */
+    color: #212529;
+    border-radius: 12px;
+    overflow: hidden; /* Para que el header oscuro no sobresalga */
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  }
+  
+  /* Encabezado oscuro */
+  .modal-header {
+    background-color: #2a2f3a; /* Oscuro */
+    color: #ffffff;
+    border-bottom: 1px solid #444;
+    padding: 1rem 1.5rem;
+  }
+  
+  .modal-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #ffffff;
+  }
+  
+  /* Botón cerrar (X) */
+  .btn-close {
+    filter: invert(1);
+  }
+  
+  /* Inputs */
+  .modal input.form-control {
+    background-color: #ffffff;
+    border: 1px solid #ced4da;
+    color: #212529;
+  }
+  
+  .modal input.form-control::placeholder {
+    color: #6c757d;
+  }
+  
+  /* Validaciones */
+  .modal ul {
+    list-style-type: disc;
+    padding-left: 1.5rem;
+    color: #dc3545; /* Rojo Bootstrap */
+  }
+  
+  /* Botones */
+  .modal .btn-success {
+    background-color: #28a745;
+    border: none;
+    font-weight: bold;
+  }
+  
+  .modal .btn-secondary {
+    background-color: #6c757d;
+    border: none;
+    font-weight: bold;
+  }
+
