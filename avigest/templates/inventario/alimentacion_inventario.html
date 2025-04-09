@@ -48,16 +48,19 @@
 
 
     <!-- Botón Crear Producto -->
+     
     <div class="text-end mb-3">
         <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#crearProductoModal">Crear Producto</button>
     </div>
 
    
-    <!-- Buscador -->
-    <form method="GET" action="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}" class="mb-4">
+       <!-- Buscador -->
+       <form method="GET" action="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}" class="mb-4">
         <div class="input-group">
             <input type="text" name="query" class="form-control" placeholder="Buscar producto" value="{{ query }}">
             <button class="btn btn-primary" type="submit">Buscar</button>
+        </div>
+    </form>
 
         <!-- Botón para imprimir reporte de alimentos -->
         <div class="text-end mb-3">
@@ -66,6 +69,11 @@
             </a>
         </div>
     </form>
+    <!-- Botón volver -->
+    <div class="text-center">
+        <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" class="btn btn-secondary">Volver al Panel</a>
+    </div>
+
 
     <!-- Tabla de productos -->
     <div class="table-container">

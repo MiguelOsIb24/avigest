@@ -54,6 +54,24 @@
             </div>
         </form>
 
+
+        <div class="text-end mb-3">
+            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearUsuarioModal">
+                Registrar Nuevo Usuario
+            </button>
+        </div>
+            
+            <a href="{{ url_for('modulo_reportes.reporte_empleados.generar_reporte_usuarios') }}"
+                class="btn btn-primary">
+                <i class="fas fa-print"></i> Imprimir Reporte de Usuarios
+            </a>
+
+        <!-- Botón volver -->
+            <div class="text-center">
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Volver al Panel</a>
+            </div>
+    
+
         <!-- Hacer la tabla responsive -->
         <div class="table-container">
             <table>
@@ -321,18 +339,6 @@
             </table>
         </div>
 
-        <div class="text-center d-grid gap-2">
-            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearUsuarioModal">
-                Registrar Nuevo Usuario
-            </button>
-            <a href="{{ url_for('modulo_reportes.reporte_empleados.generar_reporte_usuarios') }}"
-                class="btn btn-primary">
-                <i class="fas fa-print"></i> Imprimir Reporte de Usuarios
-            </a>
-            
-            
-
-        </div>
         {% endblock %}
 
         <!-- Modal: Crear Usuario -->
