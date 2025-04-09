@@ -17,15 +17,17 @@
     <button class="menu-btn" onclick="toggleMenu()">☰</button>
     <!-- Menú lateral -->
     <div class="sidebar">
-        <h2>AviGest</h2></a>
+        <div class="logo-header">
+            <img src="{{ url_for('static', filename='images/logoavigest.png') }}" alt="Logo" class="logo">
+            <h2 class="logo-title">Avigest</h2>
+        </div>
         <a href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-gauge-high"></i> Panel Principal</a>
         <a href="{{ url_for('admin.gestion_usuarios') }}"><i class="fa-solid fa-users"></i> Gestión de Usuarios</a>
-        <a href="{{ url_for('lotes.listar_lotes') }}"><i class="fa-solid fa-th"></i> Gestión de Lotes</a>
-        <a href="{{ url_for('modulo_gestion.dashboard') }}"><i class="fas fa-tasks icon"></i>
-            Modulo de Gestion</a>
-        <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}"><i class="fa-solid fa-box"></i>
-            Inventario</a>
+        <a href="{{ url_for('lotes.listar_lotes') }}"><i class="fas fa-th-large icon"></i> Gestión de Lotes</a>
+        <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}"><i class="fa-solid fa-box"></i>Inventario</a>
         <a href="{{ url_for('modulo_operativo.dashboard') }}"><i class="fa-solid fa-cogs"></i> Módulo Operativo</a>
+        <a href="{{ url_for('modulo_gestion.dashboard') }}"><i class="fas fa-tasks icon"></i> Modulo de Gestion</a>
+        
 
         <!-- Dropdown del usuario -->
         <div class="dropdown">
@@ -39,6 +41,8 @@
             </ul>
         </div>
     </div>
+
+    <!-- contenido -->
     <div class="content mt-4">
         <h1>Gestión de Usuarios</h1>
         <form method="GET" action="{{ url_for('admin.gestion_usuarios') }}">
@@ -79,7 +83,7 @@
 
                             <div class="dropdown.actions .btn">
                                 <button class="btn-acciones" type="button" id="accionesDropdown{{ usuario.id }}" data-bs-toggle="dropdown" aria-expanded="false">
-                                    Acciones
+                                    <i class="fas fa-caret-down"></i>
                                 </button>
                                 <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ usuario.id }}">
                                     <!-- Opciones -->

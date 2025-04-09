@@ -1,15 +1,63 @@
-{% extends "base.html" %}
+<!DOCTYPE html>
+<html lang="es">
 
-{% block title %}Gestión de Alimentación{% endblock %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrador</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles2.css') }}">
+</head>
 
+<body>
 {% block content %}
-<div class="container mt-4">
+
+<!-- Botón para mostrar/ocultar menú -->
+<button class="menu-btn" onclick="toggleMenu()">☰</button>
+
+<!-- Menú lateral -->
+<div class="sidebar">
+    <div class="logo-header">
+        <img src="{{ url_for('static', filename='images/logoavigest.png') }}" alt="Logo" class="logo">
+        <h2 class="logo-title">Avigest</h2>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-gauge-high"></i> Panel Principal</a>
+    <a href="{{ url_for('admin.gestion_usuarios') }}"><i class="fa-solid fa-users"></i> Gestión de Usuarios</a>
+    <a href="{{ url_for('lotes.listar_lotes') }}"><i class="fas fa-th-large icon"></i> Gestión de Lotes</a>
+    <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}"><i class="fa-solid fa-box"></i> Inventario</a>
+    <a href="{{ url_for('modulo_operativo.dashboard') }}"><i class="fa-solid fa-cogs"></i> Módulo Operativo</a>
+    <a href="{{ url_for('modulo_gestion.dashboard') }}"><i class="fas fa-tasks icon"></i> Módulo de Gestión</a>
+
+    <!-- Usuario actual con dropdown -->
+    <div class="dropdown">
+        <button class="btn dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fa-solid fa-user"></i> {{ current_user.nombre_usuario }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-dark text-center" aria-labelledby="dropdownMenuButton">
+            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">
+                <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión</a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Contenido principal -->
+<div class="content mt-4">
     <h1 class="text-center">Gestión de Alimentación</h1>
-    <div class="row mt-5">
-        <!-- Botón para abrir el modal de Crear Producto -->
-        <div class="col-12 text-end mb-3">
-            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#crearProductoModal">Crear Producto</button>
-        </div>
+
+
+    <!-- Botón Crear Producto -->
+    <div class="text-end mb-3">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#crearProductoModal">Crear Producto</button>
+    </div>
+
+   
+    <!-- Buscador -->
+    <form method="GET" action="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}" class="mb-4">
+        <div class="input-group">
+            <input type="text" name="query" class="form-control" placeholder="Buscar producto" value="{{ query }}">
+            <button class="btn btn-primary" type="submit">Buscar</button>
 
         <!-- Botón para imprimir reporte de alimentos -->
         <div class="text-end mb-3">
@@ -17,177 +65,163 @@
                 <i class="fas fa-print"></i> Imprimir Reporte de Alimentos
             </a>
         </div>
+    </form>
 
-        <!-- Barra de búsqueda -->
-        <div class="row mb-3">
-            <div class="col-12">
-                <form method="GET" action="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}">
-                    <div class="input-group">
-                        <input type="text" name="query" class="form-control" placeholder="Buscar producto de alimentación..." value="{{ query }}">
-                        <button class="btn btn-primary" type="submit">Buscar</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- Tabla de Productos -->
-        <div class="col-12">
-            <table class="table table-striped">
-                <thead>
-                    <tr>
-                        <th>Nombre</th>
-                        <th>Cantidad Inicial</th>
-                        <th>Cantidad Disponible</th>
-                        <th>Fecha de Ingreso</th>
-                        <th>Observaciones</th>
-                        <th>Estado</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for producto in productos %}
-                    <tr>
-                        <td>{{ producto.nombre }}</td>
-                        <td>{{ producto.cantidad_inicial }} {{ producto.unidad }}</td>
-                        <td>
-                            <span class="badge 
-                                {% if producto.cantidad_disponible / producto.cantidad_inicial > 0.66 %}
-                                    bg-success
-                                {% elif producto.cantidad_disponible / producto.cantidad_inicial > 0.33 %}
-                                    bg-warning
-                                {% else %}
-                                    bg-danger
-                                {% endif %}">
-                                {{ producto.cantidad_disponible }} {{ producto.unidad }}
-                            </span>
-                        </td>
-                        <td>{{ producto.fecha_ingreso }}</td>
-                        <td>{{ producto.observaciones or 'N/A' }}</td>
-                        <td>
-                            {% if producto.activo %}
-                                <span class="badge bg-success">Activo</span>
+    <!-- Tabla de productos -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Cantidad Inicial</th>
+                    <th>Cantidad Disponible</th>
+                    <th>Fecha de Ingreso</th>
+                    <th>Observaciones</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for producto in productos %}
+                <tr>
+                    <td>{{ producto.nombre }}</td>
+                    <td>{{ producto.cantidad_inicial }} {{ producto.unidad }}</td>
+                    <td>
+                        <span class="badge 
+                            {% if producto.cantidad_disponible / producto.cantidad_inicial > 0.66 %}
+                                bg-success
+                            {% elif producto.cantidad_disponible / producto.cantidad_inicial > 0.33 %}
+                                bg-warning
                             {% else %}
-                                <span class="badge bg-danger">Inactivo</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <div class="dropdown">
-                                <button class="btn btn-sm btn-warning dropdown-toggle" type="button" id="accionesDropdown{{ producto.id }}" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="fas fa-ellipsis-v"></i>
-                                </button>
-                                <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ producto.id }}">
-                                    <!-- Botón para abrir el modal de Editar Producto -->
-                                    <li>
-                                        <button class="dropdown-item text-warning" data-bs-toggle="modal" data-bs-target="#editarProductoModal{{ producto.id }}">
-                                            <i class="fas fa-edit"></i> Editar
+                                bg-danger
+                            {% endif %}">
+                            {{ producto.cantidad_disponible }} {{ producto.unidad }}
+                        </span>
+                    </td>
+                    <td>{{ producto.fecha_ingreso }}</td>
+                    <td>{{ producto.observaciones or 'N/A' }}</td>
+                    <td>
+                        {% if producto.activo %}
+                        <span class="badge bg-success">Activo</span>
+                        {% else %}
+                        <span class="badge bg-danger">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <!-- Acciones con dropdown -->
+                        <div class="dropdown.actions .btn">
+                            <button class="btn-acciones" type="button" id="accionesDropdown{{ producto.id }}" data-bs-toggle="dropdown">
+                                <i class="fas fa-caret-down"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <button class="dropdown-item text-warning" data-bs-toggle="modal" data-bs-target="#editarProductoModal{{ producto.id }}">
+                                        <i class="fas fa-edit"></i> Editar
+                                    </button>
+                                </li>
+                                <li>
+                                    <form method="POST" action="{{ url_for('inventario.alimentacion.eliminar_producto', producto_id=producto.id) }}">
+                                        <button type="submit" class="dropdown-item text-danger"><i class="fas fa-trash-alt"></i> Eliminar</button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form method="POST" action="{{ url_for('inventario.alimentacion.inactivar_producto', producto_id=producto.id) }}">
+                                        <button type="submit" class="dropdown-item text-primary">
+                                            {% if producto.activo %}
+                                            <i class="fas fa-ban"></i> Inactivar
+                                            {% else %}
+                                            <i class="fas fa-check"></i> Activar
+                                            {% endif %}
                                         </button>
-                                    </li>
-                                    <!-- Botón para abrir el modal de Eliminar Producto -->
-                                    <li>
-                                        <form method="POST" action="{{ url_for('inventario.alimentacion.eliminar_producto', producto_id=producto.id) }}" style="display:inline;">
-                                            <button type="submit" class="dropdown-item text-danger">
-                                                <i class="fas fa-trash-alt"></i> Eliminar
-                                            </button>
-                                        </form>
-                                    </li>
-                                    <!-- Botón para abrir el modal de Inactivar/Activar Producto -->
-                                    <li>
-                                        <form method="POST" action="{{ url_for('inventario.alimentacion.inactivar_producto', producto_id=producto.id) }}" style="display:inline;">
-                                            <button type="submit" class="dropdown-item text-primary">
-                                                {% if producto.activo %}
-                                                <i class="fas fa-ban"></i> Inactivar
-                                                {% else %}
-                                                <i class="fas fa-check"></i> Activar
-                                                {% endif %}
-                                            </button>
-                                        </form>
-                                    </li>
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
-                    <!-- Modal de Editar Producto -->
-                    <div class="modal fade" id="editarProductoModal{{ producto.id }}" tabindex="-1" aria-labelledby="editarProductoModalLabel{{ producto.id }}" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <form method="POST" action="{{ url_for('inventario.alimentacion.editar_producto', producto_id=producto.id) }}">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="editarProductoModalLabel{{ producto.id }}">Editar Producto</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <div class="mb-3">
-                                            <label for="nombre{{ producto.id }}" class="form-label">Nombre</label>
-                                            <input type="text" class="form-control" id="nombre{{ producto.id }}" name="nombre" value="{{ producto.nombre }}" required>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="cantidad_inicial{{ producto.id }}" class="form-label">Cantidad Inicial</label>
-                                            <input type="number" class="form-control" id="cantidad_inicial{{ producto.id }}" name="cantidad_inicial" value="{{ producto.cantidad_inicial }}" required>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="unidad{{ producto.id }}" class="form-label">Unidad</label>
-                                            <select class="form-select" id="unidad{{ producto.id }}" name="unidad" required>
-                                                <option value="kg" {% if producto.unidad == 'kg' %}selected{% endif %}>Kilogramos (kg)</option>
-                                                <option value="litros" {% if producto.unidad == 'litros' %}selected{% endif %}>Litros</option>
-                                                <option value="unidades" {% if producto.unidad == 'unidades' %}selected{% endif %}>Unidades</option>
-                                            </select>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="fecha_ingreso{{ producto.id }}" class="form-label">Fecha de Ingreso</label>
-                                            <input type="date" class="form-control" id="fecha_ingreso{{ producto.id }}" name="fecha_ingreso" value="{{ producto.fecha_ingreso }}" required>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="observaciones{{ producto.id }}" class="form-label">Observaciones</label>
-                                            <textarea class="form-control" id="observaciones{{ producto.id }}" name="observaciones" rows="3">{{ producto.observaciones }}</textarea>
-                                        </div>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
-                                    </div>
-                                </form>
-                            </div>
+                                    </form>
+                                </li>
+                            </ul>
                         </div>
-                    </div>      
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+                    </td>
+                </tr>
+
+                <!-- Modal Editar -->
+                <div class="modal fade" id="editarProductoModal{{ producto.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="POST" action="{{ url_for('inventario.alimentacion.editar_producto', producto_id=producto.id) }}">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Editar Producto</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Nombre</label>
+                                        <input type="text" name="nombre" class="form-control" value="{{ producto.nombre }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Cantidad Inicial</label>
+                                        <input type="number" name="cantidad_inicial" class="form-control" value="{{ producto.cantidad_inicial }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Unidad</label>
+                                        <select name="unidad" class="form-select" required>
+                                            <option value="kg" {% if producto.unidad == 'kg' %}selected{% endif %}>Kilogramos</option>
+                                            <option value="litros" {% if producto.unidad == 'litros' %}selected{% endif %}>Litros</option>
+                                            <option value="unidades" {% if producto.unidad == 'unidades' %}selected{% endif %}>Unidades</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Fecha de Ingreso</label>
+                                        <input type="date" name="fecha_ingreso" class="form-control" value="{{ producto.fecha_ingreso }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Observaciones</label>
+                                        <textarea name="observaciones" class="form-control">{{ producto.observaciones }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 
-<!-- Modal de Crear Producto -->
-<div class="modal fade" id="crearProductoModal" tabindex="-1" aria-labelledby="crearProductoModalLabel" aria-hidden="true">
+<!-- Modal Crear Producto -->
+<div class="modal fade" id="crearProductoModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <form method="POST" action="{{ url_for('inventario.alimentacion.crear_producto') }}">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="crearProductoModalLabel">Crear Producto</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title">Crear Producto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label for="nombre" class="form-label">Nombre</label>
-                        <input type="text" class="form-control" id="nombre" name="nombre" required>
+                        <label class="form-label">Nombre</label>
+                        <input type="text" name="nombre" class="form-control" required>
                     </div>
                     <div class="mb-3">
-                        <label for="cantidad_disponible" class="form-label">Cantidad Disponible</label>
-                        <input type="number" class="form-control" id="cantidad_disponible" name="cantidad_disponible" required>
+                        <label class="form-label">Cantidad Disponible</label>
+                        <input type="number" name="cantidad_disponible" class="form-control" required>
                     </div>
                     <div class="mb-3">
-                        <label for="unidad" class="form-label">Unidad</label>
-                        <select class="form-select" id="unidad" name="unidad" required>
-                            <option value="kg">Kilogramos (kg)</option>
+                        <label class="form-label">Unidad</label>
+                        <select name="unidad" class="form-select" required>
+                            <option value="kg">Kilogramos</option>
                             <option value="litros">Litros</option>
                             <option value="unidades">Unidades</option>
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label for="fecha_ingreso" class="form-label">Fecha de Ingreso</label>
-                        <input type="date" class="form-control" id="fecha_ingreso" name="fecha_ingreso" required>
+                        <label class="form-label">Fecha de Ingreso</label>
+                        <input type="date" name="fecha_ingreso" id="fecha_ingreso" class="form-control" required>
                     </div>
                     <div class="mb-3">
-                        <label for="observaciones" class="form-label">Observaciones</label>
-                        <textarea class="form-control" id="observaciones" name="observaciones" rows="3"></textarea>
+                        <label class="form-label">Observaciones</label>
+                        <textarea name="observaciones" class="form-control" rows="3"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -199,23 +233,22 @@
     </div>
 </div>
 
+<!-- Script para asignar fecha actual -->
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-       // Escuchar el evento de apertura del modal
-       const crearAsignacionModal = document.getElementById('crearProductoModal');
-       if (crearAsignacionModal) {
-           crearAsignacionModal.addEventListener('show.bs.modal', function () {
-               // Obtener el campo de fecha
-               const fechaAsignacionInput = document.getElementById('fecha_ingreso');
-               if (fechaAsignacionInput) {
-                   // Establecer la fecha actual en formato YYYY-MM-DD
-                   const hoy = new Date();
-                   const fechaActual = hoy.toISOString().split('T')[0];
-                   fechaAsignacionInput.value = fechaActual;
-               }
-           });
-       }
-   });
-   
+        const crearModal = document.getElementById('crearProductoModal');
+        crearModal.addEventListener('show.bs.modal', function () {
+            const fechaInput = document.getElementById('fecha_ingreso');
+            const hoy = new Date().toISOString().split('T')[0];
+            fechaInput.value = hoy;
+        });
+    });
 </script>
+
+<!-- Bootstrap y JS funcional -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='funciones.js') }}"></script>
+
 {% endblock %}
+</body>
+</html>
