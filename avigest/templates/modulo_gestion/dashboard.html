@@ -5,6 +5,13 @@
 {% block content %}
 <div class="container mt-4">
     <h1 class="text-center">Gestión de Lotes</h1>
+    <div class="text-end mb-3">
+        <!-- Botón para imprimir el reporte global -->
+        <a href="{{ url_for('reporte_general.generar_reporte_global') }}" 
+           class="btn btn-info btn-sm">
+            <i class="fas fa-print"></i> Imprimir Reporte Global
+        </a>
+    </div>
     <div class="row mt-5">
         <!-- Tabla de Lotes -->
         <div class="col-12">
@@ -24,17 +31,20 @@
                         <td>{{ lote.nombre }}</td>
                         <td>{{ lote.cantidad_aves }}</td>
                         <td>
-                            <!-- Botón para gestionar Mortalidad -->
+                            <!-- Botones para gestionar Mortalidad y Peso Promedio -->
                             <a href="{{ url_for('modulo_gestion.mortalidad_gestion.listar_mortalidad_por_lote', lote_id=lote.id) }}"
                                class="btn btn-danger btn-sm">
                                 Mortalidad
                             </a>
-                            <!-- Botón para gestionar Peso Promedio -->
                             <a href="{{ url_for('modulo_gestion.peso_promedio_gestion.listar_peso_promedio', lote_id=lote.id) }}"
                                class="btn btn-secondary btn-sm">
                                 Peso Promedio
                             </a>
-                            <!-- Aquí puedes añadir más botones para otros submódulos -->
+                            
+                            <a href="{{ url_for('reporte_general.generar_reporte_gestion', lote_id=lote.id) }}" 
+                               class="btn btn-info btn-sm">
+                                <i class="fas fa-print"></i> Imprimir Reporte de Gestión
+                            </a>
                         </td>
                     </tr>
                     {% else %}

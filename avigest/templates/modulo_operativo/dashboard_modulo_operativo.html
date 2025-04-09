@@ -6,6 +6,7 @@
 
 <div class="container mt-4">
     <h1 class="text-center">Módulo Operativo</h1>
+    
     <div class="row mt-5">
         <!-- Tabla de Lotes -->
         <div class="col-12">
@@ -31,12 +32,20 @@
                             <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='medicacion') }}" class="btn btn-sm btn-primary">Medicación</a>
                             <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='alimentacion') }}" class="btn btn-sm btn-success">Alimentación</a>
                             <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='suministros') }}" class="btn btn-sm btn-warning">Suministros</a>
+                            <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_lote', lote_id=lote.id) }}" class="btn btn-sm btn-info">
+                                <i class="fas fa-print"></i> Imprimir Reporte
+                            </a>
                         </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
+    </div>
+    <div class="text-center mt-4">
+        <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_general') }}" class="btn btn-primary">
+            <i class="fas fa-print"></i> Imprimir Reporte General
+        </a>
     </div>
 </div>
 {% endblock %}
