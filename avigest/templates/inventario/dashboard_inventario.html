@@ -16,17 +16,18 @@
     <button class="menu-btn" onclick="toggleMenu()">☰</button>
     <!-- Menú lateral -->
     <div class="sidebar">
-          <div class="logo-header">
+        <div class="logo-header">
             <img src="{{ url_for('static', filename='images/logoavigest.png') }}" alt="Logo" class="logo">
             <h2 class="logo-title">Avigest</h2>
         </div>
         <a href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-gauge-high"></i> Panel Principal</a>
         <a href="{{ url_for('admin.gestion_usuarios') }}"><i class="fa-solid fa-users"></i> Gestión de Usuarios</a>
         <a href="{{ url_for('lotes.listar_lotes') }}"><i class="fas fa-th-large icon"></i> Gestión de Lotes</a>
-        <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}"><i class="fa-solid fa-box"></i>Inventario</a>
+        <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}"><i
+                class="fa-solid fa-box"></i>Inventario</a>
         <a href="{{ url_for('modulo_operativo.dashboard') }}"><i class="fa-solid fa-cogs"></i> Módulo Operativo</a>
         <a href="{{ url_for('modulo_gestion.dashboard') }}"><i class="fas fa-tasks icon"></i> Modulo de Gestion</a>
-        
+
 
         <!-- Dropdown del usuario -->
         <div class="dropdown">
@@ -44,11 +45,7 @@
     <!-- Contenido principal -->
     <div class="content">
         <h1 class="text-center">Panel de Inventario</h1>
-        <div class="text-end mb-3">
-            <a href="{{ url_for('reporte_general.generar_reporte_inventario_general') }}" class="btn btn-primary">
-                <i class="fas fa-print"></i> Imprimir Reporte General de Inventario
-            </a>
-        </div>
+
         <div class="row mt-4">
 
             <!-- Tarjeta: Alimentación -->
@@ -68,8 +65,8 @@
                     <i class="fas fa-pills icon"></i>
                     <h5>Gestión de Medicación</h5>
                     <p>Registra, visualiza y edita los medicamentos disponibles.</p>
-                    <a href="{{ url_for('inventario.medicacion.gestion_medicacion') }}"
-                        class="btn btn-light btn-sm">Ir a Medicación</a>
+                    <a href="{{ url_for('inventario.medicacion.gestion_medicacion') }}" class="btn btn-light btn-sm">Ir
+                        a Medicación</a>
                 </div>
             </div>
 
@@ -82,29 +79,38 @@
                     <a href="{{ url_for('inventario.suministros.gestion_suministros') }}"
                         class="btn btn-light btn-sm">Ir a Suministros</a>
                 </div>
-                
-            </div>
-        </div>
-            <div class="text-center">
-                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Volver al Panel</a>
-            </div>
-        </div>
 
-        <!-- Botones para Medicación, Alimentación y Suministros -->
-        <div class="row mt-4">
-            <div class="col-md-12 text-center">
-                {% for lote in lotes %}
-                <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='medicacion') }}" class="btn btn-sm btn-primary">Medicación</a>
-                <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='alimentacion') }}" class="btn btn-sm btn-success">Alimentación</a>
-                <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='suministros') }}" class="btn btn-sm btn-warning">Suministros</a>
-                <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_lote', lote_id=lote.id) }}" class="btn btn-sm btn-info">
-                    <i class="fas fa-print"></i> Imprimir Reporte
-                </a>
-                {% endfor %}
             </div>
+        </div>
+        <div class="text-center mt-4">
+            <a href="{{ url_for('reporte_general.generar_reporte_inventario_general') }}" class="btn btn-primary">
+                <i class="fas fa-print"></i> Imprimir Reporte General de Inventario
+            </a>
+        </div>
+       
+    </div>
+    
+
+    <!-- Botones para Medicación, Alimentación y Suministros -->
+    <div class="row mt-4">
+        <div class="col-md-12 text-center">
+            {% for lote in lotes %}
+            <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='medicacion') }}"
+                class="btn btn-sm btn-primary">Medicación</a>
+            <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='alimentacion') }}"
+                class="btn btn-sm btn-success">Alimentación</a>
+            <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='suministros') }}"
+                class="btn btn-sm btn-warning">Suministros</a>
+            <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_lote', lote_id=lote.id) }}"
+                class="btn btn-sm btn-info">
+                <i class="fas fa-print"></i> Imprimir Reporte
+            </a>
+            {% endfor %}
         </div>
     </div>
+    </div>
     {% endblock %}
+    
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
