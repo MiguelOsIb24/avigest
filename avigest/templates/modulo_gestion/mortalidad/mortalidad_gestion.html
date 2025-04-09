@@ -7,6 +7,14 @@
     <h1 class="text-center">Gestión de Mortalidad</h1>
     <h3 class="text-center text-muted">Lote: {{ lote.nombre }}</h3>
 
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert alert-{{ messages[0][0] }} mt-3">
+                {{ messages[0][1] }}
+            </div>
+        {% endif %}
+    {% endwith %}
+
     <div class="card bg-light mb-4">
         <div class="card-body">
             <h4 class="card-title text-center">Resumen del Lote</h4>
@@ -20,6 +28,12 @@
         <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarMortalidadModal">
             Registrar Mortalidad
         </button>
+    </div>
+
+    <div class="text-end mb-3">
+        <a href="{{ url_for('modulo_reportes.reporte_mortalidad.generar_reporte_mortalidad', lote_id=lote.id) }}" class="btn btn-primary">
+            <i class="fas fa-print"></i> Imprimir Reporte de Mortalidad
+        </a>
     </div>
 
     <!-- Tabla para listar los registros -->
@@ -58,7 +72,7 @@
             {% endfor %}
             {% else %}
             <tr>
-                <td colspan="7" class="text-center">No hay registros de mortalidad disponibles.</td>
+                <td colspan="5" class="text-center">No hay registros de mortalidad disponibles para este lote.</td>
             </tr>
             {% endif %}
         </tbody>
