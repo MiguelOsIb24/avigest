@@ -41,6 +41,11 @@
     <!-- Contenido principal -->
     <div class="content">
         <h1 class="text-center">Panel de Inventario</h1>
+        <div class="text-end mb-3">
+            <a href="{{ url_for('reporte_general.generar_reporte_inventario_general') }}" class="btn btn-primary">
+                <i class="fas fa-print"></i> Imprimir Reporte General de Inventario
+            </a>
+        </div>
         <div class="row mt-4">
 
             <!-- Tarjeta: Alimentación -->
@@ -76,6 +81,20 @@
                 </div>
             </div>
 
+        </div>
+
+        <!-- Botones para Medicación, Alimentación y Suministros -->
+        <div class="row mt-4">
+            <div class="col-md-12 text-center">
+                {% for lote in lotes %}
+                <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='medicacion') }}" class="btn btn-sm btn-primary">Medicación</a>
+                <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='alimentacion') }}" class="btn btn-sm btn-success">Alimentación</a>
+                <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='suministros') }}" class="btn btn-sm btn-warning">Suministros</a>
+                <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_lote', lote_id=lote.id) }}" class="btn btn-sm btn-info">
+                    <i class="fas fa-print"></i> Imprimir Reporte
+                </a>
+                {% endfor %}
+            </div>
         </div>
     </div>
     {% endblock %}

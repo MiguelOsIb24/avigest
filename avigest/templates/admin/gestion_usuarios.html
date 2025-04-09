@@ -291,6 +291,9 @@
                 Registrar Nuevo Usuario
             </button>
             <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Volver al Panel</a>
+            <a href="{{ url_for('modulo_reportes.reporte_empleados.generar_reporte_usuarios') }}" class="btn btn-primary">
+                <i class="fas fa-print"></i> Imprimir Reporte de Usuarios
+            </a>
         </div>
     {% endblock %}
 
