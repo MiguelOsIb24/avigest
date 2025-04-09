@@ -11,7 +11,6 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='styles2.css') }}">
 </head>
 
-
 <button class="menu-btn" onclick="toggleMenu()">☰</button>
 
 <!-- Menú lateral -->
@@ -73,6 +72,9 @@
                                 class="btn btn-sm btn-success">Alimentación</a>
                             <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='suministros') }}"
                                 class="btn btn-sm btn-warning">Suministros</a>
+                            <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_lote', lote_id=lote.id) }}" class="btn btn-sm btn-info">
+                                <i class="fas fa-print"></i> Imprimir Reporte
+                            </a>
 
                         </div>
 
@@ -86,10 +88,27 @@
             </tbody>
         </table>
     </div>
+        <div class="text-center mt-4">
+            <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_general') }}" class="btn btn-primary">
+            <i class="fas fa-print"></i> Imprimir Reporte General
+            </a>
+        </div>
         <div class="text-center">
             <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Volver al Panel</a>
         </div>
 </div>
+
+  
+    <div class="text-center mt-4">
+        <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_general') }}" class="btn btn-primary">
+            <i class="fas fa-print"></i> Imprimir Reporte General
+        </a>
+    </div>
+        <div class="text-center">
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Volver al Panel</a>
+        </div>
+</div>
+
 
 
 <!-- Asegúrate de incluir Bootstrap JS -->
@@ -100,3 +119,4 @@
 </body>
 
 </html>
+=

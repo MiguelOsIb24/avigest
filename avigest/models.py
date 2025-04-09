@@ -76,8 +76,8 @@ class Mortalidad(db.Model):
     peso_promedio = db.Column(db.Float, nullable=True)
     observaciones = db.Column(db.Text, nullable=True)
 
-    # Relación con el modelo Lote
-    lote = db.relationship('Lote', backref=db.backref('mortalidad', cascade='all, delete-orphan'))
+    lote = db.relationship('Lote', backref='mortalidad')
+
 
 class PesoPromedio(db.Model):
     __tablename__ = 'peso_promedio'
@@ -88,8 +88,7 @@ class PesoPromedio(db.Model):
     peso_promedio = db.Column(db.Float, nullable=False)
     responsable = db.Column(db.String(100), nullable=False)
 
-    # Relación con el modelo Lote
-    lote = db.relationship('Lote', backref=db.backref('pesos_promedios', cascade='all, delete-orphan'))
+    lote = db.relationship('Lote', backref='peso_promedio')
 
 class PesoAve(db.Model):
     __tablename__ = 'pesos_aves'
