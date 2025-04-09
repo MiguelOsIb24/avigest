@@ -238,6 +238,13 @@ def generar_reporte_inventario_general():
     pdf.drawString(50, 750, "Reporte General de Inventario")
     y = 730
 
+    # Función para verificar el margen inferior y realizar un salto de página
+    def verificar_margen(pdf, y):
+        if y < 50:  # Si el espacio es insuficiente
+            pdf.showPage()  # Salto de página
+            return 730  # Reiniciar la posición vertical
+        return y
+
     # Alimentación
     pdf.drawString(50, y, "Alimentación:")
     y -= 20
@@ -246,9 +253,11 @@ def generar_reporte_inventario_general():
         for item in alimentacion:
             pdf.drawString(70, y, f"- {item.nombre}: {item.cantidad_disponible} {item.unidad}")
             y -= 20
+            y = verificar_margen(pdf, y)
     else:
         pdf.drawString(70, y, "No hay registros de alimentación.")
         y -= 20
+        y = verificar_margen(pdf, y)
 
     # Medicación
     pdf.drawString(50, y, "Medicación:")
@@ -258,9 +267,11 @@ def generar_reporte_inventario_general():
         for item in medicacion:
             pdf.drawString(70, y, f"- {item.nombre}: {item.cantidad_disponible} {item.unidad}")
             y -= 20
+            y = verificar_margen(pdf, y)
     else:
         pdf.drawString(70, y, "No hay registros de medicación.")
         y -= 20
+        y = verificar_margen(pdf, y)
 
     # Suministros
     pdf.drawString(50, y, "Suministros:")
@@ -270,9 +281,11 @@ def generar_reporte_inventario_general():
         for item in suministros:
             pdf.drawString(70, y, f"- {item.nombre}: {item.cantidad_disponible} {item.unidad}")
             y -= 20
+            y = verificar_margen(pdf, y)
     else:
         pdf.drawString(70, y, "No hay registros de suministros.")
         y -= 20
+        y = verificar_margen(pdf, y)
 
     pdf.save()
     buffer.seek(0)
