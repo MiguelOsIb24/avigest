@@ -99,3 +99,17 @@ class PesoAve(db.Model):
 
     # Relación con el registro de peso promedio
     peso_promedio = db.relationship('PesoPromedio', backref=db.backref('pesos_aves', cascade='all, delete-orphan'))
+
+class Enfermedades(db.Model):
+    __tablename__ = 'enfermedades'
+
+    id = db.Column(db.Integer, primary_key=True)
+    lote_id = db.Column(db.Integer, db.ForeignKey('lotes.id'), nullable=False)
+    enfermedad = db.Column(db.String(255), nullable=False)
+    sintomas = db.Column(db.Text, nullable=False)
+    acciones_correctivas = db.Column(db.Text, nullable=True)
+    fecha = db.Column(db.Date, nullable=False)
+    created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+
+    # Relación con el modelo Lote
+    lote = db.relationship('Lote', backref=db.backref('enfermedades', cascade='all, delete-orphan'))
