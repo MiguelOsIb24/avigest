@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Enfermedades{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="text-center">Gestión de Enfermedades</h1>
+    <h3 class="text-center text-muted">Lote: {{ lote.nombre }}</h3>
+
+    <div class="text-end mb-3">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarEnfermedadModal">
+            Registrar Enfermedad
+        </button>
+    </div>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Enfermedad</th>
+                <th>Síntomas</th>
+                <th>Acciones Correctivas</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if enfermedades %}
+                {% for registro in enfermedades %}
+                <tr>
+                    <td>{{ registro.enfermedad }}</td>
+                    <td>{{ registro.sintomas }}</td>
+                    <td>{{ registro.acciones_correctivas or 'N/A' }}</td>
+                    <td>{{ registro.fecha }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('modulo_gestion.enfermedades.eliminar_enfermedad', id=registro.id) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-danger btn-sm"
+                                onclick="return confirm('¿Estás seguro de que deseas eliminar este registro?')">Eliminar</button>
+                        </form>
+                        <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editarEnfermedadModal{{ registro.id }}">
+                            Editar
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="5" class="text-center">No hay registros de enfermedades disponibles.</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal para Editar Enfermedad -->
+{% for registro in enfermedades %}
+<div class="modal fade" id="editarEnfermedadModal{{ registro.id }}" tabindex="-1" aria-labelledby="editarEnfermedadModalLabel{{ registro.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('modulo_gestion.enfermedades.editar_enfermedad', id=registro.id) }}">
+                <input type="hidden" name="lote_id" value="{{ lote.id }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editarEnfermedadModalLabel{{ registro.id }}">Editar Enfermedad</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="enfermedad{{ registro.id }}" class="form-label">Enfermedad</label>
+                        <input type="text" name="enfermedad" id="enfermedad{{ registro.id }}" class="form-control" value="{{ registro.enfermedad }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="sintomas{{ registro.id }}" class="form-label">Síntomas</label>
+                        <textarea name="sintomas" id="sintomas{{ registro.id }}" class="form-control" required>{{ registro.sintomas }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="acciones_correctivas{{ registro.id }}" class="form-label">Acciones Correctivas</label>
+                        <textarea name="acciones_correctivas" id="acciones_correctivas{{ registro.id }}" class="form-control">{{ registro.acciones_correctivas }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="fecha{{ registro.id }}" class="form-label">Fecha</label>
+                        <input type="date" name="fecha" id="fecha{{ registro.id }}" class="form-control" value="{{ registro.fecha }}" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Modal para Registrar Enfermedad -->
+<div class="modal fade" id="registrarEnfermedadModal" tabindex="-1" aria-labelledby="registrarEnfermedadModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('modulo_gestion.enfermedades.registrar_enfermedad') }}">
+                <input type="hidden" name="lote_id" value="{{ lote.id }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="registrarEnfermedadModalLabel">Registrar Enfermedad</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="enfermedad" class="form-label">Nombre de la Enfermedad</label>
+                        <input type="text" name="enfermedad" id="enfermedad" class="form-control" placeholder="Ingrese el nombre de la enfermedad" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="sintomas" class="form-label">Síntomas</label>
+                        <textarea name="sintomas" id="sintomas" class="form-control" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="acciones_correctivas" class="form-label">Acciones Correctivas</label>
+                        <textarea name="acciones_correctivas" id="acciones_correctivas" class="form-control"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="fecha" class="form-label">Fecha</label>
+                        <input type="date" name="fecha" id="fecha" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Registrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
