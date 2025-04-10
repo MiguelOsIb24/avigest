@@ -1,13 +1,13 @@
-{% extends "base.html" %}
+{% extends "base2.html" %}
 
 {% block title %}Gestión de Suministros{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
+<div class="content mt-4">
     <h1 class="text-center">Gestión de Suministros</h1>
-    <div class="row mt-5">
+    
         <!-- Botón para abrir el modal de Crear Suministro -->
-        <div class="col-12 text-end mb-3">
+        <div class="text-end mb-3">
             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#crearSuministroModal">Crear Suministro</button>
         </div>
 
@@ -19,7 +19,7 @@
         </div>
 
         <!-- Barra de búsqueda -->
-        <div class="row mb-3">
+        <div class="text-end mb-3">
             <div class="col-12">
                 <form method="GET" action="{{ url_for('inventario.suministros.gestion_suministros') }}">
                     <div class="input-group">
@@ -30,9 +30,14 @@
             </div>
         </div>
 
+        <!-- Botón volver -->
+        <div class="text-center">
+            <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" class="btn btn-secondary">Volver al Panel</a>
+        </div>
+
         <!-- Tabla de Suministros -->
-        <div class="col-12">
-            <table class="table table-striped">
+        <div class="table-container">
+            <table>
                 <thead>
                     <tr>
                         
@@ -41,7 +46,8 @@
                         <th>Cantidad Disponible</th>
                         <th>Fecha de Ingreso</th>
                         <th>Observaciones</th>
-                        <th>Estado</th> <!-- Nueva columna para el estado -->
+                        <th>Estado</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -51,7 +57,7 @@
                         <td>{{ suministro.nombre }}</td>
                         <td>{{ suministro.cantidad_inicial }} {{ suministro.unidad }}</td>
                         <td>
-                            <span class="badge 
+                            <span class="badge
                                 {% if suministro.cantidad_disponible / suministro.cantidad_inicial > 0.66 %}
                                     bg-success
                                 {% elif suministro.cantidad_disponible / suministro.cantidad_inicial > 0.33 %}
@@ -72,9 +78,9 @@
                             {% endif %}
                         </td>
                         <td>
-                            <div class="dropdown">
-                                <button class="btn btn-sm btn-warning dropdown-toggle" type="button" id="accionesDropdown{{ suministro.id }}" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="fas fa-ellipsis-v"></i>
+                            <div class="dropdown.actions .btn">
+                                <button class="btn-acciones" type="button" id="accionesDropdown{{ suministro.id }}" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-caret-down"></i>
                                 </button>
                                 <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ suministro.id }}">
                                     <!-- Botón para abrir el modal de Editar Suministro -->
@@ -211,7 +217,6 @@
                 </tbody>
             </table>
         </div>
-    </div>
 </div>
 
 <!-- Modal de Crear Suministro -->
@@ -277,4 +282,5 @@
 
  
 </script>
+
 {% endblock %}
