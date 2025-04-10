@@ -347,3 +347,9 @@ tbody td {
     font-weight: bold;
   }
 
+  .alert {
+    top: 10px;
+    right: 10px;
+    width: 90%;
+}
+
