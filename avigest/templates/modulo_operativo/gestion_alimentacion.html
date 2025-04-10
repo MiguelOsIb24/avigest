@@ -1,61 +1,94 @@
-{% extends "base.html" %}
+{% extends "base2.html" %}
 
 {% block title %}Gestión de Alimentación{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h1 class="text-center">Gestión de Alimentación para el Lote {{ lote_id }}</h1>
-    <p class="text-center">Aquí podrás gestionar las asignaciones de alimentación para este lote.</p>
 
-    
+<!-- CONTENIDO  -->
+<div class="content mt-4">
+    <div class="text-center mb-4">
+        <h1>Gestión de Alimentación para el Lote {{ lote_id }}</h1>
+        <h6 class="text-center mb-3">Aquí podrás gestionar las asignaciones de alimentación para este lote.</h6>
+        
+        <!-- Botones alineados horizontalmente y del mismo estilo -->
+        <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
+            <!-- Botón Agregar -->
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#crearAsignacionModal">
+                Agregar Asignación
+            </button>
 
-    <!-- Botón para abrir el modal de agregar asignación -->
-    <div class="text-end mb-3">
-        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#crearAsignacionModal">Agregar Asignación</button>
+            <!-- Botón Imprimir -->
+            <a href="{{ url_for('modulo_reportes.reporte_alimentos.generar_reporte_alimentos', lote_id=lote.id) }}"
+            class="btn btn-primary">
+                <i class="fas fa-print"></i> Imprimir Reporte de Alimentación
+            </a>
+
+            <!-- Botón Volver -->
+            <a href="{{ url_for('modulo_operativo.dashboard') }}" class="btn btn-secondary">
+                Volver al Panel
+            </a>
+        </div>
+
     </div>
 
-    <div class="text-end mb-3">
-        <a href="{{ url_for('modulo_reportes.reporte_alimentos.generar_reporte_alimentos', lote_id=lote.id) }}" class="btn btn-primary">
-            <i class="fas fa-print"></i> Imprimir Reporte de Alimentación
-        </a>
-    </div>
 
-    
 
     <!-- Tabla de asignaciones -->
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Producto</th>
-                <th>Cantidad Asignada</th>
-                <th>Fecha de Asignación</th>
-                <th>Observaciones</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for asignacion in asignaciones %}
-            <tr>
-                <td>{{ loop.index }}</td>
-                <td>{{ asignacion.inventario.nombre }}</td>
-                <td>{{ asignacion.cantidad_asignada }} {{ asignacion.inventario.unidad }}</td>
-                <td>{{ asignacion.fecha_asignacion }}</td>
-                <td>{{ asignacion.observaciones or 'N/A' }}</td>
-                <td>
-                    <!-- Botón para editar asignación -->
-                    <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editarAsignacionModal{{ asignacion.id }}">Editar</button>
+    
+    <div class="table-container">
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Producto</th>
+                    <th>Cantidad Asignada</th>
+                    <th>Fecha de Asignación</th>
+                    <th>Observaciones</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for asignacion in asignaciones %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ asignacion.inventario.nombre }}</td>
+                    <td>{{ asignacion.cantidad_asignada }} {{ asignacion.inventario.unidad }}</td>
+                    <td>{{ asignacion.fecha_asignacion }}</td>
+                    <td>{{ asignacion.observaciones or 'N/A' }}</td>
+                    <td>
+                        <div class="dropdown.actions .btn">
+                            <button class="btn-acciones" type="button" id="accionesDropdown{{ asignacion.id }}" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-caret-down"></i>
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ asignacion.id }}">
+                                <li>
+                                    <button class="dropdown-item text-info" data-bs-toggle="modal" data-bs-target="#editarAsignacionModal{{ asignacion.id }}">
+                                        <i class="fas fa-edit"></i> Editar
+                                    </button>
+                                </li>
+                                <li>
+                                    <form method="POST" action="{{ url_for('modulo_operativo.eliminar_asignacion_alimentacion', lote_id=lote.id, asignacion_id=asignacion.id) }}" style="display:inline;">
+                                        <button type="submit" class="dropdown-item text-danger" onclick="return confirm('¿Estás seguro de que deseas eliminar este lote?')">
+                                            <i class="fas fa-trash-alt"></i> Eliminar
+                                        </button>
+                                    </form>
+                                    <a href="{{ url_for('modulo_reportes.reporte_alimentos.generar_reporte_alimentos', lote_id=lote.id) }}" class="btn btn-info btn-sm">
+                                <i class="fas fa-print"></i> Imprimir Reporte
 
-                    <!-- Botón para eliminar asignación -->
-                    <form method="POST" action="{{ url_for('modulo_operativo.eliminar_asignacion_alimentacion', lote_id=lote.id, asignacion_id=asignacion.id) }}" style="display:inline;">
-                        <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+                                </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    </div>
+    
 
 <!-- Modal para Crear Asignación -->
 <div class="modal fade" id="crearAsignacionModal" tabindex="-1" aria-labelledby="crearAsignacionModalLabel" aria-hidden="true">

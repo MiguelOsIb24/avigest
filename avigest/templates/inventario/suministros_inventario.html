@@ -3,6 +3,8 @@
 {% block title %}Gestión de Suministros{% endblock %}
 
 {% block content %}
+
+<!-- Contenido principal -->
 <div class="content mt-4">
     <h1 class="text-center">Gestión de Suministros</h1>
     
@@ -265,22 +267,22 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
       // Escuchar el evento de apertura del modal
-      const crearAsignacionModal = document.getElementById('crearSuministroModal');
-      if (crearAsignacionModal) {
-          crearAsignacionModal.addEventListener('show.bs.modal', function () {
+    const crearAsignacionModal = document.getElementById('crearSuministroModal');
+    if (crearAsignacionModal) {
+        crearAsignacionModal.addEventListener('show.bs.modal', function () {
               // Obtener el campo de fecha
-              const fechaAsignacionInput = document.getElementById('fecha_ingreso');
-              if (fechaAsignacionInput) {
+            const fechaAsignacionInput = document.getElementById('fecha_ingreso');
+            if (fechaAsignacionInput) {
                   // Establecer la fecha actual en formato YYYY-MM-DD
-                  const hoy = new Date();
-                  const fechaActual = hoy.toISOString().split('T')[0];
-                  fechaAsignacionInput.value = fechaActual;
-              }
-          });
-      }
-  });
+                const hoy = new Date();
+                const fechaActual = hoy.toISOString().split('T')[0];
+                fechaAsignacionInput.value = fechaActual;
+            }
+        });
+    }
+});
 
- 
+
 </script>
 
 {% endblock %}
