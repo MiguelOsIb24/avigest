@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base2.html" %}
 
 {% block title %}Gestión de Mortalidad{% endblock %}
 
@@ -7,37 +7,37 @@
     <h1 class="text-center">Gestión de Mortalidad</h1>
     <h3 class="text-center text-muted">Lote: {{ lote.nombre }}</h3>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            <div class="alert alert-{{ messages[0][0] }} mt-3">
-                {{ messages[0][1] }}
-            </div>
-        {% endif %}
-    {% endwith %}
+    
 
-    <div class="card bg-light mb-4">
+
+    <table class="table table-striped">
         <div class="card-body">
             <h4 class="card-title text-center">Resumen del Lote</h4>
             <p class="card-text text-center"><strong>Total de Aves Fallecidas:</strong> {{ total_decesos }}</p>
             <p class="card-text text-center"><strong>Promedio de Mortalidad:</strong> {{ promedio_mortalidad }} %</p>
             <p class="card-text text-center"><strong>Cantidad de Aves en el Lote:</strong> {{ cantidad_aves }}</p>
         </div>
-    </div>
-    <!-- Botón para abrir el modal de registro -->
-    <div class="text-end mb-3">
-        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarMortalidadModal">
-            Registrar Mortalidad
-        </button>
-    </div>
+</div>
+<!-- Botón para abrir el modal de registro -->
+<div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarMortalidadModal">
+        Registrar Mortalidad
+    </button>
+    <!-- Botón Volver -->
+    <a href="{{ url_for('modulo_gestion.dashboard') }}" class="btn btn-secondary">
+        Volver
+    </a>
+</div>
+<div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
+    <a href="{{ url_for('modulo_reportes.reporte_mortalidad.generar_reporte_mortalidad', lote_id=lote.id) }}"
+        class="btn btn-primary">
+        <i class="fas fa-print"></i> Imprimir Reporte de Mortalidad
+    </a>
+</div>
 
-    <div class="text-end mb-3">
-        <a href="{{ url_for('modulo_reportes.reporte_mortalidad.generar_reporte_mortalidad', lote_id=lote.id) }}" class="btn btn-primary">
-            <i class="fas fa-print"></i> Imprimir Reporte de Mortalidad
-        </a>
-    </div>
-
-    <!-- Tabla para listar los registros -->
-    <table class="table table-striped">
+<!-- Tabla para listar los registros -->
+<div class="table-container mt-4">
+    <table>
         <thead>
             <tr>
                 <th>Fecha</th>
@@ -56,17 +56,29 @@
                 <td>{{ registro.peso_promedio or 'N/A' }} Kilogramos</td>
                 <td>{{ registro.observaciones or 'N/A' }}</td>
                 <td>
-                    <!-- Botón para abrir el modal de edición -->
-                    <button class="btn btn-warning btn-sm" data-bs-toggle="modal"
-                        data-bs-target="#editarMortalidadModal{{ registro.id }}">
-                        Editar
-                    </button>
-
-                    <!-- Botón para abrir el modal de eliminación -->
-                    <button class="btn btn-danger btn-sm" data-bs-toggle="modal"
-                        data-bs-target="#eliminarMortalidadModal{{ registro.id }}">
-                        Eliminar
-                    </button>
+                    <div class="dropdown.actions.btn">
+                        <button class="btn-acciones" type="button" id="accionesDropdown{{ registro.id }}"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-caret-down"></i>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ registro.id }}">
+                            <li>
+                                <button class="dropdown-item text-info" data-bs-toggle="modal"
+                                    data-bs-target="#editarMortalidadModal{{ registro.id }}">
+                                    <i class="fas fa-edit"></i> Editar
+                                </button>
+                            </li>
+                            <li>
+                                <form method="POST"
+                                    action="{{ url_for('modulo_gestion.mortalidad_gestion.eliminar_mortalidad', id=registro.id) }}"
+                                    style="display:inline;">
+                                    <button type="submit" class="dropdown-item text-danger"
+                                        onclick="return confirm('¿Estás seguro de que deseas eliminar este lote?')">
+                                        <i class="fas fa-trash-alt"></i> Eliminar
+                                    </button>
+                                </form>
+                            </li>
+                    </div>
                 </td>
             </tr>
             {% endfor %}
