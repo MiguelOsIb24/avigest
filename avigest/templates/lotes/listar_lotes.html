@@ -7,14 +7,17 @@
 
     <!-- CONTENIDO -->
     <div class="content mt-4">
+        
         <h1>Lista de Lotes</h1>
 
+
+        <!-- Botón crear lote -->
         <div class="text-end mb-3">
-        
-            <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_global_completo') }}" class="btn btn-primary">
-                <i class="fas fa-print"></i> Imprimir Reporte Global Completo
-            </a>
+            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearLoteModal">
+                Registrar Nuevo Lote
+            </button>
         </div>
+
 
         <!-- Botón buscar -->
     <form method="GET" action="{{ url_for('lotes.listar_lotes') }}" class="mb-4">
@@ -23,11 +26,14 @@
             <button class="btn btn-primary" type="submit">Buscar</button>
         </div>
     </form>
-    <div class="text-center d-grid gap-2">
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#crearLoteModal">
-            Registrar Nuevo Lote
-        </button>
-    </div>
+
+
+        <!-- Botón Imprimir Reporte -->
+        <div class="text-end mb-3">
+            <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_global_completo') }}" class="btn btn-primary">
+                <i class="fas fa-print"></i> Imprimir Reporte Global Completo
+            </a>
+        </div>
 
     <!-- Botón volver -->
     
