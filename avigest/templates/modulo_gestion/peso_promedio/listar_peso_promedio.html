@@ -1,59 +1,82 @@
-{% extends "base.html" %}
+{% extends "base2.html" %}
 
 {% block title %}Gestión de Peso Promedio{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h1 class="text-center">Gestión de Peso Promedio - {{ lote.nombre }}</h1>
 
-    <!-- Botón para abrir el modal de registro -->
-    <div class="text-end mb-3">
-        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarPesoPromedioModal">
-            Registrar Peso Promedio
-        </button>
+<!-- Contenido principal -->
+<div class="content mt-4">
+    <div class="text-center mb-4">
+            <h1>Gestión de Peso Promedio - {{ lote.nombre }}</h1>
+
+        <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
+            <!-- Botón para abrir el modal de registro -->
+            <div>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarPesoPromedioModal">
+                    Registrar Peso Promedio
+                </button>
+            </div>
+
+            <!-- Botón Volver -->
+            <a href="{{ url_for('modulo_operativo.dashboard') }}" class="btn btn-secondary">
+                Volver 
+            </a>
+        </div>
     </div>
-
+    
     <!-- Tabla para listar los registros -->
-    <table class="table table-striped">
-        <thead>
-            <tr>
-              
-                <th>Fecha</th>
-                <th>Peso Promedio</th>
-                <th>Responsable</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% if registros %}
-            {% for registro in registros %}
-            <tr>
-         
-                <td>{{ registro.fecha_registro }}</td>
-                <td>{{ registro.peso_promedio }} kg</td>
-                <td>{{ registro.responsable }}</td>
-                <td>
-                    <!-- Botón para abrir el modal de edición -->
-                    <button class="btn btn-warning btn-sm" data-bs-toggle="modal"
-                        data-bs-target="#editarPesoPromedioModal{{ registro.id }}">
-                        Editar
-                    </button>
 
-                    <!-- Botón para abrir el modal de eliminación -->
-                    <button class="btn btn-danger btn-sm" data-bs-toggle="modal"
-                        data-bs-target="#eliminarPesoPromedioModal{{ registro.id }}">
-                        Eliminar
-                    </button>
-                </td>
-            </tr>
-            {% endfor %}
-            {% else %}
-            <tr>
-                <td colspan="6" class="text-center">No hay registros de peso promedio disponibles.</td>
-            </tr>
-            {% endif %}
-        </tbody>
-    </table>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                
+                    <th>Fecha</th>
+                    <th>Peso Promedio</th>
+                    <th>Responsable</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if registros %}
+                {% for registro in registros %}
+                <tr>
+            
+                    <td>{{ registro.fecha_registro }}</td>
+                    <td>{{ registro.peso_promedio }} kg</td>
+                    <td>{{ registro.responsable }}</td>
+                    <td>
+                        <div class="dropdown.actions .btn">
+                            <button class="btn-acciones" type="button" id="accionesDropdown{{ registro.id }}" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-caret-down"></i>
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ registro.id }}">
+                                <li>
+                                    <button class="dropdown-item text-info" data-bs-toggle="modal" data-bs-target="#editarPesoPromedioModal{{ registro.id }}">
+                                        <i class="fas fa-edit"></i> Editar
+                                    </button>
+                                </li>
+                                <li>
+                                    <form method="POST" action="{{ url_for('modulo_gestion.peso_promedio_gestion.eliminar_peso_promedio', id=registro.id) }}" style="display:inline;">
+                                        <button type="submit" class="dropdown-item text-danger" onclick="return confirm('¿Estás seguro de que deseas eliminar este lote?')">
+                                            <i class="fas fa-trash-alt"></i> Eliminar   
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center">No hay registros de peso promedio disponibles.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+    
 </div>
 
 <!-- Modal para Registrar Peso Promedio -->

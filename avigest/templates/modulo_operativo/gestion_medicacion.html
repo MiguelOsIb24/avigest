@@ -65,12 +65,12 @@
                                     </button>
                                 </li>
                                 <li>
-                                    <form method="POST" action="{{ url_for('modulo_operativo.eliminar_asignacion_alimentacion', lote_id=lote.id, asignacion_id=asignacion.id) }}" style="display:inline;">
+                                    <form method="POST" action="{{ url_for('modulo_operativo.eliminar_asignacion_medicacion', lote_id=lote.id, asignacion_id=asignacion.id) }}" style="display:inline;">
                                         <button type="submit" class="dropdown-item text-danger" onclick="return confirm('¿Estás seguro de que deseas eliminar este lote?')">
                                             <i class="fas fa-trash-alt"></i> Eliminar
                                         </button>
                                     </form>
-                                    <a href="{{ url_for('modulo_reportes.reporte_alimentos.generar_reporte_alimentos', lote_id=lote.id) }}" class="btn btn-info btn-sm">
+                                    <a href="{{ url_for('modulo_reportes.reporte_medicacion.generar_reporte_medicacion', lote_id=lote.id) }}" class="btn btn-info btn-sm">
                                 <i class="fas fa-print"></i> Imprimir Reporte
 
                                 </a>
