@@ -131,6 +131,7 @@ background-size: cover;
     font-weight: bold;
 }
 
+
 /* Ajustes para pantallas pequeñas */
 @media (max-width: 768px) {
     .sidebar {
