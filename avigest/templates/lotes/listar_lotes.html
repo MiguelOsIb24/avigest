@@ -7,39 +7,42 @@
 
     <!-- CONTENIDO -->
     <div class="content mt-4">
+        <div class="text-center mb-4">
+            <h1>Lista de Lotes</h1>
+
+            <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
+                    <!-- Botón crear lote -->
+                        <div class="text-end mb-3">
+                            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearLoteModal">
+                                Registrar Nuevo Lote
+                            </button>
+                        </div>
+
+
+                        <!-- Botón buscar -->
+                    <form method="GET" action="{{ url_for('lotes.listar_lotes') }}" class="mb-4">
+                        <div class="input-group">
+                            <input type="text" name="query" class="form-control" placeholder="Buscar lote" value="{{ request.args.get('query', '') }}">
+                            <button class="btn btn-primary" type="submit">Buscar</button>
+                        </div>
+                    </form>
+
+
+                        <!-- Botón Imprimir Reporte -->
+                        <div class="text-end mb-3">
+                            <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_global_completo') }}" class="btn btn-primary">
+                                <i class="fas fa-print"></i> Imprimir Reporte Global Completo
+                            </a>
+                        </div>
+
+                    <!-- Botón volver -->
+                    
+                    <div class="text-center">
+                        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Volver al inicio</a>
+                    </div>
+            </div>
+        </div>
         
-        <h1>Lista de Lotes</h1>
-
-
-        <!-- Botón crear lote -->
-        <div class="text-end mb-3">
-            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearLoteModal">
-                Registrar Nuevo Lote
-            </button>
-        </div>
-
-
-        <!-- Botón buscar -->
-    <form method="GET" action="{{ url_for('lotes.listar_lotes') }}" class="mb-4">
-        <div class="input-group">
-            <input type="text" name="query" class="form-control" placeholder="Buscar lote" value="{{ request.args.get('query', '') }}">
-            <button class="btn btn-primary" type="submit">Buscar</button>
-        </div>
-    </form>
-
-
-        <!-- Botón Imprimir Reporte -->
-        <div class="text-end mb-3">
-            <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_global_completo') }}" class="btn btn-primary">
-                <i class="fas fa-print"></i> Imprimir Reporte Global Completo
-            </a>
-        </div>
-
-    <!-- Botón volver -->
-    
-    <div class="text-center">
-        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Volver al inicio</a>
-    </div>
     
         <!--  CONTENIDO -->
     <div class="table-container" >

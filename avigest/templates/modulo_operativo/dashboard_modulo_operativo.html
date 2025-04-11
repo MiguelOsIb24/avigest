@@ -54,10 +54,17 @@
         </table>
         
     </div>
+
+    <!-- Botón para Imprimir Reporte General -->
     <div class="text-center mt-4">
         <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_general') }}" class="btn btn-primary">
         <i class="fas fa-print"></i> Imprimir Reporte General
         </a>
+    </div>
+
+     <!-- Botón volver -->
+     <div class="text-center mt-4">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Volver al inicio</a>
     </div>
     
 </div>

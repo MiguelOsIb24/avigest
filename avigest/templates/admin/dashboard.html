@@ -42,25 +42,25 @@
                 </div>
             </div>
 
-            <!-- Tarjeta: Módulo Operativo -->
-            <div class="col-md-4 mt-4">
-                <div class="card bg-warning text-white text-center p-3">
-                    <i class="fas fa-cogs icon"></i>
-                    <h5>Módulo Operativo</h5>
-                    <p>Gestiona alimentación, medicación y suministros.</p>
-                    <a href="{{ url_for('modulo_operativo.dashboard') }}" class="btn btn-light btn-sm">Ir al Módulo
-                        Operativo</a>
+            <div class="row mt-4 justify-content-center">
+                <!-- Tarjeta: Módulo Operativo -->
+                <div class="col-md-4">
+                    <div class="card bg-warning text-white text-center p-3">
+                        <i class="fas fa-cogs icon"></i>
+                        <h5>Módulo Operativo</h5>
+                        <p>Gestiona alimentación, medicación y suministros.</p>
+                        <a href="{{ url_for('modulo_operativo.dashboard') }}" class="btn btn-light btn-sm">Ir al Módulo Operativo</a>
+                    </div>
                 </div>
-            </div>
-
-            <!-- Tarjeta: Módulo de Gestión -->
-            <div class="col-md-4 mt-4">
-                <div class="card bg-secondary text-white text-center p-3">
-                    <i class="fas fa-tasks icon"></i>
-                    <h5>Módulo de Gestión</h5>
-                    <p>Administra y supervisa los submódulos de gestión.</p>
-                    <a href="{{ url_for('modulo_gestion.dashboard') }}" class="btn btn-light btn-sm">Ir al Módulo de
-                        Gestión</a>
+        
+                <!-- Tarjeta: Módulo de Gestión -->
+                <div class="col-md-4 ">
+                    <div class="card bg-secondary text-white text-center p-3">
+                        <i class="fas fa-tasks icon"></i>
+                        <h5>Módulo de Gestión</h5>
+                        <p>Administra y supervisa los submódulos de gestión.</p>
+                        <a href="{{ url_for('modulo_gestion.dashboard') }}" class="btn btn-light btn-sm">Ir al Módulo de Gestión</a>
+                    </div>
                 </div>
             </div>
         </div>
