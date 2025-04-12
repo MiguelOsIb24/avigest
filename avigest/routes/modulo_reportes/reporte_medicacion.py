@@ -5,6 +5,15 @@ from reportlab.lib.pagesizes import letter
 from flask_login import login_required
 from avigest.models import Lote, Asignaciones, Inventario
 
+def verificar_margen(pdf, y):
+    """
+    Verifica si el margen inferior se ha alcanzado y realiza un salto de página si es necesario.
+    """
+    if y < 50:
+        pdf.showPage()
+        y = 750  # Reiniciar la posición Y al inicio de la página
+    return y
+
 reporte_medicacion_bp = Blueprint('reporte_medicacion', __name__, url_prefix='/reportes/medicacion')
 reporte_general_bp = Blueprint('reporte_general', __name__, url_prefix='/reportes/general')
 
@@ -18,14 +27,28 @@ def generar_reporte_medicacion(lote_id):
     pdf = canvas.Canvas(buffer, pagesize=letter)
     pdf.setTitle(f"Reporte de Medicación - Lote {lote.nombre}")
 
-    pdf.drawString(50, 750, f"Reporte de Medicación - Lote: {lote.nombre}")
-    pdf.drawString(50, 730, f"Fecha de Ingreso: {lote.fecha_ingreso.strftime('%Y-%m-%d')}")
-    pdf.drawString(50, 710, f"No. de Aves: {lote.cantidad_aves}")
-
-    y = 690
-    for medicacion in medicaciones:
-        pdf.drawString(50, y, f"- {medicacion.inventario.nombre}: {medicacion.cantidad_asignada} {medicacion.inventario.unidad}")
-        y -= 20
+    y = 750
+    pdf.drawString(50, y, f"Reporte de Medicación - {lote.nombre}")
+    y -= 20
+    pdf.drawString(50, y, f"Fecha de Ingreso: {lote.fecha_ingreso.strftime('%Y-%m-%d')}")
+    y -= 20
+    pdf.drawString(50, y, f"No. de Aves: {lote.cantidad_aves}")
+    y -= 20
+    if medicaciones:
+            for medicacion in medicaciones:
+                pdf.drawString(70, y, f"- Producto: {medicacion.inventario.nombre}")
+                y -= 20
+                pdf.drawString(90, y, f"Fecha de Asignación: {medicacion.fecha_asignacion.strftime('%Y-%m-%d')}")  
+                y -= 20
+                pdf.drawString(90, y, f"Cantidad asignada: {medicacion.cantidad_asignada} {medicacion.inventario.unidad}")
+                y -= 20
+                pdf.drawString(90, y, f"Observaciones: {medicacion.observaciones if medicacion.observaciones else 'No hay observaciones'}")
+                y -= 20             
+                # Salto de página si el espacio es insuficiente
+                y = verificar_margen(pdf, y)
+            else:
+                pdf.drawString(90, y, "No hay registros de medicación.")
+                y -= 20
 
     pdf.save()
     buffer.seek(0)

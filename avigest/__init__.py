@@ -1,6 +1,9 @@
 from flask import Flask, render_template
 from flask_login import LoginManager  # Importar LoginManager
 from avigest.extensions import db  # Importar db desde extensions
+from avigest.routes.modulo_reportes import modulo_reportes_bp
+from avigest.routes.modulo_reportes.reporte_general import reporte_general_bp
+from avigest.routes.modulo_reportes.reporte_mortalidad import reporte_mortalidad_bp
 
 # Registrar Blueprints
 from avigest.routes.main import main
@@ -44,6 +47,9 @@ def create_app():
     app.register_blueprint(inventario_bp, url_prefix='/inventario')  # Registrar inventario
     app.register_blueprint(modulo_operativo_bp, url_prefix='/modulo_operativo')
     app.register_blueprint(modulo_gestion_bp)
+    app.register_blueprint(modulo_reportes_bp)
+    app.register_blueprint(reporte_general_bp, url_prefix='/modulo_reportes/reporte_general')
+    app.register_blueprint(reporte_mortalidad_bp, url_prefix='/modulo_reportes/reporte_mortalidad')
     
     @app.errorhandler(403)
     def forbidden_error(e):
