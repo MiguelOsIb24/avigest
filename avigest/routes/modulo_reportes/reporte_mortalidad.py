@@ -5,6 +5,16 @@ from reportlab.lib.pagesizes import letter
 from flask_login import login_required
 from avigest.models import Lote, Mortalidad
 
+def calcular_porcentaje_mortalidad(lote_id):
+    """
+    Calcular el porcentaje de mortalidad para un lote específico.
+    """
+    lote = Lote.query.get_or_404(lote_id)
+    mortalidad = Mortalidad.query.filter_by(lote_id=lote_id).all()
+    total_decesos = sum(registro.numero_decesos for registro in mortalidad)
+    porcentaje_mortalidad = (total_decesos / lote.cantidad_aves) * 100 if lote.cantidad_aves > 0 else 0
+    return porcentaje_mortalidad
+
 reporte_mortalidad_bp = Blueprint('reporte_mortalidad', __name__)
 
 @reporte_mortalidad_bp.route('/mortalidad/<int:lote_id>', methods=['GET'])
@@ -18,7 +28,7 @@ def generar_reporte_mortalidad(lote_id):
 
     # Calcular el total de decesos y el porcentaje de mortalidad
     total_decesos = sum(registro.numero_decesos for registro in mortalidad)
-    porcentaje_mortalidad = (total_decesos / lote.cantidad_aves) * 100 if lote.cantidad_aves > 0 else 0
+    porcentaje_mortalidad = calcular_porcentaje_mortalidad(lote_id)
 
     buffer = BytesIO()
     pdf = canvas.Canvas(buffer, pagesize=letter)
@@ -28,19 +38,18 @@ def generar_reporte_mortalidad(lote_id):
     pdf.drawString(50, 750, f"Reporte de Mortalidad - Lote: {lote.nombre}")
     pdf.drawString(50, 730, f"Cantidad Total de Aves: {lote.cantidad_aves}")
     pdf.drawString(50, 710, f"Total de Decesos: {total_decesos}")
-    pdf.drawString(50, 690, f"Porcentaje de Mortalidad: {porcentaje_mortalidad:.2f}%")
-    y = 670
+    y = 690
 
     # Detalle de los registros de mortalidad
     if mortalidad:
         pdf.drawString(50, y, "Registros de Mortalidad:")
         y -= 20
         for registro in mortalidad:
-            pdf.drawString(70, y, f"- Fecha: {registro.fecha}")
+            pdf.drawString(90, y, f"  Fecha: {registro.fecha}")
             y -= 15
-            pdf.drawString(90, y, f"  Decesos: {registro.numero_decesos}")
+            pdf.drawString(90, y, f"  Porcentaje de Decesos: {porcentaje_mortalidad:.2f}%")
             y -= 15
-            pdf.drawString(90, y, f"  Peso Promedio: {registro.peso_promedio or 'N/A'} kg")
+            pdf.drawString(90, y, f"  Peso Promedio de aves muertas: {registro.peso_promedio or 'N/A'} kg")
             y -= 15
             pdf.drawString(90, y, f"  Observaciones: {registro.observaciones or 'N/A'}")
             y -= 20
@@ -50,7 +59,7 @@ def generar_reporte_mortalidad(lote_id):
                 pdf.showPage()
                 y = 750
     else:
-        pdf.drawString(50, y, "No hay registros de mortalidad para este lote.")
+        pdf.drawString(90, y, "No hay registros de mortalidad para este lote.")
 
     pdf.save()
     buffer.seek(0)

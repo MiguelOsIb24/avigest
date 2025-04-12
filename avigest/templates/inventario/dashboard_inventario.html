@@ -106,10 +106,7 @@
                 class="btn btn-sm btn-success">Alimentación</a>
             <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='suministros') }}"
                 class="btn btn-sm btn-warning">Suministros</a>
-            <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_lote', lote_id=lote.id) }}"
-                class="btn btn-sm btn-info">
-                <i class="fas fa-print"></i> Imprimir Reporte
-            </a>
+            
             {% endfor %}
         </div>
     </div>

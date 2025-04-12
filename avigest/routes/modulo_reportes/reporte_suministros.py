@@ -22,10 +22,19 @@ def generar_reporte_suministros(lote_id):
     pdf.drawString(50, 710, f"No. de Aves: {lote.cantidad_aves}")
 
     y = 690
-    for suministro in suministros:
-        pdf.drawString(50, y, f"- {suministro.inventario.nombre}: {suministro.cantidad_asignada} {suministro.inventario.unidad}")
+    if suministros:
+        for suministro in suministros:
+            pdf.drawString(70, y, f"- Producto: {suministro.inventario.nombre}")
+            y -= 20
+            pdf.drawString(90, y, f"Fecha de Asignación: {suministro.fecha_asignacion.strftime('%Y-%m-%d')}")
+            y -= 20
+            pdf.drawString(90, y, f"Cantidad asignada: {suministro.cantidad_asignada} {suministro.inventario.unidad}")
+            y -= 20
+            pdf.drawString(90, y, f"Observaciones: {suministro.observaciones if suministro.observaciones else 'No hay observaciones'}")
+            y -= 20
+    else:
+        pdf.drawString(70, y, "No hay registros de suministros.")
         y -= 20
-
     pdf.save()
     buffer.seek(0)
 

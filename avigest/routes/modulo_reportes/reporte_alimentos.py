@@ -7,6 +7,13 @@ from avigest.models import Lote, Asignaciones, Inventario
 
 reporte_alimentos_bp = Blueprint('reporte_alimentos', __name__, url_prefix='/reportes/alimentos')
 
+def verificar_margen(pdf, y):
+    if y < 50:  # Si el espacio es insuficiente
+        pdf.showPage()  # Salto de página
+        pdf.drawString(50, 750, "Reporte General de Inventario (Continuación)")
+        return 730  # Reiniciar la posición vertical
+    return y
+
 @reporte_alimentos_bp.route('/<int:lote_id>', methods=['GET'])
 @login_required
 def generar_reporte_alimentos(lote_id):
@@ -22,8 +29,19 @@ def generar_reporte_alimentos(lote_id):
     pdf.drawString(50, 710, f"No. de Aves: {lote.cantidad_aves}")
 
     y = 690
-    for alimento in alimentos:
-        pdf.drawString(50, y, f"- {alimento.inventario.nombre}: {alimento.cantidad_asignada} {alimento.inventario.unidad}")
+    if alimentos:
+                for alimento in alimentos:
+                    pdf.drawString(70, y, f"- Producto: {alimento.inventario.nombre}")
+                    y -= 20
+                    pdf.drawString(90, y, f"Fecha de Asignación: {alimento.fecha_asignacion.strftime('%Y-%m-%d')}")
+                    y -= 20
+                    pdf.drawString(90, y, f"Cantidad asignada: {alimento.cantidad_asignada} {alimento.inventario.unidad}")
+                    y -= 20
+                    pdf.drawString(90, y, f"Observaciones: {alimento.observaciones if alimento.observaciones else 'No hay observaciones'}")
+                    y -= 20
+                    y = verificar_margen(pdf, y)
+    else:
+        pdf.drawString(90, y, "No hay registros de alimentación.")
         y -= 20
 
     pdf.save()
