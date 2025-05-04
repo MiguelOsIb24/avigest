@@ -1,0 +1,21 @@
+{% extends "base_empleado.html" %}
+
+{% block title %}Dashboard del Lote{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="text-center">Dashboard del Lote</h1>
+    <div class="row mt-4">
+        <div class="col-md-6 offset-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h3 class="card-title">Lote: {{ lote.nombre }}</h3>
+                    <p class="card-text">
+                        <strong>Cantidad de Aves:</strong> {{ lote.cantidad_aves }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

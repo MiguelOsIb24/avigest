@@ -8,7 +8,7 @@ from avigest.extensions import db
 
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/alimentacion', methods=['GET'])
 @login_required
-@role_required('administrador')
+
 def listar_asignaciones_alimentacion(lote_id):
     """
     Vista para gestionar las asignaciones de alimentación para un lote específico.
@@ -21,7 +21,7 @@ def listar_asignaciones_alimentacion(lote_id):
 
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/alimentacion/crear', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def crear_asignacion_alimentacion(lote_id):
     """
     Crear una nueva asignación de alimentación para un lote.
@@ -53,7 +53,7 @@ def crear_asignacion_alimentacion(lote_id):
 
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/alimentacion/eliminar/<int:asignacion_id>', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def eliminar_asignacion_alimentacion(lote_id, asignacion_id):
     """
     Eliminar una asignación de alimentación.
@@ -71,7 +71,7 @@ def eliminar_asignacion_alimentacion(lote_id, asignacion_id):
 
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/alimentacion/editar/<int:asignacion_id>', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def editar_asignacion_alimentacion(lote_id, asignacion_id):
     """
     Editar una asignación de alimentación.

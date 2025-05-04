@@ -11,6 +11,7 @@ from avigest.routes.auth import auth
 from avigest.routes.admin import admin
 from avigest.routes.empleado import empleado
 from avigest.routes.lotes import lotes_bp
+from avigest.routes.lotes_empleado import dashboard_lotes_empleado_bp
 from avigest.models import Usuario  # Importar el modelo Usuario
 from avigest.routes.inventario import inventario_bp  # Importar el Blueprint principal de inventario
 from avigest.routes.modulo_operativo import modulo_operativo_bp
@@ -50,7 +51,7 @@ def create_app():
     app.register_blueprint(modulo_reportes_bp)
     app.register_blueprint(reporte_general_bp, url_prefix='/modulo_reportes/reporte_general')
     app.register_blueprint(reporte_mortalidad_bp, url_prefix='/modulo_reportes/reporte_mortalidad')
-    
+    app.register_blueprint(dashboard_lotes_empleado_bp, url_prefix='/lotes')
     @app.errorhandler(403)
     def forbidden_error(e):
         return render_template('errors/403.html'), 403

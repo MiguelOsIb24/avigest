@@ -44,6 +44,8 @@ background-size: cover;
     top: 0;
     left: 0;
     transition: transform 0.3s ease-in-out;
+    
+      
 }
 
 .sidebar h2 {
@@ -69,7 +71,8 @@ background-size: cover;
 
 /* Usuario Dropdown */
 .dropdown {
-    position: absolute;
+    position: relative;
+    
     width: 100%;
     text-align: left;
 }
@@ -100,7 +103,7 @@ background-size: cover;
 /* Contenido Principal */
 .content {
     transition: margin-left 0.3s ease-in-out;
-    margin-left: 250px; /* Espacio cuando la barra está abierta */
+    margin-left: auto; /* Espacio cuando la barra está abierta */
     padding: 20px;
     width: calc(100% - 250px);
     text-align: center;

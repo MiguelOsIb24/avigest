@@ -8,7 +8,7 @@ from avigest import db
 
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/suministros', methods=['GET'])
 @login_required
-@role_required('administrador')
+
 def listar_asignaciones_suministros(lote_id):
     """
     Vista para gestionar las asignaciones de suministros para un lote específico.
@@ -21,7 +21,7 @@ def listar_asignaciones_suministros(lote_id):
 
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/suministros/crear', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def crear_asignacion_suministros(lote_id):
     """
     Crear una nueva asignación de suministros para un lote.
@@ -57,7 +57,7 @@ def crear_asignacion_suministros(lote_id):
 
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/suministros/editar/<int:asignacion_id>', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def editar_asignacion_suministros(lote_id, asignacion_id):
     """
     Editar una asignación de suministros.
@@ -91,7 +91,7 @@ def editar_asignacion_suministros(lote_id, asignacion_id):
 
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/suministros/eliminar/<int:asignacion_id>', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def eliminar_asignacion_suministros(lote_id, asignacion_id):
     """
     Eliminar una asignación de suministros.

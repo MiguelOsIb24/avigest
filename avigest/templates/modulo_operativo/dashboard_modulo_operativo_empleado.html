@@ -1,0 +1,44 @@
+{% extends "base_empleado.html" %}
+
+{% block title %}Módulo Operativo{% endblock %}
+
+{% block content %}
+<div class="content">
+    <h1 class="text-center">Módulo Operativo</h1>
+
+    <div class="row mt-4">
+        <!-- Tarjeta: Medicación -->
+        <div class="col-md-4 mt-4">
+            <div class="card bg-primary text-white text-center p-3">
+                <i class="fas fa-pills icon"></i>
+                <h5>Registrar Medicación</h5>
+                <p>Registra, visualiza y edita los medicamentos.</p>
+                <a href="{{ url_for('modulo_operativo.gestion', tipo='medicacion', lote_id=session['lote_id']) }}"
+                    class="btn btn-light btn-sm">Ir a Medicación</a>
+            </div>
+        </div>
+
+        <!-- Tarjeta: Alimentación -->
+        <div class="col-md-4 mt-4">
+            <div class="card bg-success text-white text-center p-3">
+                <i class="fas fa-drumstick-bite icon"></i>
+                <h5>Registrar Alimentación</h5>
+                <p>Registra, visualiza y edita los alimentos.</p>
+                <a href="{{ url_for('modulo_operativo.gestion', tipo='alimentacion', lote_id=session['lote_id']) }}"
+                    class="btn btn-light btn-sm">Ir a Alimentación</a>
+            </div>
+        </div>
+
+        <!-- Tarjeta: Suministros -->
+        <div class="col-md-4 mt-4">
+            <div class="card bg-info text-white text-center p-3">
+                <i class="fas fa-box-open icon"></i>
+                <h5>Registrar Suministros</h5>
+                <p>Registra, visualiza y edita los suministros.</p>
+                <a href="{{ url_for('modulo_operativo.gestion', tipo='suministros', lote_id=session['lote_id']) }}"
+                    class="btn btn-light btn-sm">Ir a Suministros</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
