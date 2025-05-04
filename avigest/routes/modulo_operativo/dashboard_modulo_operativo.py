@@ -8,10 +8,19 @@ from . import modulo_operativo_bp
 @login_required
 def dashboard():
     if current_user.rol == 'empleado':
-        # Redirigir al dashboard del empleado
+        # Verificar si el lote está seleccionado
         if 'lote_id' not in session:
             flash('Por favor selecciona un lote primero.', 'warning')
             return redirect(url_for('empleado.dashboard'))  # Redirigir al dashboard principal del empleado
+        
+        # Obtener el nombre del lote seleccionado
+        lote = Lote.query.get(session['lote_id'])
+        if lote:
+            session['lote_nombre'] = lote.nombre  # Aseguramos que el nombre del lote esté en la sesión
+        else:
+            flash('El lote seleccionado no existe.', 'danger')
+            return redirect(url_for('empleado.dashboard'))  # Redirigir si el lote no es válido
+        
         return render_template('modulo_operativo/dashboard_modulo_operativo_empleado.html')
     else:
         # Redirigir al dashboard del administrador
