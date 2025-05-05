@@ -18,5 +18,6 @@ def dashboard():
 def seleccionar_lote(lote_id):
     lote = Lote.query.get_or_404(lote_id)
     session['lote_id'] = lote.id  # Guardar el ID del lote en la sesión
+    session['lote_nombre'] = lote.nombre  # Actualizar el nombre del lote en la sesión
     flash(f'Lote "{lote.nombre}" seleccionado correctamente.', 'success')
     return redirect(url_for('dashboard_lotes_empleado.dashboard'))  # Redirigir al dashboard del lote

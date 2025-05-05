@@ -6,24 +6,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function ajustarContenido() {
         if (window.innerWidth >= 769) {
-            sidebar.classList.remove("active");
-            content.style.marginLeft = "250px"; // Asegura que el contenido tenga espacio
-        } else if (!sidebar.classList.contains("active")) {
-            content.style.marginLeft = "0"; // Si está oculto en móvil, no deja espacio
+            sidebar.classList.add("active"); // Mostrar la barra lateral en pantallas grandes
+            content.classList.add("shifted"); // Ajustar el contenido
+        } else {
+            sidebar.classList.remove("active"); // Ocultar la barra lateral en pantallas pequeñas
+            content.classList.remove("shifted"); // Asegurar que el contenido no tenga margen
         }
     }
 
     menuBtn.addEventListener("click", function () {
         sidebar.classList.toggle("active");
-
-        if (sidebar.classList.contains("active")) {
-            content.style.marginLeft = "250px";
-        } else {
-            content.style.marginLeft = "0";
+        if (window.innerWidth >= 769) {
+            content.classList.toggle("shifted");
         }
     });
 
-    // Evento para ajustar el diseño cuando se redimensiona la pantalla
+    // Ajustar el diseño al redimensionar la pantalla
     window.addEventListener("resize", ajustarContenido);
 
     // Ejecutar la función al cargar la página
