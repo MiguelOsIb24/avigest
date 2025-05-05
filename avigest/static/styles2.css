@@ -192,11 +192,23 @@ body {
     transition: transform 0.3s ease-in-out;
     flex: 1 1 300px;
     max-width: 400px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
 .card:hover {
     transform: scale(1.05);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.card h5 {
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.card h3 {
+    font-size: 2rem;
+    font-weight: bold;
 }
 
 /* Botones */
@@ -470,3 +482,35 @@ tbody td {
     width: 90%;
 }
 
+/* Estilos para el dashboard del lote */
+
+/* Quitar fondo blanco del gráfico */
+canvas {
+    background-color: transparent;
+}
+
+/* Ajustar estilo de la lista de enfermedades */
+.list-group-item {
+    background-color: var(--color-dark) !important;
+    color: var(--color-text) !important;
+    border: none;
+    padding: 10px 0;
+}
+
+.list-group-item strong {
+    font-size: 1.1rem;
+    color: var(--color-success);
+}
+
+/* Fondo gris oscuro y texto blanco */
+.bg-dark {
+    background-color: var(--color-dark) !important;
+    color: var(--color-text) !important;
+}
+
+/* Ajustar estilo del gráfico */
+img.img-fluid {
+    display: block;
+    margin: 0 auto;
+    max-height: 300px; /* Reducir altura máxima del gráfico */
+}

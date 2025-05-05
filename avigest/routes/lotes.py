@@ -103,19 +103,14 @@ def editar_lote(lote_id):
 @login_required
 @role_required('administrador')
 def eliminar_lote(lote_id):
-    # Buscar el lote en la base de datos
-    lote = Lote.query.get_or_404(lote_id)  # Lanza 404 si no encuentra el lote
-
+    lote = Lote.query.get_or_404(lote_id)
     try:
-        # Eliminar el lote
         db.session.delete(lote)
         db.session.commit()
-        flash('Lote eliminado exitosamente.', 'success')  # Mensaje de éxito
+        flash('Lote eliminado exitosamente.', 'success')
     except Exception as e:
         db.session.rollback()
-        flash(f'Error al eliminar el lote: {e}', 'danger')  # Mensaje de error
-
-    # Redirigir a la lista de lotes
+        flash(f'Error al eliminar el lote: {e}', 'danger')
     return redirect(url_for('lotes.listar_lotes'))
 
 

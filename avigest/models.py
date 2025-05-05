@@ -24,13 +24,11 @@ class Usuario(db.Model, UserMixin):
     def is_active(self):
         return self.estado == 1  # Activo
 
-
-
 class Lote(db.Model):
-    __tablename__ = 'lotes'  # Asegúrate de que coincida con el nombre de tu tabla
+    __tablename__ = 'lotes'
 
     id = db.Column(db.Integer, primary_key=True)
-    codigo = db.Column(db.String(50), unique=True, nullable=False)  # Añade esta línea
+    codigo = db.Column(db.String(50), unique=True, nullable=False)
     nombre = db.Column(db.String(100), nullable=False)
     descripcion = db.Column(db.Text, nullable=True)
     fecha_ingreso = db.Column(db.Date, nullable=False)
@@ -38,6 +36,12 @@ class Lote(db.Model):
     fecha_egreso = db.Column(db.Date, nullable=True)
     numero_de_decesos = db.Column(db.Integer, default=0, nullable=False)
     tasa_mortalidad = db.Column(db.Float, nullable=True)
+
+    # Relaciones con cascade
+    asignaciones = db.relationship('Asignaciones', backref='lote', cascade='all, delete-orphan')
+    mortalidad = db.relationship('Mortalidad', backref='lote', cascade='all, delete-orphan')
+    peso_promedio = db.relationship('PesoPromedio', backref='lote', cascade='all, delete-orphan')
+    enfermedades = db.relationship('Enfermedades', backref='lote', cascade='all, delete-orphan')
 
 class Inventario(db.Model):
     __tablename__ = 'inventario'
@@ -63,7 +67,7 @@ class Asignaciones(db.Model):
     fecha_asignacion = db.Column(db.Date, nullable=False)
     observaciones = db.Column(db.Text, nullable=True)
 
-    lote = db.relationship('Lote', backref='asignaciones')
+    # Relaciones
     inventario = db.relationship('Inventario')
 
 class Mortalidad(db.Model):
@@ -76,9 +80,6 @@ class Mortalidad(db.Model):
     peso_promedio = db.Column(db.Float, nullable=True)
     observaciones = db.Column(db.Text, nullable=True)
 
-    lote = db.relationship('Lote', backref='mortalidad')
-
-
 class PesoPromedio(db.Model):
     __tablename__ = 'peso_promedio'
 
@@ -88,7 +89,8 @@ class PesoPromedio(db.Model):
     peso_promedio = db.Column(db.Float, nullable=False)
     responsable = db.Column(db.String(100), nullable=False)
 
-    lote = db.relationship('Lote', backref='peso_promedio')
+    # Relación con PesoAve
+    pesos_aves = db.relationship('PesoAve', backref='peso_promedio', cascade='all, delete-orphan')
 
 class PesoAve(db.Model):
     __tablename__ = 'pesos_aves'
@@ -96,10 +98,6 @@ class PesoAve(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     peso_promedio_id = db.Column(db.Integer, db.ForeignKey('peso_promedio.id'), nullable=False)
     peso = db.Column(db.Float, nullable=False)
-
-    # Relación con el registro de peso promedio
-    peso_promedio = db.relationship('PesoPromedio', backref=db.backref('pesos_aves', cascade='all, delete-orphan')) 
-
 
 class Enfermedades(db.Model):
     __tablename__ = 'enfermedades'
@@ -111,6 +109,3 @@ class Enfermedades(db.Model):
     acciones_correctivas = db.Column(db.Text, nullable=True)
     fecha = db.Column(db.Date, nullable=False)
     created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
-
-    # Relación con el modelo Lote
-    lote = db.relationship('Lote', backref=db.backref('enfermedades', cascade='all, delete-orphan'))
