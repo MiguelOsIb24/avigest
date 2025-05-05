@@ -1,30 +1,46 @@
-{% extends "base.html" %}
+{% extends "base_empleado.html" %}
 
 {% block title %}Gestión de Enfermedades{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
     <h1 class="text-center">Gestión de Enfermedades</h1>
-    <h3 class="text-center text-muted">Lote: {{ lote.nombre }}</h3>
+    <h3 class="text-center text-muted mb-4">Lote: {{ lote.nombre }}</h3>
 
-    <div class="text-end mb-3">
-        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarEnfermedadModal">
-            Registrar Enfermedad
-        </button>
+    <!-- Resumen del lote -->
+    <div class="text-center mb-4">
+        <h4 class="card-title">Resumen del Lote</h4>
+        <p class="card-text"><strong>Total de Enfermedades Registradas:</strong> {{ enfermedades|length }}</p>
     </div>
 
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Enfermedad</th>
-                <th>Síntomas</th>
-                <th>Acciones Correctivas</th>
-                <th>Fecha</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% if enfermedades %}
+    <!-- Botones -->
+    <div class="text-center mb-4">
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <!-- Botón Registrar Enfermedad -->
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarEnfermedadModal">
+                Registrar Enfermedad
+            </button>
+            <!-- Botón Volver -->
+            <a href="{{ url_for('modulo_gestion.dashboard') }}" class="btn btn-secondary">
+                Volver
+            </a>
+        </div>
+    </div>
+
+    <!-- Tabla para listar las enfermedades -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Enfermedad</th>
+                    <th>Síntomas</th>
+                    <th>Acciones Correctivas</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if enfermedades %}
                 {% for registro in enfermedades %}
                 <tr>
                     <td>{{ registro.enfermedad }}</td>
@@ -32,28 +48,47 @@
                     <td>{{ registro.acciones_correctivas or 'N/A' }}</td>
                     <td>{{ registro.fecha }}</td>
                     <td>
-                        <form method="POST" action="{{ url_for('modulo_gestion.enfermedades.eliminar_enfermedad', id=registro.id) }}" style="display:inline;">
-                            <button type="submit" class="btn btn-danger btn-sm"
-                                onclick="return confirm('¿Estás seguro de que deseas eliminar este registro?')">Eliminar</button>
-                        </form>
-                        <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editarEnfermedadModal{{ registro.id }}">
-                            Editar
-                        </button>
+                        <div class="dropdown.actions.btn">
+                            <button class="btn-acciones" type="button" id="accionesDropdown{{ registro.id }}"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-caret-down"></i>
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ registro.id }}">
+                                <li>
+                                    <button class="dropdown-item text-info" data-bs-toggle="modal"
+                                        data-bs-target="#editarEnfermedadModal{{ registro.id }}">
+                                        <i class="fas fa-edit"></i> Editar
+                                    </button>
+                                </li>
+                                <li>
+                                    <form method="POST"
+                                        action="{{ url_for('modulo_gestion.enfermedades.eliminar_enfermedad', id=registro.id) }}"
+                                        style="display:inline;">
+                                        <button type="submit" class="dropdown-item text-danger"
+                                            onclick="return confirm('¿Estás seguro de que deseas eliminar este registro?')">
+                                            <i class="fas fa-trash-alt"></i> Eliminar
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
                     </td>
                 </tr>
                 {% endfor %}
-            {% else %}
+                {% else %}
                 <tr>
                     <td colspan="5" class="text-center">No hay registros de enfermedades disponibles.</td>
                 </tr>
-            {% endif %}
-        </tbody>
-    </table>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
 </div>
 
-<!-- Modal para Editar Enfermedad -->
+<!-- Modales para Registrar y Editar Enfermedades -->
 {% for registro in enfermedades %}
-<div class="modal fade" id="editarEnfermedadModal{{ registro.id }}" tabindex="-1" aria-labelledby="editarEnfermedadModalLabel{{ registro.id }}" aria-hidden="true">
+<div class="modal fade" id="editarEnfermedadModal{{ registro.id }}" tabindex="-1"
+    aria-labelledby="editarEnfermedadModalLabel{{ registro.id }}" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <form method="POST" action="{{ url_for('modulo_gestion.enfermedades.editar_enfermedad', id=registro.id) }}">
@@ -65,19 +100,23 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label for="enfermedad{{ registro.id }}" class="form-label">Enfermedad</label>
-                        <input type="text" name="enfermedad" id="enfermedad{{ registro.id }}" class="form-control" value="{{ registro.enfermedad }}" required>
+                        <input type="text" name="enfermedad" id="enfermedad{{ registro.id }}" class="form-control"
+                            value="{{ registro.enfermedad }}" required>
                     </div>
                     <div class="mb-3">
                         <label for="sintomas{{ registro.id }}" class="form-label">Síntomas</label>
-                        <textarea name="sintomas" id="sintomas{{ registro.id }}" class="form-control" required>{{ registro.sintomas }}</textarea>
+                        <textarea name="sintomas" id="sintomas{{ registro.id }}" class="form-control"
+                            required>{{ registro.sintomas }}</textarea>
                     </div>
                     <div class="mb-3">
                         <label for="acciones_correctivas{{ registro.id }}" class="form-label">Acciones Correctivas</label>
-                        <textarea name="acciones_correctivas" id="acciones_correctivas{{ registro.id }}" class="form-control">{{ registro.acciones_correctivas }}</textarea>
+                        <textarea name="acciones_correctivas" id="acciones_correctivas{{ registro.id }}"
+                            class="form-control">{{ registro.acciones_correctivas }}</textarea>
                     </div>
                     <div class="mb-3">
                         <label for="fecha{{ registro.id }}" class="form-label">Fecha</label>
-                        <input type="date" name="fecha" id="fecha{{ registro.id }}" class="form-control" value="{{ registro.fecha }}" required>
+                        <input type="date" name="fecha" id="fecha{{ registro.id }}" class="form-control"
+                            value="{{ registro.fecha }}" required>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -90,8 +129,8 @@
 </div>
 {% endfor %}
 
-<!-- Modal para Registrar Enfermedad -->
-<div class="modal fade" id="registrarEnfermedadModal" tabindex="-1" aria-labelledby="registrarEnfermedadModalLabel" aria-hidden="true">
+<div class="modal fade" id="registrarEnfermedadModal" tabindex="-1" aria-labelledby="registrarEnfermedadModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <form method="POST" action="{{ url_for('modulo_gestion.enfermedades.registrar_enfermedad') }}">
@@ -103,7 +142,8 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label for="enfermedad" class="form-label">Nombre de la Enfermedad</label>
-                        <input type="text" name="enfermedad" id="enfermedad" class="form-control" placeholder="Ingrese el nombre de la enfermedad" required>
+                        <input type="text" name="enfermedad" id="enfermedad" class="form-control"
+                            placeholder="Ingrese el nombre de la enfermedad" required>
                     </div>
                     <div class="mb-3">
                         <label for="sintomas" class="form-label">Síntomas</label>
@@ -126,5 +166,4 @@
         </div>
     </div>
 </div>
-
 {% endblock %}

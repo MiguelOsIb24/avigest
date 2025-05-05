@@ -8,7 +8,7 @@ alimentacion_bp = Blueprint('alimentacion', __name__)
 
 @alimentacion_bp.route('/', methods=['GET'])
 @login_required
-@role_required('administrador')
+
 def gestion_alimentacion():
     query = request.args.get('query', '')  # Obtener el término de búsqueda desde los parámetros
     if query:
@@ -25,7 +25,7 @@ def gestion_alimentacion():
 
 @alimentacion_bp.route('/crear', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def crear_producto():
     nombre = request.form.get('nombre')
     unidad = request.form.get('unidad')
@@ -53,7 +53,7 @@ def crear_producto():
 
 @alimentacion_bp.route('/editar/<int:producto_id>', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def editar_producto(producto_id):
     producto = Inventario.query.get_or_404(producto_id)
     producto.nombre = request.form.get('nombre')
@@ -80,7 +80,7 @@ def editar_producto(producto_id):
 
 @alimentacion_bp.route('/eliminar/<int:producto_id>', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def eliminar_producto(producto_id):
     producto = Inventario.query.get_or_404(producto_id)
 
@@ -98,7 +98,7 @@ def eliminar_producto(producto_id):
 ## Inactivar producto
 @alimentacion_bp.route('/inactivar/<int:producto_id>', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def inactivar_producto(producto_id):
     producto = Inventario.query.get_or_404(producto_id)
     producto.activo = not producto.activo  # Cambiar el estado

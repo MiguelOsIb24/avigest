@@ -1,0 +1,4 @@
+flask_login
+flask_sqlalchemy
+reportlab
+pymysql

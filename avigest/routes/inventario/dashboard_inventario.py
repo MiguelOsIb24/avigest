@@ -7,7 +7,6 @@ dashboard_inventario_bp = Blueprint('dashboard_inventario', __name__)
 
 @dashboard_inventario_bp.route('/dashboard')
 @login_required
-@role_required('administrador')
 def dashboard():
     """
     Renderiza el panel principal del inventario.

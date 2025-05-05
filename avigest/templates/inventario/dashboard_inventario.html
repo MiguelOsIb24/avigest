@@ -1,76 +1,78 @@
+{% if current_user.rol == 'empleado' %}
+{% extends "base_empleado.html" %}
+{% else %}
 {% extends "base2.html" %}
+{% endif %}
 
 {% block title %}Gestión de Suministros{% endblock %}
 
 {% block content %}
 
-    <!-- Contenido principal -->
-    <div class="content">
-        <h1 class="text-center">Panel de Inventario</h1>
+<!-- Contenido principal -->
+<div class="content">
+    <h1 class="text-center">Panel de Inventario</h1>
 
-        <div class="row mt-4">
-
-            <!-- Tarjeta: Alimentación -->
-            <div class="col-md-4 mt-4">
-                <div class="card bg-primary text-white text-center p-3">
-                    <i class="fas fa-drumstick-bite icon"></i>
-                    <h5>Gestión de Alimentación</h5>
-                    <p>Registra, visualiza y edita los productos de alimentación.</p>
-                    <a href="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}"
-                        class="btn btn-light btn-sm">Ir a Alimentación</a>
-                </div>
-            </div>
-
-            <!-- Tarjeta: Medicación -->
-            <div class="col-md-4 mt-4">
-                <div class="card bg-success text-white text-center p-3">
-                    <i class="fas fa-pills icon"></i>
-                    <h5>Gestión de Medicación</h5>
-                    <p>Registra, visualiza y edita los medicamentos disponibles.</p>
-                    <a href="{{ url_for('inventario.medicacion.gestion_medicacion') }}" class="btn btn-light btn-sm">Ir
-                        a Medicación</a>
-                </div>
-            </div>
-
-            <!-- Tarjeta: Suministros -->
-            <div class="col-md-4 mt-4">
-                <div class="card bg-info text-white text-center p-3">
-                    <i class="fas fa-box-open icon"></i>
-                    <h5>Gestión de Suministros</h5>
-                    <p>Registra, visualiza y edita los suministros disponibles.</p>
-                    <a href="{{ url_for('inventario.suministros.gestion_suministros') }}"
-                        class="btn btn-light btn-sm">Ir a Suministros</a>
-                </div>
-
-            </div>
-        </div>
-        <div class="text-center mt-4">
-            <a href="{{ url_for('reporte_general.generar_reporte_inventario_general') }}" class="btn btn-primary">
-                <i class="fas fa-print"></i> Imprimir Reporte General de Inventario
-            </a>
-        </div>
-
-        <!-- Botón volver -->
-        <div class="text-center mt-4">
-            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Volver al inicio</a>
-        </div>
-    </div>
-    
-
-    <!-- Botones para Medicación, Alimentación y Suministros -->
     <div class="row mt-4">
-        <div class="col-md-12 text-center">
-            {% for lote in lotes %}
-            <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='medicacion') }}"
-                class="btn btn-sm btn-primary">Medicación</a>
-            <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='alimentacion') }}"
-                class="btn btn-sm btn-success">Alimentación</a>
-            <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='suministros') }}"
-                class="btn btn-sm btn-warning">Suministros</a>
-            
-            {% endfor %}
+
+        <!-- Tarjeta: Alimentación -->
+        <div class="col-md-4 mt-4">
+            <div class="card bg-primary text-white text-center p-3">
+                <i class="fas fa-drumstick-bite icon"></i>
+                <h5>Gestión de Alimentación</h5>
+                <p>Registra, visualiza y edita los productos de alimentación.</p>
+                <a href="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}" class="btn btn-light btn-sm">Ir
+                    a Alimentación</a>
+            </div>
+        </div>
+
+        <!-- Tarjeta: Medicación -->
+        <div class="col-md-4 mt-4">
+            <div class="card bg-success text-white text-center p-3">
+                <i class="fas fa-pills icon"></i>
+                <h5>Gestión de Medicación</h5>
+                <p>Registra, visualiza y edita los medicamentos disponibles.</p>
+                <a href="{{ url_for('inventario.medicacion.gestion_medicacion') }}" class="btn btn-light btn-sm">Ir
+                    a Medicación</a>
+            </div>
+        </div>
+
+        <!-- Tarjeta: Suministros -->
+        <div class="col-md-4 mt-4">
+            <div class="card bg-info text-white text-center p-3">
+                <i class="fas fa-box-open icon"></i>
+                <h5>Gestión de Suministros</h5>
+                <p>Registra, visualiza y edita los suministros disponibles.</p>
+                <a href="{{ url_for('inventario.suministros.gestion_suministros') }}" class="btn btn-light btn-sm">Ir a
+                    Suministros</a>
+            </div>
         </div>
     </div>
+    <div>
+
+
     </div>
-    {% endblock %}
-    
+    <!-- Botón para Imprimir Reporte General -->
+    <div class="text-center mt-4">
+        <a href="{{ url_for('reporte_general.generar_reporte_inventario_general') }}" class="btn btn-primary">
+            <i class="fas fa-print"></i> Imprimir Reporte General de Inventario
+        </a>
+    </div>
+
+    <!-- Botón volver -->
+    <div class="text-center mt-4">
+        {% if current_user.rol == 'empleado' %}
+        <a href="{{ url_for('empleado.dashboard') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver al Inicio
+        </a>
+        {% elif current_user.rol == 'administrador' %}
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver al Inicio
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+
+
+
+{% endblock %}

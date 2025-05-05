@@ -9,7 +9,7 @@ medicacion_bp = Blueprint('medicacion', __name__)
 
 @medicacion_bp.route('/', methods=['GET'])
 @login_required
-@role_required('administrador')
+
 def gestion_medicacion():
     query = request.args.get('query', '')  # Obtener el término de búsqueda desde los parámetros
     if query:
@@ -26,7 +26,7 @@ def gestion_medicacion():
 
 @medicacion_bp.route('/crear', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def crear_medicamento():
     nombre = request.form.get('nombre')
     unidad = request.form.get('unidad')
@@ -55,7 +55,7 @@ def crear_medicamento():
 
 @medicacion_bp.route('/editar/<int:medicamento_id>', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def editar_medicamento(medicamento_id):
     medicamento = Inventario.query.get_or_404(medicamento_id)
     medicamento.nombre = request.form.get('nombre')
@@ -78,7 +78,7 @@ def editar_medicamento(medicamento_id):
 
 @medicacion_bp.route('/inactivar/<int:medicamento_id>', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def inactivar_medicamento(medicamento_id):
     medicamento = Inventario.query.get_or_404(medicamento_id)
     medicamento.activo = not medicamento.activo
@@ -88,7 +88,7 @@ def inactivar_medicamento(medicamento_id):
 
 @medicacion_bp.route('/eliminar/<int:medicamento_id>', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def eliminar_medicamento(medicamento_id):
     medicamento = Inventario.query.get_or_404(medicamento_id)
 

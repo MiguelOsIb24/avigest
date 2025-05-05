@@ -8,7 +8,7 @@ suministros_bp = Blueprint('suministros', __name__)
 
 @suministros_bp.route('/', methods=['GET'])
 @login_required
-@role_required('administrador')
+
 def gestion_suministros():
     query = request.args.get('query', '')  # Obtener el término de búsqueda desde los parámetros
     if query:
@@ -25,7 +25,7 @@ def gestion_suministros():
 
 @suministros_bp.route('/crear', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def crear_suministro():
     nombre = request.form.get('nombre')
     unidad = request.form.get('unidad')
@@ -55,7 +55,7 @@ def crear_suministro():
 
 @suministros_bp.route('/editar/<int:suministro_id>', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def editar_suministro(suministro_id):
     suministro = Inventario.query.get_or_404(suministro_id)
     suministro.nombre = request.form.get('nombre')
@@ -82,7 +82,7 @@ def editar_suministro(suministro_id):
 
 @suministros_bp.route('/eliminar/<int:suministro_id>', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def eliminar_suministro(suministro_id):
     suministro = Inventario.query.get_or_404(suministro_id)
     db.session.delete(suministro)
@@ -92,7 +92,7 @@ def eliminar_suministro(suministro_id):
 
 @suministros_bp.route('/inactivar/<int:suministro_id>', methods=['POST'])
 @login_required
-@role_required('administrador')
+
 def inactivar_suministro(suministro_id):
     suministro = Inventario.query.get_or_404(suministro_id)
     suministro.activo = not suministro.activo  # Cambiar el estado

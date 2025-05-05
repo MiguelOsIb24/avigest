@@ -4,12 +4,15 @@ from avigest.extensions import db
 from avigest.models import Lote
 from datetime import datetime
 
+from avigest.utils import role_required
+
 
 
 lotes_bp = Blueprint('lotes', __name__, template_folder='templates/lotes')
 @login_required
 @lotes_bp.route('/lotes/crear', methods=['GET', 'POST'])
 @login_required
+@role_required('administrador')
 def crear_lote():
     if request.method == 'POST':
         # Obtener los datos del formulario
@@ -49,6 +52,7 @@ def crear_lote():
 
 @lotes_bp.route('/lotes', methods=['GET'])
 @login_required
+@role_required('administrador')
 def listar_lotes():
     query = request.args.get('query', '')  # Obtener el término de búsqueda desde los parámetros
     if query:
@@ -67,6 +71,7 @@ def listar_lotes():
 
 @lotes_bp.route('/lotes/editar/<int:lote_id>', methods=['GET', 'POST'])
 @login_required
+@role_required('administrador')
 def editar_lote(lote_id):
     # Consultar el lote por su ID
     lote = Lote.query.get_or_404(lote_id)
@@ -96,20 +101,16 @@ def editar_lote(lote_id):
 
 @lotes_bp.route('/lotes/eliminar/<int:lote_id>', methods=['POST'])
 @login_required
+@role_required('administrador')
 def eliminar_lote(lote_id):
-    # Buscar el lote en la base de datos
-    lote = Lote.query.get_or_404(lote_id)  # Lanza 404 si no encuentra el lote
-
+    lote = Lote.query.get_or_404(lote_id)
     try:
-        # Eliminar el lote
         db.session.delete(lote)
         db.session.commit()
-        flash('Lote eliminado exitosamente.', 'success')  # Mensaje de éxito
+        flash('Lote eliminado exitosamente.', 'success')
     except Exception as e:
         db.session.rollback()
-        flash(f'Error al eliminar el lote: {e}', 'danger')  # Mensaje de error
-
-    # Redirigir a la lista de lotes
+        flash(f'Error al eliminar el lote: {e}', 'danger')
     return redirect(url_for('lotes.listar_lotes'))
 
 
