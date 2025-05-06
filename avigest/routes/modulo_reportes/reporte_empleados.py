@@ -1,3 +1,13 @@
+"""
+Módulo de generación de reportes de empleados en formato PDF.
+
+Este módulo contiene las rutas y lógica necesarias para generar reportes en PDF
+relacionados con los usuarios registrados en el sistema.
+
+Autor: [Tu Nombre]
+Fecha: [Fecha Actual]
+"""
+
 from flask import Blueprint, make_response
 from io import BytesIO
 from reportlab.pdfgen import canvas
@@ -11,7 +21,14 @@ reporte_empleados_bp = Blueprint('reporte_empleados', __name__, url_prefix='/rep
 @login_required
 def generar_reporte_usuarios():
     """
-    Generar un reporte en PDF con la lista de todos los usuarios registrados en la base de datos.
+    Generar un reporte en PDF con la lista de todos los usuarios registrados.
+
+    Retorna:
+        Response: Archivo PDF generado como respuesta HTTP.
+
+    Detalles:
+        - El reporte incluye información como ID, nombre de usuario, rol y estado de cada usuario.
+        - Si no hay usuarios registrados, se indica en el reporte.
     """
     usuarios = Usuario.query.all()
 

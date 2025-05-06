@@ -1,3 +1,14 @@
+"""
+Módulo de generación de reportes generales en formato PDF.
+
+Este módulo contiene las rutas y lógica necesarias para generar reportes en PDF
+que combinan información de diferentes módulos, como medicación, alimentación,
+suministros, mortalidad y peso promedio.
+
+Autor: [Tu Nombre]
+Fecha: [Fecha Actual]
+"""
+
 from flask import Blueprint, make_response
 from io import BytesIO
 from reportlab.pdfgen import canvas
@@ -10,6 +21,16 @@ reporte_general_bp = Blueprint('reporte_general', __name__, url_prefix='/reporte
 
 
 def verificar_margen(pdf, y):
+    """
+    Verifica si el margen inferior de la página ha sido alcanzado y realiza un salto de página si es necesario.
+
+    Parámetros:
+        pdf (Canvas): Objeto Canvas de ReportLab para la generación del PDF.
+        y (int): Posición vertical actual en la página.
+
+    Retorna:
+        int: Nueva posición vertical después de verificar el margen.
+    """
     if y < 50:  # Si el espacio es insuficiente
         pdf.showPage()  # Salto de página
         return 730  # Reiniciar la posición vertical
@@ -20,7 +41,15 @@ def verificar_margen(pdf, y):
 @login_required
 def generar_reporte_general():
     """
-    Generar un reporte general que incluya información de medicación, alimentación y suministros para cada lote.
+    Generar un reporte general en PDF que incluya información de todos los lotes.
+
+    Retorna:
+        Response: Archivo PDF generado como respuesta HTTP.
+
+    Detalles:
+        - El reporte incluye información de medicación, alimentación y suministros para cada lote.
+        - Cada sección incluye detalles específicos de los registros asociados.
+        - Si no hay registros para un lote, se indica en el reporte.
     """
     lotes = Lote.query.all()
     buffer = BytesIO()

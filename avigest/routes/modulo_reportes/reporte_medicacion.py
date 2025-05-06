@@ -1,3 +1,13 @@
+"""
+Módulo de generación de reportes de medicación en formato PDF.
+
+Este módulo contiene las rutas y lógica necesarias para generar reportes en PDF
+relacionados con la medicación asignada a lotes específicos o al inventario general.
+
+Autor: [Tu Nombre]
+Fecha: [Fecha Actual]
+"""
+
 from flask import Blueprint, make_response
 from io import BytesIO
 from reportlab.pdfgen import canvas
@@ -7,7 +17,14 @@ from avigest.models import Lote, Asignaciones, Inventario
 
 def verificar_margen(pdf, y):
     """
-    Verifica si el margen inferior se ha alcanzado y realiza un salto de página si es necesario.
+    Verifica si el margen inferior de la página ha sido alcanzado y realiza un salto de página si es necesario.
+
+    Parámetros:
+        pdf (Canvas): Objeto Canvas de ReportLab para la generación del PDF.
+        y (int): Posición vertical actual en la página.
+
+    Retorna:
+        int: Nueva posición vertical después de verificar el margen.
     """
     if y < 50:
         pdf.showPage()
@@ -20,6 +37,20 @@ reporte_general_bp = Blueprint('reporte_general', __name__, url_prefix='/reporte
 @reporte_medicacion_bp.route('/<int:lote_id>', methods=['GET'])
 @login_required
 def generar_reporte_medicacion(lote_id):
+    """
+    Generar un reporte en PDF de la medicación asignada a un lote específico.
+
+    Parámetros:
+        lote_id (int): ID del lote para el cual se generará el reporte.
+
+    Retorna:
+        Response: Archivo PDF generado como respuesta HTTP.
+
+    Detalles:
+        - El reporte incluye información básica del lote y una lista de los medicamentos asignados.
+        - Cada medicamento incluye detalles como nombre, fecha de asignación, cantidad y observaciones.
+        - Si no hay registros de medicación, se indica en el reporte.
+    """
     lote = Lote.query.get_or_404(lote_id)
     medicaciones = Asignaciones.query.filter_by(lote_id=lote_id).join(Inventario).filter(Inventario.tipo == 'medicamentos').all()
 
@@ -62,7 +93,15 @@ def generar_reporte_medicacion(lote_id):
 @login_required
 def generar_reporte_inventario_medicacion():
     """
-    Generar un reporte específico de inventario de medicación.
+    Generar un reporte en PDF del inventario de medicación.
+
+    Retorna:
+        Response: Archivo PDF generado como respuesta HTTP.
+
+    Detalles:
+        - El reporte incluye una lista de todos los medicamentos en el inventario.
+        - Cada medicamento incluye detalles como nombre, cantidad disponible, unidad y observaciones.
+        - Si no hay registros de medicación, se indica en el reporte.
     """
     buffer = BytesIO()
     pdf = canvas.Canvas(buffer, pagesize=letter)
