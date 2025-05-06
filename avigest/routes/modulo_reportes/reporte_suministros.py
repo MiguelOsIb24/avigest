@@ -37,19 +37,23 @@ def generar_reporte_suministros(lote_id):
           fecha de asignación, cantidad asignada y observaciones.
         - Si no hay suministros registrados, se indica en el reporte.
     """
+    # Obtener el lote y los suministros asociados
     lote = Lote.query.get_or_404(lote_id)
     suministros = Asignaciones.query.filter_by(lote_id=lote_id).join(Inventario).filter(Inventario.tipo == 'suministros').all()
 
+    # Crear el buffer para el PDF
     buffer = BytesIO()
     pdf = canvas.Canvas(buffer, pagesize=letter)
     pdf.setTitle(f"Reporte de Suministros - Lote {lote.nombre}")
 
+    # Encabezado del reporte
     pdf.drawString(50, 750, f"Reporte de Suministros - Lote: {lote.nombre}")
     pdf.drawString(50, 730, f"Fecha de Ingreso: {lote.fecha_ingreso.strftime('%Y-%m-%d')}")
     pdf.drawString(50, 710, f"No. de Aves: {lote.cantidad_aves}")
 
     y = 690
     if suministros:
+        # Iterar sobre los suministros y agregarlos al reporte
         for suministro in suministros:
             pdf.drawString(70, y, f"- Producto: {suministro.inventario.nombre}")
             y -= 20
@@ -60,8 +64,11 @@ def generar_reporte_suministros(lote_id):
             pdf.drawString(90, y, f"Observaciones: {suministro.observaciones if suministro.observaciones else 'No hay observaciones'}")
             y -= 20
     else:
+        # Indicar que no hay registros si no existen suministros
         pdf.drawString(70, y, "No hay registros de suministros.")
         y -= 20
+
+    # Guardar y devolver el PDF
     pdf.save()
     buffer.seek(0)
 
