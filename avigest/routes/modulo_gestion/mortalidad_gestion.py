@@ -1,3 +1,20 @@
+"""
+Gestión de Mortalidad.
+
+Este archivo contiene las rutas necesarias para registrar, listar, editar y eliminar eventos de mortalidad
+en los lotes. También actualiza las estadísticas de mortalidad de los lotes.
+
+Rutas:
+- /registrar: Registra un nuevo evento de mortalidad.
+- /listar: Lista todos los eventos de mortalidad.
+- /listar/<int:lote_id>: Lista los eventos de mortalidad de un lote específico.
+- /editar/<int:id>: Edita un evento de mortalidad existente.
+- /eliminar/<int:id>: Elimina un evento de mortalidad.
+
+Autor: [Tu Nombre]
+Fecha: [Fecha Actual]
+"""
+
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from avigest.models import Lote, Mortalidad
 from avigest.extensions import db
