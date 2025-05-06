@@ -1,3 +1,13 @@
+"""
+Módulo de Gestión de Alimentación.
+
+Este módulo contiene las rutas necesarias para gestionar las asignaciones de alimentación
+para un lote específico, incluyendo la creación, edición y eliminación de asignaciones.
+
+Autor: [Tu Nombre]
+Fecha: [Fecha Actual]
+"""
+
 from flask import render_template, request, redirect, url_for, flash
 from flask_login import login_required
 from avigest.models import Lote, Asignaciones, Inventario
@@ -5,26 +15,33 @@ from avigest.utils import role_required
 from . import modulo_operativo_bp
 from avigest.extensions import db
 
-
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/alimentacion', methods=['GET'])
 @login_required
-
 def listar_asignaciones_alimentacion(lote_id):
     """
-    Vista para gestionar las asignaciones de alimentación para un lote específico.
+    Ruta para listar las asignaciones de alimentación de un lote específico.
+
+    Parámetros:
+        - lote_id (int): ID del lote seleccionado.
+
+    Retorna:
+        - Una plantilla HTML con las asignaciones de alimentación y el inventario disponible.
     """
     lote = Lote.query.get_or_404(lote_id)
     asignaciones = Asignaciones.query.filter_by(lote_id=lote_id).join(Inventario).filter(Inventario.tipo == 'alimentacion').all()
     inventario = Inventario.query.filter_by(tipo='alimentacion', activo=True).filter(Inventario.cantidad_disponible > 0).all()
     return render_template('modulo_operativo/gestion_alimentacion.html', lote=lote, asignaciones=asignaciones, inventario=inventario)
 
-
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/alimentacion/crear', methods=['POST'])
 @login_required
-
 def crear_asignacion_alimentacion(lote_id):
     """
-    Crear una nueva asignación de alimentación para un lote.
+    Ruta para crear una nueva asignación de alimentación.
+
+    Parámetros:
+        - lote_id (int): ID del lote seleccionado.
+
+    Valida la cantidad disponible en el inventario antes de crear la asignación.
     """
     inventario_id = request.form.get('inventario_id')
     cantidad_asignada = int(request.form.get('cantidad_asignada'))
@@ -50,31 +67,17 @@ def crear_asignacion_alimentacion(lote_id):
     flash('Asignación creada exitosamente.', 'success')
     return redirect(url_for('modulo_operativo.listar_asignaciones_alimentacion', lote_id=lote_id))
 
-
-@modulo_operativo_bp.route('/gestion/<int:lote_id>/alimentacion/eliminar/<int:asignacion_id>', methods=['POST'])
-@login_required
-
-def eliminar_asignacion_alimentacion(lote_id, asignacion_id):
-    """
-    Eliminar una asignación de alimentación.
-    """
-    asignacion = Asignaciones.query.get_or_404(asignacion_id)
-    producto = Inventario.query.get_or_404(asignacion.inventario_id)
-
-    # Devolver la cantidad asignada al inventario
-    producto.cantidad_disponible += asignacion.cantidad_asignada
-    db.session.delete(asignacion)
-    db.session.commit()
-    flash('Asignación eliminada exitosamente.', 'success')
-    return redirect(url_for('modulo_operativo.listar_asignaciones_alimentacion', lote_id=lote_id))
-
-
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/alimentacion/editar/<int:asignacion_id>', methods=['POST'])
 @login_required
-
 def editar_asignacion_alimentacion(lote_id, asignacion_id):
     """
-    Editar una asignación de alimentación.
+    Ruta para editar una asignación de alimentación existente.
+
+    Parámetros:
+        - lote_id (int): ID del lote seleccionado.
+        - asignacion_id (int): ID de la asignación a editar.
+
+    Valida la nueva cantidad asignada y actualiza el inventario.
     """
     asignacion = Asignaciones.query.get_or_404(asignacion_id)
     producto = Inventario.query.get_or_404(asignacion.inventario_id)
@@ -100,4 +103,26 @@ def editar_asignacion_alimentacion(lote_id, asignacion_id):
     db.session.commit()
 
     flash('Asignación actualizada exitosamente.', 'success')
+    return redirect(url_for('modulo_operativo.listar_asignaciones_alimentacion', lote_id=lote_id))
+
+@modulo_operativo_bp.route('/gestion/<int:lote_id>/alimentacion/eliminar/<int:asignacion_id>', methods=['POST'])
+@login_required
+def eliminar_asignacion_alimentacion(lote_id, asignacion_id):
+    """
+    Ruta para eliminar una asignación de alimentación.
+
+    Parámetros:
+        - lote_id (int): ID del lote seleccionado.
+        - asignacion_id (int): ID de la asignación a eliminar.
+
+    Devuelve la cantidad asignada al inventario y elimina el registro.
+    """
+    asignacion = Asignaciones.query.get_or_404(asignacion_id)
+    producto = Inventario.query.get_or_404(asignacion.inventario_id)
+
+    # Devolver la cantidad asignada al inventario
+    producto.cantidad_disponible += asignacion.cantidad_asignada
+    db.session.delete(asignacion)
+    db.session.commit()
+    flash('Asignación eliminada exitosamente.', 'success')
     return redirect(url_for('modulo_operativo.listar_asignaciones_alimentacion', lote_id=lote_id))
