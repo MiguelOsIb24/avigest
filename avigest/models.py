@@ -3,6 +3,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
 from avigest.extensions import db
 from flask_login import UserMixin
+from sqlalchemy import Column, String
 
 class Usuario(db.Model, UserMixin):
     __tablename__ = 'usuarios'
@@ -10,6 +11,7 @@ class Usuario(db.Model, UserMixin):
     documento = db.Column(db.String(20), unique=True, nullable=False)  # Nuevo campo
     nombre_usuario = db.Column(db.String(50), unique=True, nullable=False)
     contraseña = db.Column(db.String(255), nullable=False)
+    correo = db.Column(String(120), unique=True, nullable=False)
     estado = db.Column(db.String(10), default=1)  # activo o inactivo
     rol = db.Column(db.String(20), nullable=False, default='empleado')
 
