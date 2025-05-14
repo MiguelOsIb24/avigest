@@ -1,4 +1,3 @@
-
 from flask import Blueprint, make_response
 from io import BytesIO
 from fpdf import FPDF
@@ -8,7 +7,7 @@ from avigest.models import Lote, Inventario, Mortalidad, PesoPromedio, Enfermeda
 reporte_general_bp = Blueprint('reporte_general', __name__, url_prefix='/general')
 
 
-
+@reporte_general_bp.route('/inventario', methods=['GET'])
 @login_required
 def reporte_general_inventario():
     pdf = FPDF()
