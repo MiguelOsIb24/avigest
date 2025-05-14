@@ -30,8 +30,8 @@
 
                         <!-- Botón Imprimir Reporte -->
                         <div class="text-end mb-3">
-                            <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_global_completo') }}" class="btn btn-primary">
-                                <i class="fas fa-print"></i> Imprimir Reporte Global Completo
+                            <a href="{{ url_for('modulo_reportes.reporte_general.reporte_global_completo') }}" class="btn btn-primary">
+                                <i class="fas fa-print"></i> Imprimir Reporte de Lotes
                             </a>
                         </div>
 
@@ -84,7 +84,7 @@
                                             <i class="fas fa-trash-alt"></i> Eliminar
                                         </button>
                                     </form>
-                                <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_completo_lote', lote_id=lote.id) }}" class="btn btn-info btn-sm">
+                                <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_completo', lote_id=lote.id) }}" class="btn btn-info btn-sm">
                                 <i class="fas fa-print"></i> Imprimir Reporte
                             </a>
                                 </li>

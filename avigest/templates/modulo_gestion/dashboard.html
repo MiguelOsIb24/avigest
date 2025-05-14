@@ -9,6 +9,11 @@
     <h1 class="text-center">Módulo de gestión</h1>
     <form method="GET" action="{{ url_for('lotes.listar_lotes') }}">
     </form>
+    <div class="text-center mt-4">
+        <a href="{{ url_for('modulo_reportes.reporte_general.reporte_general_modulo_gestion') }}" class="btn btn-primary">
+            <i class="fas fa-print"></i> Imprimir Reporte Modulo de Gestión
+        </a>
+    </div>
 
     <!-- Tabla de Lotes -->
     <div class="table-container">
@@ -43,9 +48,10 @@
                                 class="btn btn-warning btn-sm">
                                 Enfermedades
                             </a>
-                            <a href="{{ url_for('reporte_general.generar_reporte_gestion', lote_id=lote.id) }}"
+                            
+                            <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_gestion', lote_id=lote.id) }}"
                                 class="btn btn-info btn-sm">
-                                <i class="fas fa-print"></i> Imprimir Reporte de Gestión
+                                <i class="fas fa-print"></i> Imprimir Reporte de Gestión de Lote
                             </a>
                         </div>
                     </td>
@@ -61,11 +67,7 @@
     </div>
 
 
-    <div class="text-center mt-4">
-        <a href="{{ url_for('reporte_general.generar_reporte_modulo_gestion') }}    " class="btn btn-primary">
-            <i class="fas fa-print"></i> Imprimir Reporte General
-        </a>
-    </div>
+    
 
      <!-- Botón volver -->
      <div class="text-center mt-4">
