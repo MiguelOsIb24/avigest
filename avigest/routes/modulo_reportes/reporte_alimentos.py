@@ -1,3 +1,11 @@
+"""
+Módulo de generación de reportes de alimentación en formato PDF.
+
+Este módulo contiene las rutas y lógica necesarias para generar reportes en PDF
+relacionados con la alimentación asignada a un lote específico.
+
+"""
+
 from flask import Blueprint, make_response
 from io import BytesIO
 from fpdf import FPDF
@@ -9,6 +17,20 @@ reporte_alimentos_bp = Blueprint('reporte_alimentos', __name__, url_prefix='/rep
 @reporte_alimentos_bp.route('/<int:lote_id>', methods=['GET'])
 @login_required
 def generar_reporte_alimentos(lote_id):
+    """
+    Generar un reporte en PDF de la alimentación asignada a un lote específico.
+
+    Parámetros:
+        lote_id (int): ID del lote para el cual se generará el reporte.
+
+    Retorna:
+        Response: Archivo PDF generado como respuesta HTTP.
+
+    Detalles:
+        - El reporte incluye información básica del lote y una lista de los alimentos asignados.
+        - Cada alimento incluye detalles como nombre, fecha de asignación, cantidad y observaciones.
+        - Si no hay registros de alimentación, se indica en el reporte.
+    """
     lote = Lote.query.get_or_404(lote_id)
     alimentos = Asignaciones.query.filter_by(lote_id=lote_id).join(Inventario).filter(Inventario.tipo == 'alimentacion').all()
 

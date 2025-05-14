@@ -1,8 +1,17 @@
+"""
+Módulo de generación de reportes de medicación en formato PDF.
+
+Este módulo contiene las rutas y lógica necesarias para generar reportes en PDF
+relacionados con la medicación asignada a lotes específicos o al inventario general.
+
+"""
+
 from flask import Blueprint, make_response
 from io import BytesIO
 from fpdf import FPDF
 from flask_login import login_required
 from avigest.models import Lote, Asignaciones, Inventario
+
 
 reporte_medicacion_bp = Blueprint('reporte_medicacion', __name__, url_prefix='/reportes/medicacion')
 reporte_general_bp = Blueprint('reporte_general', __name__, url_prefix='/reportes/general')
@@ -10,6 +19,20 @@ reporte_general_bp = Blueprint('reporte_general', __name__, url_prefix='/reporte
 @reporte_medicacion_bp.route('/<int:lote_id>', methods=['GET'])
 @login_required
 def generar_reporte_medicacion(lote_id):
+    """
+    Generar un reporte en PDF de la medicación asignada a un lote específico.
+
+    Parámetros:
+        lote_id (int): ID del lote para el cual se generará el reporte.
+
+    Retorna:
+        Response: Archivo PDF generado como respuesta HTTP.
+
+    Detalles:
+        - El reporte incluye información básica del lote y una lista de los medicamentos asignados.
+        - Cada medicamento incluye detalles como nombre, fecha de asignación, cantidad y observaciones.
+        - Si no hay registros de medicación, se indica en el reporte.
+    """
     lote = Lote.query.get_or_404(lote_id)
     medicaciones = Asignaciones.query.filter_by(lote_id=lote_id).join(Inventario).filter(Inventario.tipo == 'medicamentos').all()
 

@@ -1,19 +1,24 @@
-//SCRIPT PARA LA BARRA LATERAL
+// SCRIPT PARA LA BARRA LATERAL
 document.addEventListener("DOMContentLoaded", function () {
+    // Selección de elementos del DOM
     const menuBtn = document.querySelector(".menu-btn");
     const sidebar = document.querySelector(".sidebar");
     const content = document.querySelector(".content");
 
+    // Función para ajustar el diseño según el tamaño de la pantalla
     function ajustarContenido() {
         if (window.innerWidth >= 769) {
-            sidebar.classList.add("active"); // Mostrar la barra lateral en pantallas grandes
+            // Mostrar la barra lateral en pantallas grandes
+            sidebar.classList.add("active");
             content.classList.add("shifted"); // Ajustar el contenido
         } else {
-            sidebar.classList.remove("active"); // Ocultar la barra lateral en pantallas pequeñas
+            // Ocultar la barra lateral en pantallas pequeñas
+            sidebar.classList.remove("active");
             content.classList.remove("shifted"); // Asegurar que el contenido no tenga margen
         }
     }
 
+    // Evento para alternar la visibilidad de la barra lateral
     menuBtn.addEventListener("click", function () {
         sidebar.classList.toggle("active");
         if (window.innerWidth >= 769) {

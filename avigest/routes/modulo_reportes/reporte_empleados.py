@@ -1,3 +1,13 @@
+"""
+Módulo de generación de reportes de empleados en formato PDF.
+
+Este módulo contiene las rutas y lógica necesarias para generar reportes en PDF
+relacionados con los usuarios registrados en el sistema.
+
+Autor: [Tu Nombre]
+Fecha: [Fecha Actual]
+"""
+
 from flask import Blueprint, make_response
 from io import BytesIO
 from fpdf import FPDF

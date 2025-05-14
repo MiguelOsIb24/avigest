@@ -1,3 +1,20 @@
+"""
+Gestión de Peso Promedio.
+
+Este archivo contiene las rutas necesarias para registrar, listar, editar y eliminar registros de peso promedio
+de las aves en los lotes. Permite calcular promedios y almacenar pesos individuales.
+
+Rutas:
+- /<int:lote_id>/registrar: Registra un nuevo peso promedio para un lote.
+- /<int:lote_id>: Lista los registros de peso promedio de un lote.
+- /editar/<int:id>: Edita un registro de peso promedio existente.
+- /eliminar/<int:id>: Elimina un registro de peso promedio.
+- /eliminar_peso/<int:id>: Elimina un peso individual de una ave.
+
+Autor: [Tu Nombre]
+Fecha: [Fecha Actual]
+"""
+
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from avigest.models import Lote, PesoPromedio, PesoAve
 from avigest.extensions import db

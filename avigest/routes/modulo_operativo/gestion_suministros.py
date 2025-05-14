@@ -5,27 +5,28 @@ from avigest.utils import role_required
 from . import modulo_operativo_bp
 from avigest import db
 
-
+# Ruta para listar las asignaciones de suministros de un lote específico
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/suministros', methods=['GET'])
 @login_required
-
 def listar_asignaciones_suministros(lote_id):
     """
-    Vista para gestionar las asignaciones de suministros para un lote específico.
+    Muestra las asignaciones de suministros y el inventario disponible para un lote.
     """
+    # Obtener el lote y las asignaciones relacionadas
     lote = Lote.query.get_or_404(lote_id)
     asignaciones = Asignaciones.query.filter_by(lote_id=lote_id).join(Inventario).filter(Inventario.tipo == 'suministros').all()
+    # Obtener el inventario disponible de suministros
     inventario = Inventario.query.filter_by(tipo='suministros', activo=True).filter(Inventario.cantidad_disponible > 0).all()
     return render_template('modulo_operativo/gestion_suministros.html', lote=lote, asignaciones=asignaciones, inventario=inventario)
 
-
+# Ruta para crear una nueva asignación de suministros
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/suministros/crear', methods=['POST'])
 @login_required
-
 def crear_asignacion_suministros(lote_id):
     """
-    Crear una nueva asignación de suministros para un lote.
+    Permite crear una nueva asignación de suministros para un lote.
     """
+    # Obtener datos del formulario
     inventario_id = request.form.get('inventario_id')
     cantidad_asignada = int(request.form.get('cantidad_asignada'))
     observaciones = request.form.get('observaciones')
@@ -40,7 +41,7 @@ def crear_asignacion_suministros(lote_id):
         flash('La cantidad asignada excede la cantidad disponible en el inventario.', 'danger')
         return redirect(url_for('modulo_operativo.listar_asignaciones_suministros', lote_id=lote_id))
 
-    # Crear la asignación
+    # Crear la asignación y actualizar el inventario
     nueva_asignacion = Asignaciones(
         lote_id=lote_id,
         inventario_id=inventario_id,
@@ -54,21 +55,22 @@ def crear_asignacion_suministros(lote_id):
     flash('Asignación creada exitosamente.', 'success')
     return redirect(url_for('modulo_operativo.listar_asignaciones_suministros', lote_id=lote_id))
 
-
+# Ruta para editar una asignación existente
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/suministros/editar/<int:asignacion_id>', methods=['POST'])
 @login_required
-
 def editar_asignacion_suministros(lote_id, asignacion_id):
     """
-    Editar una asignación de suministros.
+    Permite editar una asignación de suministros existente.
     """
+    # Obtener la asignación y el producto relacionado
     asignacion = Asignaciones.query.get_or_404(asignacion_id)
     producto = Inventario.query.get_or_404(asignacion.inventario_id)
 
+    # Obtener nueva cantidad y observaciones del formulario
     nueva_cantidad = int(request.form.get('cantidad_asignada'))
     observaciones = request.form.get('observaciones')
 
-    # Validar que la nueva cantidad no sea negativa
+    # Validar que la nueva cantidad sea válida
     if nueva_cantidad <= 0:
         flash('La cantidad asignada debe ser mayor a 0.', 'danger')
         return redirect(url_for('modulo_operativo.listar_asignaciones_suministros', lote_id=lote_id))
@@ -88,14 +90,14 @@ def editar_asignacion_suministros(lote_id, asignacion_id):
     flash('Asignación actualizada exitosamente.', 'success')
     return redirect(url_for('modulo_operativo.listar_asignaciones_suministros', lote_id=lote_id))
 
-
+# Ruta para eliminar una asignación existente
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/suministros/eliminar/<int:asignacion_id>', methods=['POST'])
 @login_required
-
 def eliminar_asignacion_suministros(lote_id, asignacion_id):
     """
-    Eliminar una asignación de suministros.
+    Permite eliminar una asignación de suministros.
     """
+    # Obtener la asignación y el producto relacionado
     asignacion = Asignaciones.query.get_or_404(asignacion_id)
     producto = Inventario.query.get_or_404(asignacion.inventario_id)
 

@@ -1,3 +1,17 @@
+"""
+Gestión de Enfermedades.
+
+Este archivo contiene las rutas necesarias para registrar, listar, editar y eliminar enfermedades
+detectadas en los lotes. Permite llevar un control de las enfermedades y las acciones correctivas tomadas.
+
+Rutas:
+- /listar/<int:lote_id>: Lista las enfermedades de un lote específico.
+- /registrar: Registra una nueva enfermedad.
+- /editar/<int:id>: Edita una enfermedad existente.
+- /eliminar/<int:id>: Elimina una enfermedad.
+
+"""
+
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from avigest.models import Lote, Enfermedades
 from avigest.extensions import db
@@ -47,7 +61,6 @@ def eliminar_enfermedad(id):
 
 
 @enfermedades_bp.route('/editar/<int:id>', methods=['POST'])
-
 @login_required
 def editar_enfermedad(id):
     enfermedad = Enfermedades.query.get_or_404(id)
