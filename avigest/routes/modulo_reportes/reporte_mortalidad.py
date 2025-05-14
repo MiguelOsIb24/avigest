@@ -1,7 +1,6 @@
 from flask import Blueprint, make_response
 from io import BytesIO
-from reportlab.pdfgen import canvas
-from reportlab.lib.pagesizes import letter
+from fpdf import FPDF
 from flask_login import login_required
 from avigest.models import Lote, Mortalidad
 
@@ -21,47 +20,38 @@ reporte_mortalidad_bp = Blueprint('reporte_mortalidad', __name__)
 @login_required
 def generar_reporte_mortalidad(lote_id):
     """
-    Generar un reporte en PDF de la mortalidad para un lote específico.
+    Generar un reporte en PDF de la mortalidad para un lote específico usando FPDF.
     """
     lote = Lote.query.get_or_404(lote_id)
     mortalidad = Mortalidad.query.filter_by(lote_id=lote_id).all()
 
-    # Calcular el total de decesos y el porcentaje de mortalidad
     total_decesos = sum(registro.numero_decesos for registro in mortalidad)
     porcentaje_mortalidad = calcular_porcentaje_mortalidad(lote_id)
 
-    buffer = BytesIO()
-    pdf = canvas.Canvas(buffer, pagesize=letter)
-    pdf.setTitle(f"Reporte de Mortalidad - Lote {lote.nombre}")
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Arial", size=12)
+    pdf.cell(0, 10, f"Reporte de Mortalidad - Lote: {lote.nombre}", ln=True)
+    pdf.cell(0, 10, f"Cantidad Total de Aves: {lote.cantidad_aves}", ln=True)
+    pdf.cell(0, 10, f"Total de Decesos: {total_decesos}", ln=True)
+    pdf.cell(0, 10, f"Porcentaje de Mortalidad: {porcentaje_mortalidad:.2f}%", ln=True)
+    pdf.ln(5)
 
-    # Encabezado del reporte
-    pdf.drawString(50, 750, f"Reporte de Mortalidad - Lote: {lote.nombre}")
-    pdf.drawString(50, 730, f"Cantidad Total de Aves: {lote.cantidad_aves}")
-    pdf.drawString(50, 710, f"Total de Decesos: {total_decesos}")
-    y = 690
-
-    # Detalle de los registros de mortalidad
     if mortalidad:
-        pdf.drawString(50, y, "Registros de Mortalidad:")
-        y -= 20
+        pdf.cell(0, 10, "Registros de Mortalidad:", ln=True)
+        pdf.ln(2)
         for registro in mortalidad:
-            pdf.drawString(90, y, f"  Fecha: {registro.fecha}")
-            y -= 15
-            pdf.drawString(90, y, f"  Porcentaje de Decesos: {porcentaje_mortalidad:.2f}%")
-            y -= 15
-            pdf.drawString(90, y, f"  Peso Promedio de aves muertas: {registro.peso_promedio or 'N/A'} kg")
-            y -= 15
-            pdf.drawString(90, y, f"  Observaciones: {registro.observaciones or 'N/A'}")
-            y -= 20
-
-            # Salto de página si el espacio es insuficiente
-            if y < 50:
-                pdf.showPage()
-                y = 750
+            pdf.cell(0, 10, f"Fecha: {registro.fecha}", ln=True)
+            pdf.cell(0, 10, f"  Decesos: {registro.numero_decesos}", ln=True)
+            pdf.cell(0, 10, f"  Porcentaje de Decesos: {porcentaje_mortalidad:.2f}%", ln=True)
+            pdf.cell(0, 10, f"  Peso Promedio de aves muertas: {registro.peso_promedio or 'N/A'} kg", ln=True)
+            pdf.cell(0, 10, f"  Observaciones: {registro.observaciones or 'N/A'}", ln=True)
+            pdf.ln(2)
     else:
-        pdf.drawString(90, y, "No hay registros de mortalidad para este lote.")
+        pdf.cell(0, 10, "No hay registros de mortalidad para este lote.", ln=True)
 
-    pdf.save()
+    buffer = BytesIO()
+    buffer.write(pdf.output(dest='S').encode('latin1'))
     buffer.seek(0)
 
     response = make_response(buffer.getvalue())
