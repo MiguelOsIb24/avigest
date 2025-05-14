@@ -37,7 +37,7 @@
                                 class="btn btn-sm btn-success">Alimentación</a>
                             <a href="{{ url_for('modulo_operativo.gestion', lote_id=lote.id, tipo='suministros') }}"
                                 class="btn btn-sm btn-warning">Suministros</a>
-                            <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_lote', lote_id=lote.id) }}" class="btn btn-sm btn-info">
+                            <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_detalle', lote_id=lote.id) }}" class="btn btn-sm btn-info">
                                 <i class="fas fa-print"></i> Imprimir Reporte
                             </a>
 
@@ -57,8 +57,8 @@
 
     <!-- Botón para Imprimir Reporte General -->
     <div class="text-center mt-4">
-        <a href="{{ url_for('modulo_reportes.reporte_general.generar_reporte_general') }}" class="btn btn-primary">
-        <i class="fas fa-print"></i> Imprimir Reporte General
+        <a href="{{ url_for('modulo_reportes.reporte_general.reporte_general_modulo_operativo') }}" class="btn btn-primary">
+        <i class="fas fa-print"></i> Imprimir Reporte Modulo Operativo
         </a>
     </div>
 

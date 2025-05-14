@@ -61,7 +61,7 @@
 
     <!-- Botón para Imprimir Reporte General -->
     <div class="text-center mt-4">
-        <a href="{{ url_for('reporte_general.generar_reporte_modulo_gestion', lote_id=session['lote_id']) }}"
+        <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_gestion', lote_id=session['lote_id']) }}"
             class="btn btn-primary">
             <i class="fas fa-print"></i> Imprimir Reporte General del Modulo de Gestión.
         </a>

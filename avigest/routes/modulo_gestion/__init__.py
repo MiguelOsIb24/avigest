@@ -1,3 +1,14 @@
+"""
+Este archivo inicializa el módulo de gestión en la aplicación Flask.
+
+- Se crea un blueprint llamado 'modulo_gestion' con el prefijo de URL '/gestion'.
+- Se importan y registran los blueprints de los submódulos:
+  - dashboard_gestion: Contiene las rutas principales del módulo.
+  - mortalidad_gestion: Maneja las rutas relacionadas con la gestión de mortalidad.
+  - peso_promedio_gestion: Gestiona las rutas para el cálculo del peso promedio.
+  - enfermedades: Administra las rutas relacionadas con enfermedades.
+"""
+
 from flask import Blueprint
 
 # Crear el blueprint para el módulo de gestión

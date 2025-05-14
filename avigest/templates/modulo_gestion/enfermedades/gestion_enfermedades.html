@@ -20,6 +20,10 @@
             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarEnfermedadModal">
                 Registrar Enfermedad
             </button>
+            <a href="{{ url_for('modulo_reportes.reporte_enfermedades.generar_reporte_enfermedades', lote_id=lote.id) }}"
+                                class="btn btn-success btn-sm">
+                                <i class="fas fa-print"></i> Imprimir Reporte de Enfermedades
+                            </a>
             <!-- Botón Volver -->
             <a href="{{ url_for('modulo_gestion.dashboard') }}" class="btn btn-secondary">
                 Volver
