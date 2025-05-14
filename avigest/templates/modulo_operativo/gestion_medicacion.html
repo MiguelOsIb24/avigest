@@ -8,38 +8,38 @@
 
 {% block content %}
 
-<!-- CONTENIDO -->
+<!-- CONTENIDO PRINCIPAL -->
 <div class="content mt-4">
+    <!-- Encabezado de la página -->
     <div class="text-center mb-4">
         <h1>Asignar Medicamentos</h1>
-        <h3 style="color: #00ff22; font-weight: bold;">Lote: {{ lote.nombre }}</h3> <!-- Cambia 'lote_nombre' según tu variable -->
+        <!-- Mostrar el nombre del lote seleccionado -->
+        <h3 style="color: #00ff22; font-weight: bold;">Lote: {{ lote.nombre }}</h3>
 
-        
         <h6 class="text-center mb-3">Aquí podrás gestionar las asignaciones de medicación para este lote.</h6>
         <br>
-        <!-- Botones alineados horizontalmente y del mismo estilo -->
+        
+        <!-- Botones de acción -->
         <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
-            <!-- Botón Agregar -->
+            <!-- Botón para agregar una nueva asignación -->
             <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearAsignacionModal">
                 Agregar Asignación
             </button>
 
-            <!-- Botón Imprimir -->
+            <!-- Botón para generar un reporte en PDF -->
             <a href="{{ url_for('modulo_reportes.reporte_medicacion.generar_reporte_medicacion', lote_id=lote.id) }}"
             class="btn btn-primary">
                 <i class="fas fa-print"></i> Imprimir Reporte de Medicación
             </a>
 
-            <!-- Botón Volver -->
+            <!-- Botón para volver al dashboard -->
             <a href="{{ url_for('modulo_operativo.dashboard') }}" class="btn btn-secondary">
                 Volver 
             </a>
         </div>
-
     </div>
 
-    
-    <!-- tabla -->
+    <!-- TABLA DE MEDICAMENTOS -->
     <div class="table-container">
         <table>
             <thead>
@@ -53,6 +53,7 @@
                 </tr>
             </thead>
             <tbody>
+                <!-- Filas dinámicas generadas con los datos de las asignaciones -->
                 {% for asignacion in asignaciones %}
                 <tr>
                     <td>{{ loop.index }}</td>
@@ -61,26 +62,29 @@
                     <td>{{ asignacion.fecha_asignacion }}</td>
                     <td>{{ asignacion.observaciones or 'N/A' }}</td>
                     <td>
+                        <!-- Menú desplegable de acciones -->
                         <div class="dropdown.actions .btn">
                             <button class="btn-acciones" type="button" id="accionesDropdown{{ asignacion.id }}" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-caret-down"></i>
                             </button>
                             <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ asignacion.id }}">
                                 <li>
+                                    <!-- Botón para editar la asignación -->
                                     <button class="dropdown-item text-info" data-bs-toggle="modal" data-bs-target="#editarAsignacionModal{{ asignacion.id }}">
                                         <i class="fas fa-edit"></i> Editar
                                     </button>
                                 </li>
                                 <li>
+                                    <!-- Botón para eliminar la asignación -->
                                     <form method="POST" action="{{ url_for('modulo_operativo.eliminar_asignacion_medicacion', lote_id=lote.id, asignacion_id=asignacion.id) }}" style="display:inline;">
                                         <button type="submit" class="dropdown-item text-danger" onclick="return confirm('¿Estás seguro de que deseas eliminar este lote?')">
                                             <i class="fas fa-trash-alt"></i> Eliminar
                                         </button>
                                     </form>
+                                    <!-- Botón para imprimir el reporte -->
                                     <a href="{{ url_for('modulo_reportes.reporte_medicacion.generar_reporte_medicacion', lote_id=lote.id) }}" class="btn btn-info btn-sm">
-                                <i class="fas fa-print"></i> Imprimir Reporte
-
-                                </a>
+                                        <i class="fas fa-print"></i> Imprimir Reporte
+                                    </a>
                                 </li>
                             </ul>
                         </div>
@@ -90,7 +94,6 @@
             </tbody>
         </table>
     </div>
-    
 </div>
 
 <!-- Modal para Crear Asignación -->
@@ -103,6 +106,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
+                    <!-- Selección del producto -->
                     <div class="mb-3">
                         <label for="inventario_id" class="form-label">Producto</label>
                         <select class="form-select" id="inventario_id" name="inventario_id" required>
@@ -111,14 +115,17 @@
                             {% endfor %}
                         </select>
                     </div>
+                    <!-- Cantidad asignada -->
                     <div class="mb-3">
                         <label for="cantidad_asignada" class="form-label">Cantidad</label>
                         <input type="number" class="form-control" id="cantidad_asignada" name="cantidad_asignada" min="1" required>
                     </div>
+                    <!-- Fecha de asignación -->
                     <div class="mb-3">
                         <label for="fecha_asignacion" class="form-label">Fecha de Asignación</label>
                         <input type="date" class="form-control" id="fecha_asignacion" name="fecha_asignacion" required>
                     </div>
+                    <!-- Observaciones -->
                     <div class="mb-3">
                         <label for="observaciones" class="form-label">Observaciones</label>
                         <textarea class="form-control" id="observaciones" name="observaciones"></textarea>
@@ -144,10 +151,12 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
+                    <!-- Cantidad asignada -->
                     <div class="mb-3">
                         <label for="cantidad_asignada_{{ asignacion.id }}" class="form-label">Cantidad</label>
                         <input type="number" class="form-control" id="cantidad_asignada_{{ asignacion.id }}" name="cantidad_asignada" value="{{ asignacion.cantidad_asignada }}" min="1" required>
                     </div>
+                    <!-- Observaciones -->
                     <div class="mb-3">
                         <label for="observaciones_{{ asignacion.id }}" class="form-label">Observaciones</label>
                         <textarea class="form-control" id="observaciones_{{ asignacion.id }}" name="observaciones">{{ asignacion.observaciones }}</textarea>
@@ -162,6 +171,8 @@
     </div>
 </div>
 {% endfor %}
+
+<!-- Script para establecer la fecha actual en el modal de creación -->
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         // Escuchar el evento de apertura del modal
