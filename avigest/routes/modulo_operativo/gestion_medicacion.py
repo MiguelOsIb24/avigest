@@ -17,7 +17,6 @@ from avigest import db
 
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/medicacion', methods=['GET'])
 @login_required
-@role_required('admin', 'operativo')
 def listar_asignaciones_medicacion(lote_id):
     """
     Ruta para listar las asignaciones de medicación de un lote específico.
@@ -38,7 +37,7 @@ def listar_asignaciones_medicacion(lote_id):
 
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/medicacion/crear', methods=['POST'])
 @login_required
-@role_required('admin', 'operativo')
+
 def crear_asignacion_medicacion(lote_id):
     """
     Ruta para crear una nueva asignación de medicación.
@@ -79,7 +78,7 @@ def crear_asignacion_medicacion(lote_id):
 
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/medicacion/editar/<int:asignacion_id>', methods=['POST'])
 @login_required
-@role_required('admin', 'operativo')
+
 def editar_asignacion_medicacion(lote_id, asignacion_id):
     """
     Ruta para editar una asignación de medicación existente.
@@ -120,7 +119,7 @@ def editar_asignacion_medicacion(lote_id, asignacion_id):
 
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/medicacion/eliminar/<int:asignacion_id>', methods=['POST'])
 @login_required
-@role_required('admin', 'operativo')
+
 def eliminar_asignacion_medicacion(lote_id, asignacion_id):
     """
     Ruta para eliminar una asignación de medicación.
