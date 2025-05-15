@@ -24,7 +24,7 @@ def gestion_usuarios():
     else:
         usuarios = Usuario.query.all()
 
-    return render_template('admin/gestion_usuarios.html', usuarios=usuarios)
+    return render_template('admin/gestion_usuarios.html', usuarios=usuarios, correo=[usuario.correo for usuario in usuarios])
 
 # Eliminar Usuario
 @admin.route('/admin/usuarios/eliminar/<int:usuario_id>', methods=['POST'])
@@ -49,18 +49,20 @@ def crear_usuario():
     if request.method == 'POST':
         documento = request.form.get('documento')  # Capturar el número de documento
         nombre_usuario = request.form.get('nombre_usuario')
+        correo = request.form.get('correo')  # Capturar el correo
         contraseña = request.form.get('contraseña')
         rol = request.form.get('rol')
 
         # Validar si el usuario ya existe
-        usuario_existente = Usuario.query.filter_by(documento=documento).first()
+        usuario_existente = Usuario.query.filter((Usuario.documento == documento) | (Usuario.correo == correo)).first()
         if usuario_existente:
-            flash('El número de documento ya está registrado', 'warning')
+            flash('El número de documento o correo ya está registrado', 'warning')
         else:
             try:
                 nuevo_usuario = Usuario(
                     documento=documento,
                     nombre_usuario=nombre_usuario,
+                    correo=correo,  # Asignar el correo
                     rol=rol
                 )
                 nuevo_usuario.set_password(contraseña)  # Hashear la contraseña
@@ -102,16 +104,20 @@ def editar_usuario(usuario_id):
     if request.method == 'POST':
         documento = request.form.get('documento')
         nombre_usuario = request.form.get('nombre_usuario')
+        correo = request.form.get('correo')  # Capturar el correo
         rol = request.form.get('rol')
 
-        # Validar si el número de documento ya existe para otro usuario
-        usuario_existente = Usuario.query.filter_by(documento=documento).first()
-        if usuario_existente and usuario_existente.id != usuario.id:
-            flash('El número de documento ya está registrado para otro usuario.', 'warning')
+        # Validar si el número de documento o correo ya existe para otro usuario
+        usuario_existente = Usuario.query.filter(
+            (Usuario.documento == documento) | (Usuario.correo == correo)
+        ).filter(Usuario.id != usuario.id).first()
+        if usuario_existente:
+            flash('El número de documento o correo ya está registrado para otro usuario.', 'warning')
             return redirect(url_for('admin.gestion_usuarios'))
 
         usuario.documento = documento
         usuario.nombre_usuario = nombre_usuario
+        usuario.correo = correo  # Actualizar el correo
         usuario.rol = rol
 
         try:

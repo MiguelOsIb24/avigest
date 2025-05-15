@@ -4,4 +4,4 @@ flask_sqlalchemy
 reportlab
 pymysql
 matplotlib
-pandas
+fpdf

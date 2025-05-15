@@ -48,6 +48,7 @@
                     <tr>
                         <th>Número de Documento</th>
                         <th>Nombre de Usuario</th>
+                        <th>Correo</th> <!-- Nueva columna para correo -->
                         <th>Rol</th>
                         <th>Estado</th>
                         <th>Acciones</th>
@@ -58,6 +59,7 @@
                     <tr>
                         <td>{{ usuario.documento }}</td>
                         <td>{{ usuario.nombre_usuario }}</td>
+                        <td>{{ usuario.correo }}</td> <!-- Mostrar el correo -->
                         <td>{{ usuario.rol }}</td>
                         <td>
                             {% if usuario.estado == 1 %}
@@ -268,27 +270,24 @@
                                         aria-label="Close"></button>
                                 </div>
                                 <div class="modal-body">
-                                    <form method="POST"
-                                        action="{{ url_for('admin.editar_usuario', usuario_id=usuario.id) }}">
+                                    <form method="POST" action="{{ url_for('admin.editar_usuario', usuario_id=usuario.id) }}">
                                         <div class="mb-3">
-                                            <label for="documento{{ usuario.id }}" class="form-label">Número de
-                                                Documento</label>
-                                            <input type="text" name="documento" id="documento{{ usuario.id }}"
-                                                value="{{ usuario.documento }}" class="form-control" required>
+                                            <label for="documento{{ usuario.id }}" class="form-label">Número de Documento</label>
+                                            <input type="text" name="documento" id="documento{{ usuario.id }}" value="{{ usuario.documento }}" class="form-control" required>
                                         </div>
                                         <div class="mb-3">
-                                            <label for="nombre_usuario{{ usuario.id }}" class="form-label">Nombre de
-                                                Usuario</label>
-                                            <input type="text" name="nombre_usuario" id="nombre_usuario{{ usuario.id }}"
-                                                value="{{ usuario.nombre_usuario }}" class="form-control" required>
+                                            <label for="nombre_usuario{{ usuario.id }}" class="form-label">Nombre de Usuario</label>
+                                            <input type="text" name="nombre_usuario" id="nombre_usuario{{ usuario.id }}" value="{{ usuario.nombre_usuario }}" class="form-control" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="correo{{ usuario.id }}" class="form-label">Correo</label> <!-- Nuevo campo para correo -->
+                                            <input type="email" name="correo" id="correo{{ usuario.id }}" value="{{ usuario.correo }}" class="form-control" required>
                                         </div>
                                         <div class="mb-3">
                                             <label for="rol{{ usuario.id }}" class="form-label">Rol</label>
                                             <select name="rol" id="rol{{ usuario.id }}" class="form-select" required>
-                                                <option value="administrador" {% if usuario.rol=='administrador'
-                                                    %}selected{% endif %}>Administrador</option>
-                                                <option value="empleado" {% if usuario.rol=='empleado' %}selected{%
-                                                    endif %}>Empleado</option>
+                                                <option value="administrador" {% if usuario.rol == 'administrador' %}selected{% endif %}>Administrador</option>
+                                                <option value="empleado" {% if usuario.rol == 'empleado' %}selected{% endif %}>Empleado</option>
                                             </select>
                                         </div>
                                         <div class="text-center">
@@ -331,6 +330,11 @@
                                     required>
                             </div>
                             <div class="mb-3">
+                                <label for="correo" class="form-label">Correo</label> <!-- Nuevo campo para correo -->
+                                <input type="email" name="correo" id="correo" class="form-control"
+                                    placeholder="Ingrese el correo electrónico" required>
+                            </div>
+                            <div class="mb-3">
                                 <label for="contraseña" class="form-label">Contraseña</label>
                                 <input type="password" name="contraseña" id="contraseña" class="form-control" required>
                             </div>
@@ -352,3 +356,4 @@
         </div>
 
         {% endblock %}
+```
