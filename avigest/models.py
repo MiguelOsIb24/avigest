@@ -14,6 +14,7 @@ class Usuario(db.Model, UserMixin):
     correo = db.Column(String(120), unique=True, nullable=False)
     estado = db.Column(db.String(10), default=1)  # activo o inactivo
     rol = db.Column(db.String(20), nullable=False, default='empleado')
+    temporal = db.Column(db.Boolean, default=False)
 
     def set_password(self, password):
         self.contraseña = generate_password_hash(password)
