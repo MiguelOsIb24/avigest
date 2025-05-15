@@ -32,7 +32,7 @@ def login():
         if usuario:
             if usuario.estado != 1:  # Verificar si el usuario está activo
                 flash('Tu cuenta está desactivada. Por favor, contacta al administrador.', 'danger')
-                return render_template('login.html')
+                return render_template('auth/login.html')
             if usuario.check_password(contraseña):
                 login_user(usuario)
                 flash('Inicio de sesión exitoso', 'success')
@@ -44,7 +44,7 @@ def login():
                     return redirect(url_for('empleado.dashboard'))
         flash('Nombre de usuario o contraseña incorrectos', 'danger')
 
-    return render_template('login.html')
+    return render_template('auth/login.html')
 
 
 @auth.route('/recuperar', methods=['GET', 'POST'])
@@ -71,12 +71,14 @@ def recuperar():
             try:
                 sg = SendGridAPIClient(api_key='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')
                 sg.send(message)
-                flash('Se ha enviado una contraseña temporal a tu correo.', 'success')
+                # Redirigir al login con mensaje especial
+                flash('Ingresa tu usuario y la contraseña temporal que llegó a tu correo.', 'success')
+                return redirect(url_for('auth.login'))
             except Exception as e:
                 flash('Error enviando el correo: ' + str(e), 'danger')
         else:
             flash('Correo no registrado.', 'danger')
-    return render_template('recuperar.html')
+    return render_template('auth/recuperar.html')
 
 
 @auth.route('/cambiar_contraseña', methods=['GET', 'POST'])
@@ -96,7 +98,7 @@ def cambiar_contraseña():
                 return redirect(url_for('admin.dashboard'))
             else:
                 return redirect(url_for('empleado.dashboard'))
-    return render_template('cambiar_contraseña.html')
+    return render_template('auth/cambiar_contraseña.html')
 
 
 @auth.route('/logout')
