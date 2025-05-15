@@ -63,13 +63,26 @@ def recuperar():
                 ssl._create_default_https_context = ssl._create_unverified_context
             # Enviar correo
             message = Mail(
-                from_email='avigestgerencia@gmail.com',
+                from_email=os.environ.get('MAIL_FROM_EMAIL'),
                 to_emails=correo,
                 subject='Recuperación de contraseña',
-                html_content=f'<strong>Tu contraseña temporal es: {temp_password}</strong>'
+                html_content=f"""
+                <div style="font-family: Arial, sans-serif; background: #f8f9fa; padding: 30px; border-radius: 10px; color: #222;">
+                    <h2 style="color: #3F448D;">Recuperación de Contraseña - Avigest</h2>
+                    <p>Hola <b>{usuario.nombre_usuario}</b>,</p>
+                    <p>Hemos recibido una solicitud para restablecer tu contraseña. Utiliza la siguiente contraseña temporal para acceder al sistema:</p>
+                    <div style="background: #e9ecef; border-radius: 8px; padding: 15px; margin: 20px 0; text-align: center;">
+                        <span style="font-size: 1.5em; font-weight: bold; color: #198754;">{temp_password}</span>
+                    </div>
+                    <p><b>Recomendación:</b> Cambia tu contraseña temporal por una definitiva después de iniciar sesión.</p>
+                    <hr>
+                    <p style="font-size: 0.9em; color: #888;">Si no solicitaste este cambio, puedes ignorar este correo.</p>
+                    <p style="font-size: 0.9em; color: #888;">Equipo Avigest</p>
+                </div>
+                """
             )
             try:
-                sg = SendGridAPIClient(api_key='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')
+                sg = SendGridAPIClient(api_key=os.environ.get('SENDGRID_API_KEY'))
                 sg.send(message)
                 # Redirigir al login con mensaje especial
                 flash('Ingresa tu usuario y la contraseña temporal que llegó a tu correo.', 'success')
