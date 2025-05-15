@@ -38,21 +38,63 @@ def generar_reporte_medicacion(lote_id):
 
     pdf = FPDF()
     pdf.add_page()
-    pdf.set_font("Arial", size=12)
-    pdf.cell(0, 10, f"Reporte de Medicación - {lote.nombre}", ln=True)
-    pdf.cell(0, 10, f"Fecha de Ingreso: {lote.fecha_ingreso.strftime('%Y-%m-%d')}", ln=True)
-    pdf.cell(0, 10, f"No. de Aves: {lote.cantidad_aves}", ln=True)
-    pdf.ln(5)
+    pdf.set_font("Arial", "B", 13)
+    pdf.cell(0, 10, f"Reporte de Medicación - {lote.nombre}", ln=True, align="C")
+    pdf.set_font("Arial", "", 10)
+    pdf.cell(0, 7, f"Fecha de Ingreso: {lote.fecha_ingreso.strftime('%Y-%m-%d')}", ln=True)
+    pdf.cell(0, 7, f"No. de Aves: {lote.cantidad_aves}", ln=True)
+    pdf.ln(6)
+
+    # Encabezado de tabla
+    pdf.set_font("Arial", "B", 10)
+    pdf.set_fill_color(220, 220, 220)
+    pdf.cell(60, 7, "Producto", 1, 0, "C", True)
+    pdf.cell(35, 7, "Fecha Asignación", 1, 0, "C", True)
+    pdf.cell(30, 7, "Cantidad", 1, 0, "C", True)
+    pdf.cell(0, 7, "Observaciones", 1, 1, "C", True)
+    pdf.set_font("Arial", "", 9)
 
     if medicaciones:
         for medicacion in medicaciones:
-            pdf.cell(0, 10, f"- Producto: {medicacion.inventario.nombre}", ln=True)
-            pdf.cell(0, 10, f"  Fecha de Asignación: {medicacion.fecha_asignacion.strftime('%Y-%m-%d')}", ln=True)
-            pdf.cell(0, 10, f"  Cantidad asignada: {medicacion.cantidad_asignada} {medicacion.inventario.unidad}", ln=True)
-            pdf.cell(0, 10, f"  Observaciones: {medicacion.observaciones if medicacion.observaciones else 'No hay observaciones'}", ln=True)
-            pdf.ln(2)
+            producto = medicacion.inventario.nombre
+            fecha = medicacion.fecha_asignacion.strftime('%Y-%m-%d')
+            cantidad = f"{medicacion.cantidad_asignada} {medicacion.inventario.unidad}"
+            obs = medicacion.observaciones if medicacion.observaciones else 'No hay observaciones'
+
+            line_height = 7
+            col_widths = [60, 35, 30, pdf.w - pdf.l_margin - pdf.r_margin - 60 - 35 - 30]
+            n_lines_obs = max(1, int(pdf.get_string_width(obs) / (col_widths[3] - 2)) + 1)
+            n_lines_producto = max(1, int(pdf.get_string_width(producto) / (col_widths[0] - 2)) + 1)
+            n_lines_fecha = max(1, int(pdf.get_string_width(fecha) / (col_widths[1] - 2)) + 1)
+            n_lines_cantidad = max(1, int(pdf.get_string_width(cantidad) / (col_widths[2] - 2)) + 1)
+            max_lines = max(n_lines_obs, n_lines_producto, n_lines_fecha, n_lines_cantidad)
+            row_height = line_height * max_lines
+
+            if pdf.get_y() + row_height > pdf.h - pdf.b_margin:
+                pdf.add_page()
+                pdf.set_font("Arial", "B", 10)
+                pdf.set_fill_color(220, 220, 220)
+                pdf.cell(60, 7, "Producto", 1, 0, "C", True)
+                pdf.cell(35, 7, "Fecha Asignación", 1, 0, "C", True)
+                pdf.cell(30, 7, "Cantidad", 1, 0, "C", True)
+                pdf.cell(0, 7, "Observaciones", 1, 1, "C", True)
+                pdf.set_font("Arial", "", 9)
+
+            x_start = pdf.get_x()
+            y_start = pdf.get_y()
+            pdf.multi_cell(col_widths[0], row_height / n_lines_producto, producto, border=1, align='L')
+            x_new = x_start + col_widths[0]
+            pdf.set_xy(x_new, y_start)
+            pdf.multi_cell(col_widths[1], row_height / n_lines_fecha, fecha, border=1, align='L')
+            x_new += col_widths[1]
+            pdf.set_xy(x_new, y_start)
+            pdf.multi_cell(col_widths[2], row_height / n_lines_cantidad, cantidad, border=1, align='L')
+            x_new += col_widths[2]
+            pdf.set_xy(x_new, y_start)
+            pdf.multi_cell(col_widths[3], row_height / n_lines_obs, obs, border=1, align='L')
+            pdf.set_xy(pdf.l_margin, y_start + row_height)
     else:
-        pdf.cell(0, 10, "No hay registros de medicación.", ln=True)
+        pdf.cell(0, 7, "No hay registros de medicación.", 1, 1, "C")
 
     buffer = BytesIO()
     buffer.write(pdf.output(dest='S').encode('latin1'))
