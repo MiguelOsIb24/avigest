@@ -30,25 +30,64 @@ def generar_reporte_mortalidad(lote_id):
 
     pdf = FPDF()
     pdf.add_page()
-    pdf.set_font("Arial", size=12)
-    pdf.cell(0, 10, f"Reporte de Mortalidad - Lote: {lote.nombre}", ln=True)
-    pdf.cell(0, 10, f"Cantidad Total de Aves: {lote.cantidad_aves}", ln=True)
-    pdf.cell(0, 10, f"Total de Decesos: {total_decesos}", ln=True)
-    pdf.cell(0, 10, f"Porcentaje de Mortalidad: {porcentaje_mortalidad:.2f}%", ln=True)
-    pdf.ln(5)
+    pdf.set_font("Arial", "B", 16)
+    pdf.cell(0, 12, f"Reporte de Mortalidad - Lote: {lote.nombre}", ln=True, align="C")
+    pdf.set_font("Arial", "", 12)
+    pdf.cell(0, 8, f"Cantidad Total de Aves: {lote.cantidad_aves}", ln=True)
+    pdf.cell(0, 8, f"Total de Decesos: {total_decesos}", ln=True)
+    pdf.cell(0, 8, f"Porcentaje de Mortalidad: {porcentaje_mortalidad:.2f}%", ln=True)
+    pdf.ln(8)
+
+    # Encabezado de tabla
+    pdf.set_font("Arial", "B", 10)
+    pdf.set_fill_color(220, 220, 220)
+    pdf.cell(30, 7, "Fecha", 1, 0, "C", True)
+    pdf.cell(30, 7, "Decesos", 1, 0, "C", True)
+    pdf.cell(30, 7, "Peso Promedio", 1, 0, "C", True)
+    pdf.cell(0, 7, "Observaciones", 1, 1, "C", True)
+    pdf.set_font("Arial", "", 9)
 
     if mortalidad:
-        pdf.cell(0, 10, "Registros de Mortalidad:", ln=True)
-        pdf.ln(2)
         for registro in mortalidad:
-            pdf.cell(0, 10, f"Fecha: {registro.fecha}", ln=True)
-            pdf.cell(0, 10, f"  Decesos: {registro.numero_decesos}", ln=True)
-            pdf.cell(0, 10, f"  Porcentaje de Decesos: {porcentaje_mortalidad:.2f}%", ln=True)
-            pdf.cell(0, 10, f"  Peso Promedio de aves muertas: {registro.peso_promedio or 'N/A'} kg", ln=True)
-            pdf.cell(0, 10, f"  Observaciones: {registro.observaciones or 'N/A'}", ln=True)
-            pdf.ln(2)
+            fecha = str(registro.fecha)
+            decesos = str(registro.numero_decesos)
+            peso = str(registro.peso_promedio or 'N/A') + " kg"
+            obs = registro.observaciones or 'N/A'
+
+            line_height = 7
+            col_widths = [30, 30, 30, pdf.w - pdf.l_margin - pdf.r_margin - 30 - 30 - 30]
+            n_lines_fecha = max(1, int(pdf.get_string_width(fecha) / (col_widths[0] - 2)) + 1)
+            n_lines_decesos = max(1, int(pdf.get_string_width(decesos) / (col_widths[1] - 2)) + 1)
+            n_lines_peso = max(1, int(pdf.get_string_width(peso) / (col_widths[2] - 2)) + 1)
+            n_lines_obs = max(1, int(pdf.get_string_width(obs) / (col_widths[3] - 2)) + 1)
+            max_lines = max(n_lines_fecha, n_lines_decesos, n_lines_peso, n_lines_obs)
+            row_height = line_height * max_lines
+
+            if pdf.get_y() + row_height > pdf.h - pdf.b_margin:
+                pdf.add_page()
+                pdf.set_font("Arial", "B", 10)
+                pdf.set_fill_color(220, 220, 220)
+                pdf.cell(30, 7, "Fecha", 1, 0, "C", True)
+                pdf.cell(30, 7, "Decesos", 1, 0, "C", True)
+                pdf.cell(30, 7, "Peso Promedio", 1, 0, "C", True)
+                pdf.cell(0, 7, "Observaciones", 1, 1, "C", True)
+                pdf.set_font("Arial", "", 9)
+
+            x_start = pdf.get_x()
+            y_start = pdf.get_y()
+            pdf.multi_cell(col_widths[0], row_height / n_lines_fecha, fecha, border=1, align='L')
+            x_new = x_start + col_widths[0]
+            pdf.set_xy(x_new, y_start)
+            pdf.multi_cell(col_widths[1], row_height / n_lines_decesos, decesos, border=1, align='L')
+            x_new += col_widths[1]
+            pdf.set_xy(x_new, y_start)
+            pdf.multi_cell(col_widths[2], row_height / n_lines_peso, peso, border=1, align='L')
+            x_new += col_widths[2]
+            pdf.set_xy(x_new, y_start)
+            pdf.multi_cell(col_widths[3], row_height / n_lines_obs, obs, border=1, align='L')
+            pdf.set_xy(pdf.l_margin, y_start + row_height)
     else:
-        pdf.cell(0, 10, "No hay registros de mortalidad para este lote.", ln=True)
+        pdf.cell(0, 7, "No hay registros de mortalidad para este lote.", 1, 1, "C")
 
     buffer = BytesIO()
     buffer.write(pdf.output(dest='S').encode('latin1'))

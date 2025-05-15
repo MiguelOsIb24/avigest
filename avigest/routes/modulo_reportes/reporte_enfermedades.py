@@ -14,21 +14,63 @@ def generar_reporte_enfermedades(lote_id):
 
     pdf = FPDF()
     pdf.add_page()
-    pdf.set_font("Arial", size=12)
-    pdf.cell(0, 10, f"Reporte de Enfermedades - Lote: {lote.nombre}", ln=True)
-    pdf.cell(0, 10, f"Fecha de Ingreso: {lote.fecha_ingreso.strftime('%Y-%m-%d')}", ln=True)
-    pdf.cell(0, 10, f"No. de Aves: {lote.cantidad_aves}", ln=True)
-    pdf.ln(5)
+    pdf.set_font("Arial", "B", 13)
+    pdf.cell(0, 10, f"Reporte de Enfermedades - Lote: {lote.nombre}", ln=True, align="C")
+    pdf.set_font("Arial", "", 10)
+    pdf.cell(0, 7, f"Fecha de Ingreso: {lote.fecha_ingreso.strftime('%Y-%m-%d')}", ln=True)
+    pdf.cell(0, 7, f"No. de Aves: {lote.cantidad_aves}", ln=True)
+    pdf.ln(6)
+
+    # Encabezado de tabla
+    pdf.set_font("Arial", "B", 10)
+    pdf.set_fill_color(220, 220, 220)
+    pdf.cell(35, 7, "Enfermedad", 1, 0, "C", True)
+    pdf.cell(45, 7, "Síntomas", 1, 0, "C", True)
+    pdf.cell(60, 7, "Acciones Correctivas", 1, 0, "C", True)
+    pdf.cell(0, 7, "Fecha", 1, 1, "C", True)
+    pdf.set_font("Arial", "", 9)
 
     if enfermedades:
         for enf in enfermedades:
-            pdf.cell(0, 10, f"- Enfermedad: {enf.enfermedad}", ln=True)
-            pdf.cell(0, 10, f"  Síntomas: {enf.sintomas}", ln=True)
-            pdf.cell(0, 10, f"  Acciones Correctivas: {enf.acciones_correctivas or 'N/A'}", ln=True)
-            pdf.cell(0, 10, f"  Fecha: {enf.fecha}", ln=True)
-            pdf.ln(2)
+            enfermedad = enf.enfermedad
+            sintomas = enf.sintomas
+            acciones = enf.acciones_correctivas or 'N/A'
+            fecha = str(enf.fecha)
+
+            line_height = 7
+            col_widths = [35, 45, 60, pdf.w - pdf.l_margin - pdf.r_margin - 35 - 45 - 60]
+            n_lines_enfermedad = max(1, int(pdf.get_string_width(enfermedad) / (col_widths[0] - 2)) + 1)
+            n_lines_sintomas = max(1, int(pdf.get_string_width(sintomas) / (col_widths[1] - 2)) + 1)
+            n_lines_acciones = max(1, int(pdf.get_string_width(acciones) / (col_widths[2] - 2)) + 1)
+            n_lines_fecha = max(1, int(pdf.get_string_width(fecha) / (col_widths[3] - 2)) + 1)
+            max_lines = max(n_lines_enfermedad, n_lines_sintomas, n_lines_acciones, n_lines_fecha)
+            row_height = line_height * max_lines
+
+            if pdf.get_y() + row_height > pdf.h - pdf.b_margin:
+                pdf.add_page()
+                pdf.set_font("Arial", "B", 10)
+                pdf.set_fill_color(220, 220, 220)
+                pdf.cell(35, 7, "Enfermedad", 1, 0, "C", True)
+                pdf.cell(45, 7, "Síntomas", 1, 0, "C", True)
+                pdf.cell(60, 7, "Acciones Correctivas", 1, 0, "C", True)
+                pdf.cell(0, 7, "Fecha", 1, 1, "C", True)
+                pdf.set_font("Arial", "", 9)
+
+            x_start = pdf.get_x()
+            y_start = pdf.get_y()
+            pdf.multi_cell(col_widths[0], row_height / n_lines_enfermedad, enfermedad, border=1, align='L')
+            x_new = x_start + col_widths[0]
+            pdf.set_xy(x_new, y_start)
+            pdf.multi_cell(col_widths[1], row_height / n_lines_sintomas, sintomas, border=1, align='L')
+            x_new += col_widths[1]
+            pdf.set_xy(x_new, y_start)
+            pdf.multi_cell(col_widths[2], row_height / n_lines_acciones, acciones, border=1, align='L')
+            x_new += col_widths[2]
+            pdf.set_xy(x_new, y_start)
+            pdf.multi_cell(col_widths[3], row_height / n_lines_fecha, fecha, border=1, align='L')
+            pdf.set_xy(pdf.l_margin, y_start + row_height)
     else:
-        pdf.cell(0, 10, "No hay registros de enfermedades para este lote.", ln=True)
+        pdf.cell(0, 7, "No hay registros de enfermedades para este lote.", 1, 1, "C")
 
     buffer = BytesIO()
     buffer.write(pdf.output(dest='S').encode('latin1'))
