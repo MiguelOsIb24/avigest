@@ -25,10 +25,10 @@ def login():
 
     # Procesar el formulario de inicio de sesión
     if request.method == 'POST':
-        nombre_usuario = request.form.get('nombre_usuario')
+        documento = request.form.get('documento')
         contraseña = request.form.get('contraseña')
 
-        usuario = Usuario.query.filter_by(nombre_usuario=nombre_usuario).first()
+        usuario = Usuario.query.filter_by(documento=documento).first()
         if usuario:
             if usuario.estado != 1:  # Verificar si el usuario está activo
                 flash('Tu cuenta está desactivada. Por favor, contacta al administrador.', 'danger')
@@ -42,7 +42,7 @@ def login():
                     return redirect(url_for('admin.dashboard'))
                 else:
                     return redirect(url_for('empleado.dashboard'))
-        flash('Nombre de usuario o contraseña incorrectos', 'danger')
+        flash('Número de documento o contraseña incorrectos', 'danger')
 
     return render_template('auth/login.html')
 
