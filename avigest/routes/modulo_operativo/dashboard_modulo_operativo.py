@@ -38,6 +38,7 @@ def dashboard():
             return redirect(url_for('empleado.dashboard'))
         
         return render_template('modulo_operativo/dashboard_modulo_operativo_empleado.html')
+    # Si el usuario es un administrador
     else:
         lotes = Lote.query.all()
         return render_template('modulo_operativo/dashboard_modulo_operativo.html', lotes=lotes)

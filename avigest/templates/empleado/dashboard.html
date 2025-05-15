@@ -45,12 +45,35 @@
             <h4>Total de Lotes Disponibles: {{ lotes|length }}</h4>
         </div>
 
+        <!-- Tarjeta de Inventario -->
+        <div class="row justify-content-left mb-4">
+            <div class="col-md-4">   
+                        <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" class="btn btn-light">
+                            Ver Inventario
+                        </a>
+            </div>
+
+        <!-- Buscador de lotes -->
+
+            <div class="col-md-4">
+                <form method="GET" action="{{ url_for('empleado.dashboard') }}">
+                    <div class="input-group">
+                        <input type="text" name="query" class="form-control" placeholder="Buscar lote por nombre" value="{{ request.args.get('query', '') }}">
+                        <button class="btn btn-primary" type="submit">Buscar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+
         <div class="row justify-content-center">
             <!-- Tarjetas de Lotes -->
             {% if lotes %}
             {% set colores = ['bg-primary', 'bg-success', 'bg-warning', 'bg-danger', 'bg-info'] %}
 
-            {% for lote in lotes %}
+            {% for lote in lotes if not request.args.get('query') or
+                (request.args.get('query')|lower in lote.nombre|lower) or
+                (request.args.get('query')|lower in lote.codigo|lower) %}
             <div class="col-md-4 mb-4">
                 <div class="card {{ colores[(loop.index0) % colores|length] }} text-white">
                     <div class="card-body text-center">
@@ -71,20 +94,7 @@
             <p class="text-center">No hay lotes disponibles.</p>
             {% endif %}
 
-            <!-- Tarjeta de Inventario -->
-            <div class="col-md-4 mb-4">
-                <div class="card bg-info text-white">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Inventario General</h5>
-                        <p class="card-text">
-                            Accede al inventario general de la empresa.
-                        </p>
-                        <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" class="btn btn-light">
-                            Ver Inventario
-                        </a>
-                    </div>
-                </div>
-            </div>
+            
         </div>
     </div>
 
