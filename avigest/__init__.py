@@ -1,3 +1,5 @@
+import os
+from dotenv import load_dotenv
 from flask import Flask, render_template
 from flask_login import LoginManager  # Importar LoginManager
 from avigest.extensions import db  # Importar db desde extensions
@@ -16,13 +18,15 @@ from avigest.models import Usuario  # Importar el modelo Usuario
 from avigest.routes.inventario import inventario_bp  # Importar el Blueprint principal de inventario
 from avigest.routes.modulo_operativo import modulo_operativo_bp
 from avigest.routes.modulo_gestion import modulo_gestion_bp
-def create_app():
-    app = Flask(__name__)
-    
 
-    # Configuración de la aplicación
-    app.config['SECRET_KEY'] = 'avigest1'
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:@localhost/avigest'
+def create_app():
+    load_dotenv()  # Cargar variables de entorno desde .env
+
+    app = Flask(__name__)
+
+    # Configuración de la aplicación usando variables de entorno
+    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'default_secret')
+    app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('SQLALCHEMY_DATABASE_URI')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
     # Inicializar extensiones
