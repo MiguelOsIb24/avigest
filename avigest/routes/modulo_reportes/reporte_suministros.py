@@ -15,6 +15,14 @@ from fpdf import FPDF
 from flask_login import login_required
 from avigest.models import Lote, Asignaciones, Inventario
 
+class PDFReporteBase(FPDF):
+    def header(self):
+        if hasattr(self, 'set_alpha'):
+            self.set_alpha(0.15)
+        self.image('avigest/static/images/marcaagua.png', x=15, y=50, w=200, h=0)
+        if hasattr(self, 'set_alpha'):
+            self.set_alpha(1)
+
 # Definición del Blueprint para las rutas de reportes de suministros
 reporte_suministros_bp = Blueprint('reporte_suministros', __name__, url_prefix='/reportes/suministros')
 
@@ -40,16 +48,21 @@ def generar_reporte_suministros(lote_id):
     lote = Lote.query.get_or_404(lote_id)
     suministros = Asignaciones.query.filter_by(lote_id=lote_id).join(Inventario).filter(Inventario.tipo == 'suministros').all()
 
-    pdf = FPDF()
+    pdf = PDFReporteBase()
     pdf.add_page()
-    pdf.set_font("Arial", "B", 13)
-    pdf.cell(0, 10, f"Reporte de Suministros - Lote: {lote.nombre}", ln=True, align="C")
-    pdf.set_font("Arial", "", 10)
-    pdf.cell(0, 7, f"Fecha de Ingreso: {lote.fecha_ingreso.strftime('%Y-%m-%d')}", ln=True)
-    pdf.cell(0, 7, f"No. de Aves: {lote.cantidad_aves}", ln=True)
-    pdf.ln(6)
+    pdf.set_font("Arial", "B", 18)
+    pdf.set_text_color(40, 40, 100)
+    pdf.cell(0, 15, f"Reporte de Suministros - Lote: {lote.nombre}", ln=True, align="C")
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Arial", "", 12)
+    pdf.cell(0, 8, f"Fecha de Ingreso: {lote.fecha_ingreso.strftime('%Y-%m-%d')}", ln=True)
+    pdf.cell(0, 8, f"No. de Aves: {lote.cantidad_aves}", ln=True)
+    pdf.ln(8)
 
-    # Encabezado de tabla
+    pdf.set_font("Arial", "B", 12)
+    pdf.set_text_color(0, 102, 204)
+    pdf.cell(0, 9, "Suministros Asignados", ln=True, align="L")
+    pdf.set_text_color(0, 0, 0)
     pdf.set_font("Arial", "B", 10)
     pdf.set_fill_color(220, 220, 220)
     pdf.cell(60, 7, "Producto", 1, 0, "C", True)

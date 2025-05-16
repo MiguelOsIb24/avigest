@@ -8,6 +8,7 @@ from .reporte_alimentos import reporte_alimentos_bp
 from .reporte_medicacion import reporte_medicacion_bp
 from .reporte_empleados import reporte_empleados_bp
 from .reporte_enfermedades import reporte_enfermedades_bp
+from .reporte_peso import reporte_peso_bp
 
 modulo_reportes_bp = Blueprint('modulo_reportes', __name__, url_prefix='/reportes')
 
@@ -20,3 +21,4 @@ modulo_reportes_bp.register_blueprint(reporte_alimentos_bp)
 modulo_reportes_bp.register_blueprint(reporte_medicacion_bp)
 modulo_reportes_bp.register_blueprint(reporte_empleados_bp)
 modulo_reportes_bp.register_blueprint(reporte_enfermedades_bp)
+modulo_reportes_bp.register_blueprint(reporte_peso_bp)
