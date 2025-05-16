@@ -14,6 +14,14 @@ def calcular_porcentaje_mortalidad(lote_id):
     porcentaje_mortalidad = (total_decesos / lote.cantidad_aves) * 100 if lote.cantidad_aves > 0 else 0
     return porcentaje_mortalidad
 
+class PDFReporteBase(FPDF):
+    def header(self):
+        if hasattr(self, 'set_alpha'):
+            self.set_alpha(0.15)
+        self.image('avigest/static/images/marcaagua.png', x=15, y=50, w=200, h=0)
+        if hasattr(self, 'set_alpha'):
+            self.set_alpha(1)
+
 reporte_mortalidad_bp = Blueprint('reporte_mortalidad', __name__)
 
 @reporte_mortalidad_bp.route('/mortalidad/<int:lote_id>', methods=['GET'])
@@ -28,17 +36,22 @@ def generar_reporte_mortalidad(lote_id):
     total_decesos = sum(registro.numero_decesos for registro in mortalidad)
     porcentaje_mortalidad = calcular_porcentaje_mortalidad(lote_id)
 
-    pdf = FPDF()
+    pdf = PDFReporteBase()
     pdf.add_page()
-    pdf.set_font("Arial", "B", 16)
-    pdf.cell(0, 12, f"Reporte de Mortalidad - Lote: {lote.nombre}", ln=True, align="C")
+    pdf.set_font("Arial", "B", 18)
+    pdf.set_text_color(40, 40, 100)
+    pdf.cell(0, 15, f"Reporte de Mortalidad - Lote: {lote.nombre}", ln=True, align="C")
+    pdf.set_text_color(0, 0, 0)
     pdf.set_font("Arial", "", 12)
     pdf.cell(0, 8, f"Cantidad Total de Aves: {lote.cantidad_aves}", ln=True)
     pdf.cell(0, 8, f"Total de Decesos: {total_decesos}", ln=True)
     pdf.cell(0, 8, f"Porcentaje de Mortalidad: {porcentaje_mortalidad:.2f}%", ln=True)
     pdf.ln(8)
 
-    # Encabezado de tabla
+    pdf.set_font("Arial", "B", 12)
+    pdf.set_text_color(0, 102, 204)
+    pdf.cell(0, 9, "Registros de Mortalidad", ln=True, align="L")
+    pdf.set_text_color(0, 0, 0)
     pdf.set_font("Arial", "B", 10)
     pdf.set_fill_color(220, 220, 220)
     pdf.cell(30, 7, "Fecha", 1, 0, "C", True)

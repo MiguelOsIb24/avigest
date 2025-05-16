@@ -12,6 +12,14 @@ from fpdf import FPDF
 from flask_login import login_required
 from avigest.models import Lote, Asignaciones, Inventario
 
+class PDFReporteBase(FPDF):
+    def header(self):
+        if hasattr(self, 'set_alpha'):
+            self.set_alpha(0.15)
+        self.image('avigest/static/images/marcaagua.png', x=15, y=50, w=200, h=0)
+        if hasattr(self, 'set_alpha'):
+            self.set_alpha(1)
+
 reporte_alimentos_bp = Blueprint('reporte_alimentos', __name__, url_prefix='/reportes/alimentos')
 
 @reporte_alimentos_bp.route('/<int:lote_id>', methods=['GET'])
@@ -34,16 +42,21 @@ def generar_reporte_alimentos(lote_id):
     lote = Lote.query.get_or_404(lote_id)
     alimentos = Asignaciones.query.filter_by(lote_id=lote_id).join(Inventario).filter(Inventario.tipo == 'alimentacion').all()
 
-    pdf = FPDF()
+    pdf = PDFReporteBase()
     pdf.add_page()
-    pdf.set_font("Arial", "B", 13)
-    pdf.cell(0, 10, f"Reporte de Alimentación - Lote: {lote.nombre}", ln=True, align="C")
-    pdf.set_font("Arial", "", 10)
-    pdf.cell(0, 7, f"Fecha de Ingreso: {lote.fecha_ingreso.strftime('%Y-%m-%d')}", ln=True)
-    pdf.cell(0, 7, f"No. de Aves: {lote.cantidad_aves}", ln=True)
-    pdf.ln(6)
+    pdf.set_font("Arial", "B", 18)
+    pdf.set_text_color(40, 40, 100)
+    pdf.cell(0, 15, f"Reporte de Alimentación - Lote: {lote.nombre}", ln=True, align="C")
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("Arial", "", 12)
+    pdf.cell(0, 8, f"Fecha de Ingreso: {lote.fecha_ingreso.strftime('%Y-%m-%d')}", ln=True)
+    pdf.cell(0, 8, f"No. de Aves: {lote.cantidad_aves}", ln=True)
+    pdf.ln(8)
 
-    # Encabezado de tabla
+    pdf.set_font("Arial", "B", 12)
+    pdf.set_text_color(0, 102, 204)
+    pdf.cell(0, 9, "Alimentos Asignados", ln=True, align="L")
+    pdf.set_text_color(0, 0, 0)
     pdf.set_font("Arial", "B", 10)
     pdf.set_fill_color(220, 220, 220)
     pdf.cell(60, 7, "Producto", 1, 0, "C", True)
@@ -68,7 +81,6 @@ def generar_reporte_alimentos(lote_id):
             max_lines = max(n_lines_obs, n_lines_producto, n_lines_fecha, n_lines_cantidad)
             row_height = line_height * max_lines
 
-            # Salto de página si no hay espacio suficiente para la fila
             if pdf.get_y() + row_height > pdf.h - pdf.b_margin:
                 pdf.add_page()
                 pdf.set_font("Arial", "B", 10)
