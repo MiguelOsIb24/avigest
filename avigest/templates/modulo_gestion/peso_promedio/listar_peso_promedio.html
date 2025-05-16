@@ -8,36 +8,40 @@
 
 {% block content %}
 
-<!-- Contenido principal -->
+<!-- Resumen del Lote -->
 <div class="content mt-4">
-    <div class="text-center mb-4">
-            <h1>Gestión de Peso Promedio - {{ lote.nombre }}</h1>
-
-        <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
+    <div class="text-center mb-3">
+        <h1 class="text-center">Gestión de Peso Promedio</h1>
+        <h3 class="text-center mb-3">Lote: {{ lote.nombre }}</h3>
+        <div class="text-center mb-2">
+            <h4 class="card-title">Resumen del Lote</h4>
+            <p class="card-text"><strong>Peso Promedio Actual:</strong> {{ lote.peso_promedio_actual if lote.peso_promedio_actual is defined else 'N/A' }} kg</p>
+            <p class="card-text"><strong>Cantidad de Aves en el Lote:</strong> {{ lote.cantidad_aves if lote.cantidad_aves is defined else 'N/A' }}</p>
+        </div>
+        <div class="d-flex justify-content-center gap-2 flex-wrap mb-2">
             <!-- Botón para abrir el modal de registro -->
             <div>
                 <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarPesoPromedioModal">
                     Registrar Peso Promedio
                 </button>
             </div>
+
             <!-- Botón para imprimir el reporte de peso promedio -->
             <a href="{{ url_for('modulo_reportes.reporte_peso.generar_reporte_peso_promedio', lote_id=lote.id) }}" class="btn btn-success">
                 <i class="fas fa-print"></i> Imprimir Reporte de Peso Promedio
             </a>
+
             <!-- Botón Volver -->
             <a href="{{ url_for('modulo_gestion.dashboard') }}" class="btn btn-secondary">
                 Volver
             </a>
         </div>
     </div>
-    
     <!-- Tabla para listar los registros -->
-
-    <div class="table-container mt-4">
+    <div class="table-container mt-2">
         <table>
             <thead>
                 <tr>
-                
                     <th>Fecha</th>
                     <th>Peso Promedio</th>
                     <th>Responsable</th>
@@ -48,7 +52,6 @@
                 {% if registros %}
                 {% for registro in registros %}
                 <tr>
-            
                     <td>{{ registro.fecha_registro }}</td>
                     <td>{{ registro.peso_promedio }} kg</td>
                     <td>{{ registro.responsable }}</td>
@@ -83,7 +86,7 @@
             </tbody>
         </table>
     </div>
-    
+</div>
 
 <!-- Modal para Registrar Peso Promedio -->
 <div class="modal fade" id="registrarPesoPromedioModal" tabindex="-1"
@@ -103,15 +106,17 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Pesos de las Aves (kg)</label>
-                        <div id="pesos-container">
-                            <!-- Campos iniciales para los pesos -->
+                        <div id="pesos-container" data-registro-id="nuevo">
                             {% for i in range(5) %}
-                            <input type="number" step="0.01" name="pesos_aves[]" class="form-control mb-2"
-                                placeholder="Peso del Ave {{ i + 1 }}" required>
+                            <div class="input-group mb-2">
+                                <input type="number" step="0.01" name="pesos_aves[]" class="form-control"
+                                    placeholder="Peso del Ave {{ i + 1 }}" required>
+                                <button type="button" class="btn btn-danger btn-sm remove-peso" disabled>Eliminar</button>
+                            </div>
                             {% endfor %}
                         </div>
-                        <!-- Botón para añadir más campos -->
-                        <button type="button" id="add-peso" class="btn btn-secondary btn-sm">Añadir otra ave</button>
+                        <input type="hidden" id="pesos-eliminados-nuevo" name="pesos_eliminados" value="">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="addPesoField('nuevo')">Añadir otra ave</button>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -195,66 +200,49 @@
     </div>
 </div>
 {% endfor %}
+
+
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const pesosContainer = document.getElementById('pesos-container');
-        const addPesoButton = document.getElementById('add-peso');
-
-        addPesoButton.addEventListener('click', function () {
-            // Crear un nuevo campo de texto para el peso
-            const nuevoCampo = document.createElement('input');
-            nuevoCampo.type = 'number';
-            nuevoCampo.step = '0.01';
-            nuevoCampo.name = 'pesos_aves[]';
-            nuevoCampo.className = 'form-control mb-2';
-            nuevoCampo.placeholder = `Peso del Ave ${pesosContainer.children.length + 1}`;
-            nuevoCampo.required = true;
-
-            // Añadir el nuevo campo al contenedor
-            pesosContainer.appendChild(nuevoCampo);
+document.addEventListener('DOMContentLoaded', function () {
+    // Establecer la fecha actual por defecto en el modal de registro
+    const crearAsignacionModal = document.getElementById('registrarPesoPromedioModal');
+    if (crearAsignacionModal) {
+        crearAsignacionModal.addEventListener('show.bs.modal', function () {
+            const fechaAsignacionInput = document.getElementById('fecha_registro');
+            if (fechaAsignacionInput) {
+                const hoy = new Date();
+                const fechaActual = hoy.toISOString().split('T')[0];
+                fechaAsignacionInput.value = fechaActual;
+            }
         });
-    });
-    
-    document.addEventListener('DOMContentLoaded', function () {
-        // Escuchar el evento de apertura del modal
-        const crearAsignacionModal = document.getElementById('registrarPesoPromedioModal');
-        if (crearAsignacionModal) {
-            crearAsignacionModal.addEventListener('show.bs.modal', function () {
-                // Obtener el campo de fecha
-                const fechaAsignacionInput = document.getElementById('fecha_registro');
-                if (fechaAsignacionInput) {
-                    // Establecer la fecha actual en formato YYYY-MM-DD
-                    const hoy = new Date();
-                    const fechaActual = hoy.toISOString().split('T')[0];
-                    fechaAsignacionInput.value = fechaActual;
-                }
-            });
-        }
-    });
+    }
 
+    // Agregar campo de peso dinámicamente
     function addPesoField(registroId) {
-        const pesosContainer = document.getElementById(`pesos-container-${registroId}`);
+        const pesosContainer = document.querySelector(`#pesos-container${registroId === 'nuevo' ? '' : '-' + registroId}`);
         const totalCampos = pesosContainer.children.length;
 
-        // Crear un nuevo campo de peso
         const nuevoCampo = document.createElement('div');
         nuevoCampo.className = 'input-group mb-2';
         nuevoCampo.innerHTML = `
-            <input type="number" step="0.01" name="pesos_aves[]" class="form-control" 
+            <input type="number" step="0.01" name="pesos_aves[]" class="form-control"
                 placeholder="Peso del Ave ${totalCampos + 1}" required>
             <button type="button" class="btn btn-danger btn-sm remove-peso">Eliminar</button>
         `;
         pesosContainer.appendChild(nuevoCampo);
     }
 
+    // Hacer la función global
+    window.addPesoField = addPesoField;
+
+    // Eliminar campo de peso
     document.addEventListener('click', function (event) {
         if (event.target.classList.contains('remove-peso')) {
             const campo = event.target.closest('.input-group');
             const pesosContainer = campo.parentElement;
             const totalCampos = pesosContainer.children.length;
-
-            // Verificar si el campo es uno de los primeros 5
             const index = Array.from(pesosContainer.children).indexOf(campo);
+
             if (totalCampos <= 5) {
                 alert("Debe haber al menos 5 pesos para guardar.");
                 return;
@@ -265,17 +253,18 @@
                 return;
             }
 
-            // Si el campo tiene un ID, agregarlo a la lista de eliminados
             const pesoIdInput = campo.querySelector('input[name="peso_ave_ids[]"]');
             if (pesoIdInput) {
                 const pesoId = pesoIdInput.value;
-                const eliminadosInput = document.getElementById(`pesos-eliminados-${pesosContainer.dataset.registroId}`);
+                const registroId = pesosContainer.dataset.registroId;
+                const eliminadosInput = document.getElementById(`pesos-eliminados-${registroId}`);
                 eliminadosInput.value += pesoId + ',';
             }
 
-            // Eliminar el campo de la vista
             campo.remove();
         }
     });
+});
 </script>
+
 {% endblock %}
