@@ -36,7 +36,13 @@
             <div class="card bg-success text-white">
                 <div class="card-body">
                     <h5>Peso Promedio Actual</h5>
-                    <h3>{{ peso_promedio_actual or 'N/A' }} kg</h3>
+                    <h3>
+                        {% if peso_promedio_actual is not none %}
+                            {{ peso_promedio_actual|round(2) }} kg
+                        {% else %}
+                            N/A kg
+                        {% endif %}
+                    </h3>
                 </div>
             </div>
         </div>
