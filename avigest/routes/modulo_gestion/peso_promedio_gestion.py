@@ -89,6 +89,16 @@ def listar_peso_promedio(lote_id):
     # Filtrar los registros de peso promedio por lote
     registros = PesoPromedio.query.filter_by(lote_id=lote_id).all()
 
+    # Calcular el peso promedio actual del lote (último registro o promedio de todos)
+    if registros:
+        # Puedes elegir el último registro o el promedio de todos
+        # Opción 1: último registro
+        lote.peso_promedio_actual = registros[-1].peso_promedio
+        # Opción 2: promedio de todos los registros
+        # lote.peso_promedio_actual = round(sum(r.peso_promedio for r in registros) / len(registros), 2)
+    else:
+        lote.peso_promedio_actual = None
+
     return render_template('modulo_gestion/peso_promedio/listar_peso_promedio.html', registros=registros, lote=lote)
 
 

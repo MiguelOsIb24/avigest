@@ -72,6 +72,13 @@ def dashboard():
     else:
         mortalidad_chart = None
 
+    # Obtener el último peso promedio registrado para el lote
+    ultimo_peso = PesoPromedio.query.filter_by(lote_id=lote_id).order_by(PesoPromedio.fecha_registro.desc()).first()
+    if ultimo_peso:
+        peso_promedio_actual = round(ultimo_peso.peso_promedio, 2)
+    else:
+        peso_promedio_actual = None
+
     # Calcular porcentaje de mortalidad
     if lote.cantidad_aves and lote.numero_de_decesos is not None:
         porcentaje_mortalidad = (lote.numero_de_decesos / lote.cantidad_aves) * 100
@@ -82,7 +89,7 @@ def dashboard():
         'lotes/dashboard_lotes_empleado.html',
         lote=lote,
         mortalidad_chart=mortalidad_chart,
-        peso_promedio_actual=None,  # Si no se usa, puede eliminarse
+        peso_promedio_actual=peso_promedio_actual,
         porcentaje_mortalidad=porcentaje_mortalidad,
         total_decesos=lote.numero_de_decesos,
         enfermedades=enfermedades
