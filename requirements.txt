@@ -1,7 +1,10 @@
-flask
-flask_login
-flask_sqlalchemy
-reportlab
-pymysql
-matplotlib
-fpdf
+Flask==3.1.1
+Flask_Login==0.6.3
+flask_sqlalchemy==3.1.1
+fpdf==1.7.2
+matplotlib==3.10.3
+pandas==2.2.3
+python-dotenv==1.1.0
+sendgrid==6.12.2
+SQLAlchemy==2.0.41
+Werkzeug==3.1.3
