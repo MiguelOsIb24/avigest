@@ -112,3 +112,14 @@ class Enfermedades(db.Model):
     acciones_correctivas = db.Column(db.Text, nullable=True)
     fecha = db.Column(db.Date, nullable=False)
     created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+
+class LogModificaciones(db.Model):
+    __tablename__ = 'log_modificaciones'
+    id = db.Column(db.Integer, primary_key=True)
+    usuario_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=False)
+    modulo = db.Column(db.String(50), nullable=False)
+    submodulo = db.Column(db.String(50), nullable=False)
+    accion = db.Column(db.String(50), nullable=False)
+    descripcion = db.Column(db.Text, nullable=False)
+    fecha = db.Column(db.DateTime, default=db.func.current_timestamp())
+    usuario = db.relationship('Usuario', backref='logs')

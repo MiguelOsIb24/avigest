@@ -514,3 +514,70 @@ img.img-fluid {
     margin: 0 auto;
     max-height: 300px; /* Reducir altura máxima del gráfico */
 }
+
+/* Estilos para los botones de resumen */
+.btn-summary {
+    font-size: 1.2rem;
+    font-weight: bold;
+    text-align: center;
+    padding: 20px;
+    border-radius: 8px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.btn-summary h4 {
+    margin: 0;
+    font-size: 2rem;
+}
+
+.btn-summary p {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.btn-summary:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Improved button styles */
+.btn-outline-primary, .btn-outline-success {
+    border-width: 2px;
+    font-weight: bold;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-outline-primary:hover, .btn-outline-success:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn-outline-primary i, .btn-outline-success i {
+    display: block;
+    color: inherit;
+}
+
+.btn-outline-primary h5, .btn-outline-success h5 {
+    font-size: 1.5rem;
+    margin: 0;
+}
+
+.btn-outline-primary p, .btn-outline-success p {
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* Table adjustments */
+.table-dark {
+    background-color: var(--color-dark) !important;
+    color: var(--color-text) !important;
+}
+
+.table-dark th, 
+.table-dark td {
+    color: var(--color-text) !important;
+}
+
+.table-dark tbody tr:hover {
+    background-color: var(--color-accent) !important;
+}

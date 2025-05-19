@@ -3,6 +3,7 @@ from flask_login import login_required
 from avigest.extensions import db
 from avigest.models import Usuario
 from avigest.models import Lote
+from avigest.models import LogModificaciones  # Import the log model
 from avigest.utils import role_required
 admin = Blueprint('admin', __name__)
 
@@ -10,8 +11,17 @@ admin = Blueprint('admin', __name__)
 @login_required
 @role_required('administrador')
 def dashboard():
-    lotes = Lote.query.all()  # Consulta para obtener todos los lotes
-    return render_template('admin/dashboard.html', lotes=lotes)
+    usuarios = Usuario.query.all()  # Fetch all users
+    lotes = Lote.query.all()  # Fetch all lots
+    logs = LogModificaciones.query.order_by(LogModificaciones.fecha.desc()).limit(10).all()  # Fetch last 10 logs
+    return render_template('admin/dashboard.html', usuarios=usuarios, lotes=lotes, logs=logs)
+
+@admin.route('/admin/logs', methods=['GET'])
+@login_required
+@role_required('administrador')
+def ver_logs():
+    logs = LogModificaciones.query.order_by(LogModificaciones.fecha.desc()).all()  # Fetch all logs
+    return render_template('admin/ver_logs.html', logs=logs)
 
 # Listar Usuarios
 @admin.route('/admin/usuarios', methods=['GET'])
