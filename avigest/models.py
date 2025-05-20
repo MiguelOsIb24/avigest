@@ -15,6 +15,8 @@ class Usuario(db.Model, UserMixin):
     estado = db.Column(db.String(10), default=1)  # activo o inactivo
     rol = db.Column(db.String(20), nullable=False, default='empleado')
     temporal = db.Column(db.Boolean, default=False)
+    estado_en_linea = db.Column(db.Boolean, default=False)  # Track online status
+    ultima_conexion = db.Column(db.DateTime, nullable=True)  # Track last connection time
 
     def set_password(self, password):
         self.contraseña = generate_password_hash(password)
@@ -123,3 +125,11 @@ class LogModificaciones(db.Model):
     descripcion = db.Column(db.Text, nullable=False)
     fecha = db.Column(db.DateTime, default=db.func.current_timestamp())
     usuario = db.relationship('Usuario', backref='logs')
+
+class RegistroConexiones(db.Model):
+    __tablename__ = 'registro_conexiones'
+    id = db.Column(db.Integer, primary_key=True)
+    usuario_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=False)
+    accion = db.Column(db.Enum('inicio_sesion', 'cierre_sesion'), nullable=False)
+    fecha = db.Column(db.DateTime, default=datetime.utcnow)
+    usuario = db.relationship('Usuario', backref='conexiones')

@@ -1,187 +1,123 @@
-{% extends "base2.html" %}
+{% extends "base.html" %}
 
-{% block title %}Gestión de Suministros{% endblock %}
+{% block title %}Gestión de Lotes{% endblock %}
 
 {% block content %}
+<div class="content mt-4">
+    <div class="text-center mb-4">
+        <h1>Lista de Lotes</h1>
+    </div>
 
+    <!-- Buscador de lotes -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-6">
+            <form method="GET" action="{{ url_for('lotes.listar_lotes') }}">
+                <div class="input-group">
+                    <input type="text" name="query" class="form-control" placeholder="Buscar lote por nombre o código"
+                        value="{{ request.args.get('query', '') }}">
+                    <button class="btn btn-primary" type="submit">Buscar</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-    <!-- CONTENIDO -->
-    <div class="content mt-4">
-        <div class="text-center mb-4">
-            <h1>Lista de Lotes</h1>
+    <!-- Botones adicionales -->
+    <div class="d-flex justify-content-center gap-3 mb-4">
+        <a href="{{ url_for('modulo_reportes.reporte_general.reporte_global_completo') }}" class="btn btn-primary">
+            <i class="fas fa-print"></i> Imprimir Informe Completo
+        </a>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Volver al Inicio</a>
+    </div>
 
-            <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
-                    <!-- Botón crear lote -->
-                        <div class="text-end mb-3">
-                            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearLoteModal">
-                                Registrar Nuevo Lote
+    <!-- Tarjetas de Lotes -->
+    <div class="row justify-content-center">
+        {% if lotes %}
+        {% set colores = ['bg-primary', 'bg-success', 'bg-warning', 'bg-danger', 'bg-info'] %}
+
+        {% for lote in lotes %}
+        <div class="col-md-4 mb-4">
+            <div class="card {{ colores[(loop.index0) % colores|length] }} text-white">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Lote: {{ lote.nombre }}</h5>
+                    <p class="card-text">
+                        <strong>Cantidad de Aves:</strong> {{ lote.cantidad_aves }}<br>
+                        <strong>Fecha de Inicio:</strong> {{ lote.fecha_ingreso }}
+                    </p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <!-- Botón Editar -->
+                        <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#editarLoteModal{{ lote.id }}">
+                            Editar
+                        </button>
+                        <!-- Botón Eliminar -->
+                        <form method="POST" action="{{ url_for('lotes.eliminar_lote', lote_id=lote.id) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('¿Estás seguro de que deseas eliminar este lote?')">
+                                Eliminar
                             </button>
-                        </div>
-
-
-                        <!-- Botón buscar -->
-                    <form method="GET" action="{{ url_for('lotes.listar_lotes') }}" class="mb-4">
-                        <div class="input-group">
-                            <input type="text" name="query" class="form-control" placeholder="Buscar lote" value="{{ request.args.get('query', '') }}">
-                            <button class="btn btn-primary" type="submit">Buscar</button>
-                        </div>
-                    </form>
-
-
-                        <!-- Botón Imprimir Reporte -->
-                        <div class="text-end mb-3">
-                            <a href="{{ url_for('modulo_reportes.reporte_general.reporte_global_completo') }}" class="btn btn-primary">
-                                <i class="fas fa-print"></i> Imprimir Reporte de Lotes
-                            </a>
-                        </div>
-
-                    <!-- Botón volver -->
-                    
-                    <div class="text-center">
-                        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Volver al inicio</a>
+                        </form>
+                        <!-- Botón Ver Dashboard -->
+                        <form method="POST" action="{{ url_for('empleado.seleccionar_lote', lote_id=lote.id) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-info">Ver Dashboard</button>
+                        </form>
+                        <!-- Botón Imprimir Informe -->
+                        <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_completo', lote_id=lote.id) }}" class="btn btn-dark">
+                            <i class="fas fa-print"></i> Imprimir Informe
+                        </a>
                     </div>
-            </div>
-        </div>
-        
-    
-        <!--  CONTENIDO -->
-    <div class="table-container" >
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Código</th>
-                    <th>Nombre</th>
-                    <th>Fecha de Ingreso</th>
-                    <th>Cantidad de Aves</th>
-                    <th>Descripción</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for lote in lotes %}
-                <tr>
-                    <td>{{ lote.id }}</td>
-                    <td>{{ lote.codigo }}</td>
-                    <td>{{ lote.nombre }}</td>
-                    <td>{{ lote.fecha_ingreso }}</td>
-                    <td>{{ lote.cantidad_aves }}</td>
-                    <td>{{ lote.descripcion }}</td>
-                    <td>
-                        <div class="dropdown.actions .btn">
-                            <button class="btn-acciones" type="button" id="accionesDropdown{{ lote.id }}" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-caret-down"></i>
-                            </button>
-                            <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ lote.id }}">
-                                <li>
-                                    <button class="dropdown-item text-info" data-bs-toggle="modal" data-bs-target="#editarLoteModal{{ lote.id }}">
-                                        <i class="fas fa-edit"></i> Editar
-                                    </button>
-                                </li>
-                                <li>
-                                    <form method="POST" action="{{ url_for('lotes.eliminar_lote', lote_id=lote.id) }}" style="display:inline;">
-                                        <button type="submit" class="dropdown-item text-danger" onclick="return confirm('¿Estás seguro de que deseas eliminar este lote?')">
-                                            <i class="fas fa-trash-alt"></i> Eliminar
-                                        </button>
-                                    </form>
-                                <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_completo', lote_id=lote.id) }}" class="btn btn-info btn-sm">
-                                <i class="fas fa-print"></i> Imprimir Reporte
-                            </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </td>
-                </tr>
-                {% else %}
-                <tr>
-                    <td colspan="7" class="text-center">No hay lotes registrados.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    
-
-    <!-- MODALES -->
-
-    <div class="modal fade" id="crearLoteModal" tabindex="-1" aria-labelledby="crearLoteModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="crearLoteModalLabel">Registrar Nuevo Lote</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <form method="POST" action="{{ url_for('lotes.crear_lote') }}">
-                        <div class="mb-3">
-                            <label for="codigo" class="form-label">Código del Lote</label>
-                            <input type="text" name="codigo" id="codigo" class="form-control" placeholder="Ingrese el código del lote" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="nombre" class="form-label">Nombre del Lote</label>
-                            <input type="text" name="nombre" id="nombre" class="form-control" placeholder="Ingrese el nombre del lote" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="descripcion" class="form-label">Descripción</label>
-                            <textarea name="descripcion" id="descripcion" class="form-control" rows="3" placeholder="Ingrese una descripción (opcional)"></textarea>
-                        </div>
-                        <div class="mb-3">
-                            <label for="fecha_ingreso" class="form-label">Fecha de Ingreso</label>
-                            <input type="date" name="fecha_ingreso" id="fecha_ingreso" class="form-control" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="cantidad_aves" class="form-label">Cantidad de Aves</label>
-                            <input type="number" name="cantidad_aves" id="cantidad_aves" class="form-control" placeholder="Ingrese la cantidad de aves" required>
-                        </div>
-                        <button type="submit" class="btn btn-success w-100">Crear Lote</button>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                 </div>
             </div>
         </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-center">No hay lotes disponibles.</p>
+        {% endif %}
     </div>
+</div>
 
-    {% for lote in lotes %}
-    <div class="modal fade" id="editarLoteModal{{ lote.id }}" tabindex="-1" aria-labelledby="editarLoteModalLabel{{ lote.id }}" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editarLoteModalLabel{{ lote.id }}">Editar Lote</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <form method="POST" action="{{ url_for('lotes.editar_lote', lote_id=lote.id) }}">
-                        <div class="mb-3">
-                            <label for="codigo{{ lote.id }}" class="form-label">Código del Lote</label>
-                            <input type="text" name="codigo" id="codigo{{ lote.id }}" class="form-control" value="{{ lote.codigo }}" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="nombre{{ lote.id }}" class="form-label">Nombre del Lote</label>
-                            <input type="text" name="nombre" id="nombre{{ lote.id }}" class="form-control" value="{{ lote.nombre }}" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="descripcion{{ lote.id }}" class="form-label">Descripción</label>
-                            <textarea name="descripcion" id="descripcion{{ lote.id }}" class="form-control" rows="3">{{ lote.descripcion }}</textarea>
-                        </div>
-                        <div class="mb-3">
-                            <label for="fecha_ingreso{{ lote.id }}" class="form-label">Fecha de Ingreso</label>
-                            <input type="date" name="fecha_ingreso" id="fecha_ingreso{{ lote.id }}" class="form-control" value="{{ lote.fecha_ingreso }}" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="cantidad_aves{{ lote.id }}" class="form-label">Cantidad de Aves</label>
-                            <input type="number" name="cantidad_aves" id="cantidad_aves{{ lote.id }}" class="form-control" value="{{ lote.cantidad_aves }}" required>
-                        </div>
-                        <button type="submit" class="btn btn-success w-100">Guardar Cambios</button>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                </div>
+<!-- Modales para editar lotes -->
+{% for lote in lotes %}
+<div class="modal fade" id="editarLoteModal{{ lote.id }}" tabindex="-1" aria-labelledby="editarLoteModalLabel{{ lote.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editarLoteModalLabel{{ lote.id }}">Editar Lote</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="{{ url_for('lotes.editar_lote', lote_id=lote.id) }}">
+                    <div class="mb-3">
+                        <label for="codigo{{ lote.id }}" class="form-label">Código del Lote</label>
+                        <input type="text" name="codigo" id="codigo{{ lote.id }}" class="form-control"
+                            value="{{ lote.codigo }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="nombre{{ lote.id }}" class="form-label">Nombre del Lote</label>
+                        <input type="text" name="nombre" id="nombre{{ lote.id }}" class="form-control"
+                            value="{{ lote.nombre }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="descripcion{{ lote.id }}" class="form-label">Descripción</label>
+                        <textarea name="descripcion" id="descripcion{{ lote.id }}" class="form-control"
+                            rows="3">{{ lote.descripcion }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="fecha_ingreso{{ lote.id }}" class="form-label">Fecha de Ingreso</label>
+                        <input type="date" name="fecha_ingreso" id="fecha_ingreso{{ lote.id }}" class="form-control"
+                            value="{{ lote.fecha_ingreso }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="cantidad_aves{{ lote.id }}" class="form-label">Cantidad de Aves</label>
+                        <input type="number" name="cantidad_aves" id="cantidad_aves{{ lote.id }}" class="form-control"
+                            value="{{ lote.cantidad_aves }}" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Guardar Cambios</button>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
             </div>
         </div>
     </div>
-    {% endfor %}
-
+</div>
+{% endfor %}
 {% endblock %}

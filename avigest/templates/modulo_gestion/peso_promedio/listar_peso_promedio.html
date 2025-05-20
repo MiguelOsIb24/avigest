@@ -1,9 +1,4 @@
-{% if current_user.rol == 'empleado' %}
-    {% extends "base_empleado.html" %}
-{% else %}
-    {% extends "base2.html" %}
-{% endif %}
-
+{% extends "base.html" %}
 {% block title %}Gestión de Peso Promedio{% endblock %}
 
 {% block content %}

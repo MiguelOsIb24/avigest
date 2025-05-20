@@ -1,11 +1,14 @@
-{% extends "base2.html" %}
+{% extends "base.html" %}
 
 {% block title %}Log Completo{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
     <h1 class="text-center">Log Completo de Modificaciones</h1>
-    <table class="table table-striped">
+
+    <!-- Tabla de Modificaciones -->
+    <h3 class="mt-4">Modificaciones</h3>
+    <table class="table table-striped table-dark">
         <thead>
             <tr>
                 <th>#</th>
@@ -31,5 +34,6 @@
             {% endfor %}
         </tbody>
     </table>
+
 </div>
 {% endblock %}
