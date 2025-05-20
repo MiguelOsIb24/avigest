@@ -36,31 +36,34 @@
 
         {% for lote in lotes %}
         <div class="col-md-4 mb-4">
-            <div class="card {{ colores[(loop.index0) % colores|length] }} text-white">
+            <div class="card bg-success text-white">
                 <div class="card-body text-center">
                     <h5 class="card-title">Lote: {{ lote.nombre }}</h5>
                     <p class="card-text">
+                        <strong>Código:</strong> {{ lote.codigo }}<br>
                         <strong>Cantidad de Aves:</strong> {{ lote.cantidad_aves }}<br>
-                        <strong>Fecha de Inicio:</strong> {{ lote.fecha_ingreso }}
+                        <strong>Fecha de Inicio:</strong> {{ lote.fecha_ingreso }}<br>
+                        <strong>Descripción:</strong> {{ lote.descripcion or 'Sin descripción' }}
                     </p>
-                    <div class="d-flex justify-content-center gap-2">
+                    <div class="d-flex flex-column align-items-center gap-2 mt-3">
+                        
+                         <!-- Botón Ver Dashboard -->
+                        <form method="POST" action="{{ url_for('empleado.seleccionar_lote', lote_id=lote.id) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-info w-100"><i class="fas fa-eye"></i>Ver Lote</button>
+                        </form>
                         <!-- Botón Editar -->
-                        <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#editarLoteModal{{ lote.id }}">
-                            Editar
+                        <button class="btn btn-warning w-100" data-bs-toggle="modal" data-bs-target="#editarLoteModal{{ lote.id }}">
+                            <i class="fas fa-edit"></i> Editar
                         </button>
                         <!-- Botón Eliminar -->
-                        <form method="POST" action="{{ url_for('lotes.eliminar_lote', lote_id=lote.id) }}" style="display:inline;">
-                            <button type="submit" class="btn btn-danger"
+                        <form method="POST" action="{{ url_for('lotes.eliminar_lote', lote_id=lote.id) }}" style="width: 100%;">
+                            <button type="submit" class="btn btn-danger w-100"
                                 onclick="return confirm('¿Estás seguro de que deseas eliminar este lote?')">
-                                Eliminar
+                                <i class="fas fa-trash-alt"></i> Eliminar
                             </button>
                         </form>
-                        <!-- Botón Ver Dashboard -->
-                        <form method="POST" action="{{ url_for('empleado.seleccionar_lote', lote_id=lote.id) }}" style="display:inline;">
-                            <button type="submit" class="btn btn-info">Ver Dashboard</button>
-                        </form>
                         <!-- Botón Imprimir Informe -->
-                        <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_completo', lote_id=lote.id) }}" class="btn btn-dark">
+                        <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_completo', lote_id=lote.id) }}" class="btn btn-dark w-100">
                             <i class="fas fa-print"></i> Imprimir Informe
                         </a>
                     </div>

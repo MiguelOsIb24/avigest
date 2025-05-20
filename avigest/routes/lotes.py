@@ -142,5 +142,14 @@ def dashboard_lote_empleado(lote_id):
         enfermedades=enfermedades
     )
 
+@lotes_bp.route('/lotes/ver/<int:lote_id>', methods=['GET'])
+@login_required
+def ver_lote(lote_id):
+    """
+    Muestra la información detallada de un lote sin permitir modificaciones.
+    """
+    lote = Lote.query.get_or_404(lote_id)
+    return render_template('lotes/ver_lote.html', lote=lote)
+
 
 

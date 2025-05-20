@@ -65,7 +65,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="{{ url_for('modulo_gestion.dashboard', lote_id=session.get('lote_id')) }}" class="text-white d-flex align-items-center py-2 px-3">
+                    <a href="{% if session.get('lote_id') %}{{ url_for('modulo_gestion.dashboard', lote_id=session.get('lote_id')) }}{% else %}{{ url_for('empleado.dashboard') }}{% endif %}" class="text-white d-flex align-items-center py-2 px-3">
                         <i class="fas fa-tasks me-2"></i> Módulo de Gestión
                     </a>
                 </li>

@@ -20,7 +20,7 @@ def dashboard():
         return redirect(url_for('empleado.dashboard'))  # Redirigir si el lote no es válido
     
     # Reutilizar la plantilla del módulo operativo
-    return render_template('modulo_operativo/dashboard_modulo_operativo_empleado.html', lote=lote)
+    return render_template('modulo_gestion/dashboard_modulo_gestion_empleado.html', lote=lote)
 
 
 @modulo_gestion_bp.route('/<int:lote_id>')
