@@ -1,74 +1,227 @@
 {% extends "base.html" %}
 
-{% block title %}Gestión de Suministros{% endblock %}
+{% block title %}Gestión de Inventario{% endblock %}
 
 {% block content %}
+<style>
+/* Estilos específicos para el dashboard de inventario */
+.gestion-dashboard {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 15px;
+}
+.dashboard-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    position: relative;
+}
+.dashboard-header h1 {
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 0.5rem;
+}
+.dashboard-header .subtitle {
+    color: rgba(255,255,255,0.8);
+    font-size: 1rem;
+    max-width: 650px;
+    margin: 0 auto;
+}
 
-<!-- Contenido principal -->
-<div class="content">
-    <h1 class="text-center">Panel de Inventario</h1>
+.feature-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-bottom: 2rem;
+}
+.feature-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    z-index: 1;
+}
+.feature-card.primary::before { 
+    background: linear-gradient(90deg, #007bff, #0056b3);
+}
+.feature-card.success::before { 
+    background: linear-gradient(90deg, #28a745, #218838);
+}
+.feature-card.info::before { 
+    background: linear-gradient(90deg, #17a2b8, #138496);
+}
+.feature-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+}
+.feature-card .icon {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    opacity: 0.9;
+}
+.feature-card .card-body {
+    padding: 25px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.feature-card h5 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+.feature-card p {
+    margin-bottom: 20px;
+    opacity: 0.9;
+    flex: 1;
+}
+.feature-card .btn {
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    backdrop-filter: blur(5px);
+    border: none;
+    position: relative;
+    overflow: hidden;
+}
+.feature-card .btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgba(255,255,255,0.1), rgba(255,255,255,0));
+    transition: transform 0.3s ease;
+    transform: translateY(-100%);
+}
+.feature-card .btn:hover::after {
+    transform: translateY(0);
+}
+.feature-card .btn:hover {
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
 
-    <div class="row mt-4">
+.primary-card { background: linear-gradient(135deg, rgba(0, 123, 255, 0.2), rgba(0, 86, 179, 0.2)); }
+.success-card { background: linear-gradient(135deg, rgba(40, 167, 69, 0.2), rgba(33, 136, 56, 0.2)); }
+.info-card { background: linear-gradient(135deg, rgba(23, 162, 184, 0.2), rgba(19, 132, 150, 0.2)); }
 
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+.action-btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.25s ease;
+    text-decoration: none;
+    min-width: 250px;
+    justify-content: center;
+}
+.action-btn.primary {
+    background: linear-gradient(135deg, #007bff, #6c63ff);
+    color: white;
+}
+.action-btn.secondary {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+.action-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+}
+@media (max-width: 768px) {
+    .feature-cards {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="gestion-dashboard">
+    <div class="dashboard-header">
+        <h1>Panel de Inventario</h1>
+        <p class="subtitle">Administra todos los recursos y suministros disponibles en el sistema</p>
+    </div>
+
+    <div class="feature-cards">
         <!-- Tarjeta: Alimentación -->
-        <div class="col-md-4 mt-4">
-            <div class="card bg-primary text-white text-center p-3">
+        <div class="feature-card primary-card primary">
+            <div class="card-body">
                 <i class="fas fa-drumstick-bite icon"></i>
                 <h5>Gestión de Alimentación</h5>
-                <p>Registra, visualiza y edita los productos de alimentación.</p>
-                <a href="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}" class="btn btn-light btn-sm">Ir
-                    a Alimentación</a>
+                <p>Registra, visualiza y edita los productos de alimentación. Mantén un control detallado del inventario.</p>
+                <a href="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}" class="btn">
+                    Ir a Alimentación <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
         </div>
 
         <!-- Tarjeta: Medicación -->
-        <div class="col-md-4 mt-4">
-            <div class="card bg-success text-white text-center p-3">
+        <div class="feature-card success-card success">
+            <div class="card-body">
                 <i class="fas fa-pills icon"></i>
                 <h5>Gestión de Medicación</h5>
-                <p>Registra, visualiza y edita los medicamentos disponibles.</p>
-                <a href="{{ url_for('inventario.medicacion.gestion_medicacion') }}" class="btn btn-light btn-sm">Ir
-                    a Medicación</a>
+                <p>Registra, visualiza y edita los medicamentos disponibles. Asegura el abastecimiento adecuado.</p>
+                <a href="{{ url_for('inventario.medicacion.gestion_medicacion') }}" class="btn">
+                    Ir a Medicación <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
         </div>
 
         <!-- Tarjeta: Suministros -->
-        <div class="col-md-4 mt-4">
-            <div class="card bg-info text-white text-center p-3">
+        <div class="feature-card info-card info">
+            <div class="card-body">
                 <i class="fas fa-box-open icon"></i>
                 <h5>Gestión de Suministros</h5>
-                <p>Registra, visualiza y edita los suministros disponibles.</p>
-                <a href="{{ url_for('inventario.suministros.gestion_suministros') }}" class="btn btn-light btn-sm">Ir a
-                    Suministros</a>
+                <p>Registra, visualiza y edita los suministros disponibles. Garantiza la operación continua.</p>
+                <a href="{{ url_for('inventario.suministros.gestion_suministros') }}" class="btn">
+                    Ir a Suministros <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
         </div>
     </div>
-    <div>
 
-
-    </div>
-    <!-- Botón para Imprimir Reporte General -->
-    <div class="text-center mt-4">
-        <a href="{{ url_for('modulo_reportes.reporte_general.reporte_general_inventario') }}" class="btn btn-primary">
+    <!-- Botones de acción -->
+    <div class="action-buttons">
+        <a href="{{ url_for('modulo_reportes.reporte_general.reporte_general_inventario') }}" class="action-btn primary">
             <i class="fas fa-print"></i> Imprimir Reporte General de Inventario
         </a>
-    </div>
-
-    <!-- Botón volver -->
-    <div class="text-center mt-4">
+        
         {% if current_user.rol == 'empleado' %}
-        <a href="{{ url_for('empleado.dashboard') }}" class="btn btn-secondary">
+        <a href="{{ url_for('empleado.dashboard') }}" class="action-btn secondary">
             <i class="fas fa-arrow-left"></i> Volver al Inicio
         </a>
         {% elif current_user.rol == 'administrador' %}
-        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">
+        <a href="{{ url_for('admin.dashboard') }}" class="action-btn secondary">
             <i class="fas fa-arrow-left"></i> Volver al Inicio
         </a>
         {% endif %}
     </div>
 </div>
-
-
-
-
 {% endblock %}

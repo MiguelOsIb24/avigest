@@ -1,359 +1,689 @@
 {% extends "base.html" %}
 
-{% block title %}Gestión de Suministros{% endblock %}
+{% block title %}Gestión de Usuarios{% endblock %}
 
 {% block content %}
+<style>
+    /* Estilos específicos para gestión de usuarios */
+    :root {
+        --color-primary: #3F448D;
+        --color-secondary: #5f5c5c;
+        --color-accent: #495057;
+        --color-light: #f8f9fa;
+        --color-dark: #343a40;
+        --color-danger: #e42d2d;
+        --color-success: #198754;
+        --color-warning: #fd990d;
+        --color-text: white;
+    }
 
+    /* Corregir márgenes y anidamiento */
+    .content-wrapper {
+        width: 100%;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
 
-    <!-- contenido -->
-    <div class="content mt-4">
-        <div class="text-center mb-4">
-            <h1>Gestión de Usuarios</h1>
+    /* Encabezado y títulos */
+    h1 {
+        margin-bottom: 20px;
+        font-weight: bold;
+        color: var(--color-light);
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        font-size: 2.5rem;
+        width: 100%;
+        text-align: center;
+    }
 
-            <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
-        <!-- Botón para crear usuario -->
-        <div>
-            <button type="button" class="btn btn-success " data-bs-toggle="modal" data-bs-target="#crearUsuarioModal">
-                Registrar Nuevo Usuario
-            </button>
-        </div>
+    /* Contenedor de botones y búsqueda */
+    .actions-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 20px;
+        width: 100%;
+    }
+    
+    .actions-container > div,
+    .actions-container > form {
+        margin: 5px;
+    }
+
+    /* Mejora de botones */
+    .btn {
+        border-radius: 8px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        padding: 10px 15px;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .btn-success {
+        background-color: var(--color-success);
+        box-shadow: 0 4px 6px rgba(25, 135, 84, 0.2);
+    }
+    
+    .btn-primary {
+        background-color: #0d6efd;
+        box-shadow: 0 4px 6px rgba(13, 110, 253, 0.2);
+    }
+    
+    .btn-secondary {
+        background-color: var(--color-secondary);
+        box-shadow: 0 4px 6px rgba(95, 92, 92, 0.2);
+    }
+    
+    .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+    
+    .btn:active {
+        transform: translateY(1px);
+    }
+
+    /* Mejora de campo de búsqueda */
+    .input-group {
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        border-radius: 8px;
+        overflow: hidden;
+        width: 100%;
+        max-width: 400px;
+    }
+    
+    .input-group input {
+        border-top-left-radius: 8px;
+        border-bottom-left-radius: 8px;
+        border: none;
+        padding: 12px;
+    }
+    
+    .input-group .btn {
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+    }
+    
+    /* Tabla mejorada - corregir centrado */
+    .table-container {
+        width: 100%;
+        max-width: 1200px;
+        overflow-x: auto;
+        margin: 0 auto 30px;
+        padding: 10px;
+        border-radius: 12px;
+        background: var(--color-dark);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background-color: rgba(52, 58, 64, 0.8);
+        color: var(--color-text);
+        text-align: center;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    thead th {
+        background-color: var(--color-accent);
+        color: var(--color-text);
+        padding: 15px 12px;
+        font-weight: bold;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+    }
+    
+    tbody tr {
+        transition: background-color 0.3s ease;
+    }
+    
+    tbody tr:hover {
+        background-color: rgba(255,255,255,0.1);
+    }
+    
+    tbody td {
+        padding: 12px 10px;
+        border-top: 1px solid rgba(108, 117, 125, 0.2);
+        vertical-align: middle;
+    }
+
+    /* Badges de estado */
+    .badge-success {
+        background-color: var(--color-success);
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: bold;
+        color: var(--color-light);
+        display: inline-block;
+        box-shadow: 0 2px 4px rgba(25, 135, 84, 0.3);
+    }
+    
+    .badge-success-danger {
+        background-color: var(--color-danger);
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: bold;
+        color: var(--color-light);
+        display: inline-block;
+        box-shadow: 0 2px 4px rgba(228, 45, 45, 0.3);
+    }
+
+    /* Botón de acciones */
+    .btn-acciones {
+        background-color: var(--color-warning);
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: bold;
+        color: var(--color-text);
+        border: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(253, 153, 13, 0.3);
+    }
+    
+    .btn-acciones:hover {
+        transform: scale(1.1);
+        background-color: #e58d09;
+    }
+
+    /* Menú dropdown */
+    .dropdown-menu {
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        backdrop-filter: blur(10px);
+        background-color: rgba(45, 45, 45, 0.95);
+        border: none;
+        padding: 0;
+    }
+    
+    .dropdown-item {
+        padding: 10px 15px;
+        color: var(--color-light);
+        transition: all 0.2s ease;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .dropdown-item:last-child {
+        border-bottom: none;
+    }
+    
+    .dropdown-item i {
+        margin-right: 8px;
+        transition: transform 0.2s ease;
+    }
+    
+    .dropdown-item:hover {
+        background-color: rgba(255,255,255,0.1);
+        padding-left: 20px;
+    }
+    
+    .dropdown-item:hover i {
+        transform: scale(1.2);
+    }
+    
+    .text-warning i {
+        color: #ffc107;
+    }
+    
+    .text-danger i {
+        color: #dc3545;
+    }
+    
+    .text-primary i {
+        color: #0d6efd;
+    }
+    
+    .text-info i {
+        color: #0dcaf0;
+    }
+
+    /* Estilos para modales */
+    .modal-content {
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        border: none;
+    }
+    
+    .modal-header {
+        background: linear-gradient(135deg, #2c3e50, #1a252f);
+        color: var(--color-text);
+        padding: 1.5rem;
+    }
+    
+    .modal-title {
+        font-weight: bold;
+        font-size: 1.5rem;
+        letter-spacing: 0.5px;
+    }
+    
+    .modal-body {
+        padding: 1.5rem;
+        background-color: var(--color-light);
+    }
+    
+    .modal-footer {
+        background-color: #f8f9fa;
+        padding: 1rem 1.5rem;
+    }
+    
+    .form-label {
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: #333;
+    }
+    
+    .form-control, .form-select {
+        padding: 12px;
+        border-radius: 8px;
+        transition: box-shadow 0.2s ease;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+
+    /* Validación de contraseñas */
+    #passwordConditions li {
+        margin-bottom: 5px;
+        transition: color 0.3s ease;
+    }
+    
+    /* Responsividad - mantener igual */
+    @media (max-width: 768px) {
+        .table-container {
+            padding: 5px;
+            margin-bottom: 20px;
+            width: 95%;
+        }
         
-        <!-- Botón para buscar -->
-        <form method="GET" action="{{ url_for('admin.gestion_usuarios') }}" class="mb-4">
-            <div class="input-group">
-                <input type="text" name="query" class="form-control" placeholder="Buscar usuario" value="{{ request.args.get('query', '') }}">
-                <button class="btn btn-primary" type="submit">Buscar</button>
-            </div>
-        </form>
+        table {
+            font-size: 0.85rem;
+            min-width: 700px; /* Asegurar que la tabla no se comprima demasiado */
+        }
+        
+        thead th {
+            padding: 10px 8px;
+        }
+        
+        tbody td {
+            padding: 8px 5px;
+        }
+        
+        .btn {
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+        
+        h1 {
+            font-size: 2rem;
+        }
+    }
+</style>
 
-        <!-- Botón para Imprimir Reporte General -->
-        <div class="text-center">
-            <a href="{{ url_for('modulo_reportes.reporte_empleados.generar_reporte_usuarios') }}" class="btn btn-primary">
-            <i class="fas fa-print"></i> Imprimir Reporte de Usuarios
-            </a>
+<!-- Reemplazar div.content por div.content-wrapper para evitar duplicidad -->
+<div class="content-wrapper">
+    <div class="text-center mb-4">
+        <h1>Gestión de Usuarios</h1>
+
+        <div class="actions-container">
+            <!-- Botón para crear usuario -->
+            <div>
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearUsuarioModal">
+                    <i class="fas fa-user-plus"></i> Registrar Nuevo Usuario
+                </button>
+            </div>
+            
+            <!-- Botón para buscar -->
+            <form method="GET" action="{{ url_for('admin.gestion_usuarios') }}" class="mb-0">
+                <div class="input-group">
+                    <input type="text" name="query" class="form-control" placeholder="Buscar usuario" value="{{ request.args.get('query', '') }}">
+                    <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> Buscar</button>
+                </div>
+            </form>
+
+            <!-- Botón para Imprimir Reporte General -->
+            <div>
+                <a href="{{ url_for('modulo_reportes.reporte_empleados.generar_reporte_usuarios') }}" class="btn btn-primary">
+                <i class="fas fa-print"></i> Imprimir Reporte
+                </a>
+            </div>
+
+            <!-- Botón volver -->
+            <div>
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver al inicio
+                </a>
+            </div>
         </div>
-
-        <!-- Botón volver -->
-            <div class="text-center ">
-                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Volver al inicio</a>
-            </div>
-            </div>
     </div>
-        
 
-        <!-- Hacer la tabla responsive -->
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Número de Documento</th>
-                        <th>Nombre de Usuario</th>
-                        <th>Correo</th> <!-- Nueva columna para correo -->
-                        <th>Rol</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for usuario in usuarios %}
-                    <tr>
-                        <td>{{ usuario.documento }}</td>
-                        <td>{{ usuario.nombre_usuario }}</td>
-                        <td>{{ usuario.correo }}</td> <!-- Mostrar el correo -->
-                        <td>{{ usuario.rol }}</td>
-                        <td>
-                            {% if usuario.estado == 1 %}
-                            <span class="badge-success">Activo</span>
-                            {% else %}
-                            <span class="badge-success-danger">Inactivo</span>
-                            {% endif %}
-                        </td>
-                        <td>
-
-
-
-                            <div class="dropdown.actions .btn">
-                                <button class="btn-acciones" type="button" id="accionesDropdown{{ usuario.id }}"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="fas fa-caret-down"></i>
-                                </button>
-                                <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ usuario.id }}">
-                                    <!-- Opciones -->
-                                    <li>
-                                        <a class="dropdown-item text-warning" href="#" data-bs-toggle="modal"
-                                            data-bs-target="#cambiarContraseñaModal{{ usuario.id }}">
-                                            <i class="fas fa-key"></i> Cambiar Contraseña
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <form method="POST"
-                                            action="{{ url_for('admin.cambiar_estado_usuario', usuario_id=usuario.id) }}"
-                                            style="display: inline;">
-                                            {% if usuario.estado == 1 %}
-                                            <button type="submit" class="dropdown-item text-primary">
-                                                <i class="fas fa-ban"></i> Inactivar
-                                            </button>
-                                            {% else %}
-                                            <button type="submit" class="dropdown-item text-primary">
-                                                <i class="fas fa-check"></i> Activar
-                                            </button>
-                                            {% endif %}
-                                        </form>
-                                    </li>
-                                    <li>
-                                        <form method="POST"
-                                            action="{{ url_for('admin.eliminar_usuario', usuario_id=usuario.id) }}"
-                                            style="display: inline;">
-                                            <button type="submit" class="dropdown-item text-danger">
-                                                <i class="fas fa-trash-alt"></i> Eliminar
-                                            </button>
-                                        </form>
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item text-info" href="#" data-bs-toggle="modal"
-                                            data-bs-target="#editarUsuarioModal{{ usuario.id }}">
-                                            <i class="fas fa-edit"></i> Editar Usuario
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
-                    <!-- Modal: Cambiar Contraseña -->
-                    <div class="modal fade" id="cambiarContraseñaModal{{ usuario.id }}" tabindex="-1"
-                        aria-labelledby="cambiarContraseñaLabel{{ usuario.id }}" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="cambiarContraseñaLabel{{ usuario.id }}">Cambiar
-                                        Contraseña</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                        aria-label="Close"></button>
-                                </div>
-                                <div class="modal-body">
+    <!-- Hacer la tabla responsive -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Número de Documento</th>
+                    <th>Nombre de Usuario</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for usuario in usuarios %}
+                <tr>
+                    <td>{{ usuario.documento }}</td>
+                    <td>{{ usuario.nombre_usuario }}</td>
+                    <td>{{ usuario.correo }}</td>
+                    <td>{{ usuario.rol }}</td>
+                    <td>
+                        {% if usuario.estado == 1 %}
+                        <span class="badge-success">Activo</span>
+                        {% else %}
+                        <span class="badge-success-danger">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="dropdown actions">
+                            <button class="btn-acciones" type="button" id="accionesDropdown{{ usuario.id }}"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-caret-down"></i>
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ usuario.id }}">
+                                <!-- Opciones -->
+                                <li>
+                                    <a class="dropdown-item text-warning" href="#" data-bs-toggle="modal"
+                                        data-bs-target="#cambiarContraseñaModal{{ usuario.id }}">
+                                        <i class="fas fa-key"></i> Cambiar Contraseña
+                                    </a>
+                                </li>
+                                <li>
                                     <form method="POST"
-                                        action="{{ url_for('admin.cambiar_contraseña', usuario_id=usuario.id) }}">
-                                        <div class="mb-3">
-                                            <label for="contraseña{{ usuario.id }}" class="form-label">Nueva
-                                                Contraseña</label>
-                                            <input type="password" name="contraseña" id="contraseña{{ usuario.id }}"
-                                                class="form-control" placeholder="Ingrese la nueva contraseña" required>
-                                            <small id="passwordStrength{{ usuario.id }}" class="form-text"></small>
-                                            <ul id="passwordConditions{{ usuario.id }}" class="form-text">
-                                                <li id="lengthCondition{{ usuario.id }}" style="color: red;">Debe tener
-                                                    al menos 8 caracteres</li>
-                                                <li id="uppercaseCondition{{ usuario.id }}" style="color: red;">Debe
-                                                    incluir al menos una letra mayúscula</li>
-                                                <li id="lowercaseCondition{{ usuario.id }}" style="color: red;">Debe
-                                                    incluir al menos una letra minúscula</li>
-                                                <li id="numberCondition{{ usuario.id }}" style="color: red;">Debe
-                                                    incluir al menos un número</li>
-                                                <li id="specialCharCondition{{ usuario.id }}" style="color: red;">Debe
-                                                    incluir al menos un carácter especial (@, $, !, %, *, ?, &)</li>
-                                            </ul>
-                                        </div>
-                                        <script>
-                                            document.addEventListener('DOMContentLoaded', function () {
-                                                const passwordInput = document.getElementById('contraseña{{ usuario.id }}');
-                                                const confirmPasswordInput = document.getElementById('confirmar_contraseña{{ usuario.id }}');
-                                                const passwordStrength = document.getElementById('passwordStrength{{ usuario.id }}');
-                                                const passwordMatch = document.getElementById('passwordMatch{{ usuario.id }}');
-                                                const saveButton = document.querySelector(`#cambiarContraseñaModal{{ usuario.id }} .btn-success.w-100`);
-
-                                                // Condiciones individuales
-                                                const lengthCondition = document.getElementById('lengthCondition{{ usuario.id }}');
-                                                const uppercaseCondition = document.getElementById('uppercaseCondition{{ usuario.id }}');
-                                                const lowercaseCondition = document.getElementById('lowercaseCondition{{ usuario.id }}');
-                                                const numberCondition = document.getElementById('numberCondition{{ usuario.id }}');
-                                                const specialCharCondition = document.getElementById('specialCharCondition{{ usuario.id }}');
-
-                                                if (!passwordInput || !confirmPasswordInput || !passwordStrength || !passwordMatch || !saveButton) {
-                                                    console.error('No se encontraron los elementos necesarios para la validación.');
-                                                    return;
-                                                }
-
-                                                function evaluatePasswordStrength(password) {
-                                                    let strength = 0;
-                                                    if (password.length >= 8) strength++; // Longitud mínima
-                                                    if (/[A-Z]/.test(password)) strength++; // Al menos una letra mayúscula
-                                                    if (/[a-z]/.test(password)) strength++; // Al menos una letra minúscula
-                                                    if (/[0-9]/.test(password)) strength++; // Al menos un número
-                                                    if (/[@$!%*?&]/.test(password)) strength++; // Al menos un carácter especial
-
-                                                    switch (strength) {
-                                                        case 0:
-                                                        case 1:
-                                                            return { text: 'Muy débil', color: 'red' };
-                                                        case 2:
-                                                            return { text: 'Débil', color: 'orange' };
-                                                        case 3:
-                                                            return { text: 'Moderada', color: 'yellow' };
-                                                        case 4:
-                                                            return { text: 'Fuerte', color: 'lightgreen' };
-                                                        case 5:
-                                                            return { text: 'Muy fuerte', color: 'green' };
-                                                    }
-                                                }
-
-                                                function validatePasswordConditions(password) {
-                                                    // Validar cada condición
-                                                    lengthCondition.style.color = password.length >= 8 ? 'green' : 'red';
-                                                    uppercaseCondition.style.color = /[A-Z]/.test(password) ? 'green' : 'red';
-                                                    lowercaseCondition.style.color = /[a-z]/.test(password) ? 'green' : 'red';
-                                                    numberCondition.style.color = /[0-9]/.test(password) ? 'green' : 'red';
-                                                    specialCharCondition.style.color = /[@$!%*?&]/.test(password) ? 'green' : 'red';
-                                                }
-
-                                                function validatePasswords() {
-                                                    const password = passwordInput.value;
-                                                    const confirmPassword = confirmPasswordInput.value;
-
-                                                    // Evaluar la fortaleza de la contraseña
-                                                    const strength = evaluatePasswordStrength(password);
-                                                    passwordStrength.textContent = `Seguridad: ${strength.text}`;
-                                                    passwordStrength.style.color = strength.color;
-
-                                                    // Validar las condiciones de la contraseña
-                                                    validatePasswordConditions(password);
-
-                                                    // Validar si las contraseñas coinciden y si la fortaleza es suficiente
-                                                    if (password !== confirmPassword) {
-                                                        passwordMatch.textContent = 'Las contraseñas no coinciden.';
-                                                        passwordMatch.style.color = 'red';
-                                                        saveButton.disabled = true;
-                                                    } else if (strength.text === 'Muy débil' || strength.text === 'Débil') {
-                                                        passwordMatch.textContent = '';
-                                                        passwordStrength.textContent = 'La contraseña es demasiado débil.';
-                                                        passwordStrength.style.color = 'red';
-                                                        saveButton.disabled = true;
-                                                    } else {
-                                                        passwordMatch.textContent = 'Las contraseñas coinciden.';
-                                                        passwordMatch.style.color = 'green';
-                                                        saveButton.disabled = false;
-                                                    }
-                                                }
-
-                                                // Agregar eventos de entrada para validar en tiempo real
-                                                passwordInput.addEventListener('input', validatePasswords);
-                                                confirmPasswordInput.addEventListener('input', validatePasswords);
-                                            });
-                                        </script>
-                                        <div class="mb-3">
-                                            <label for="confirmar_contraseña{{ usuario.id }}"
-                                                class="form-label">Confirmar
-                                                Contraseña</label>
-                                            <input type="password" name="confirmar_contraseña"
-                                                id="confirmar_contraseña{{ usuario.id }}" class="form-control"
-                                                placeholder="Confirme la nueva contraseña" required>
-                                            <small id="passwordMatch{{ usuario.id }}" class="form-text"></small>
-                                        </div>
-                                        <div class="text-center">
-                                            <button type="submit" class="btn btn-success w-100">Guardar Cambios</button>
-                                        </div>
+                                        action="{{ url_for('admin.cambiar_estado_usuario', usuario_id=usuario.id) }}"
+                                        style="display: inline;">
+                                        {% if usuario.estado == 1 %}
+                                        <button type="submit" class="dropdown-item text-primary">
+                                            <i class="fas fa-ban"></i> Inactivar
+                                        </button>
+                                        {% else %}
+                                        <button type="submit" class="dropdown-item text-primary">
+                                            <i class="fas fa-check"></i> Activar
+                                        </button>
+                                        {% endif %}
                                     </form>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary"
-                                        data-bs-dismiss="modal">Cancelar</button>
-                                </div>
+                                </li>
+                                <li>
+                                    <form method="POST"
+                                        action="{{ url_for('admin.eliminar_usuario', usuario_id=usuario.id) }}"
+                                        style="display: inline;">
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="fas fa-trash-alt"></i> Eliminar
+                                        </button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item text-info" href="#" data-bs-toggle="modal"
+                                        data-bs-target="#editarUsuarioModal{{ usuario.id }}">
+                                        <i class="fas fa-edit"></i> Editar Usuario
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                <!-- Modal: Cambiar Contraseña -->
+                <div class="modal fade" id="cambiarContraseñaModal{{ usuario.id }}" tabindex="-1"
+                    aria-labelledby="cambiarContraseñaLabel{{ usuario.id }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="cambiarContraseñaLabel{{ usuario.id }}">
+                                    <i class="fas fa-key me-2"></i>Cambiar Contraseña
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form method="POST"
+                                    action="{{ url_for('admin.cambiar_contraseña', usuario_id=usuario.id) }}">
+                                    <div class="mb-3">
+                                        <label for="contraseña{{ usuario.id }}" class="form-label">Nueva
+                                            Contraseña</label>
+                                        <input type="password" name="contraseña" id="contraseña{{ usuario.id }}"
+                                            class="form-control" placeholder="Ingrese la nueva contraseña" required>
+                                        <small id="passwordStrength{{ usuario.id }}" class="form-text"></small>
+                                        <ul id="passwordConditions{{ usuario.id }}" class="form-text">
+                                            <li id="lengthCondition{{ usuario.id }}" style="color: red;">Debe tener
+                                                al menos 8 caracteres</li>
+                                            <li id="uppercaseCondition{{ usuario.id }}" style="color: red;">Debe
+                                                incluir al menos una letra mayúscula</li>
+                                            <li id="lowercaseCondition{{ usuario.id }}" style="color: red;">Debe
+                                                incluir al menos una letra minúscula</li>
+                                            <li id="numberCondition{{ usuario.id }}" style="color: red;">Debe
+                                                incluir al menos un número</li>
+                                            <li id="specialCharCondition{{ usuario.id }}" style="color: red;">Debe
+                                                incluir al menos un carácter especial (@, $, !, %, *, ?, &)</li>
+                                        </ul>
+                                    </div>
+                                    <script>
+                                        document.addEventListener('DOMContentLoaded', function () {
+                                            const passwordInput = document.getElementById('contraseña{{ usuario.id }}');
+                                            const confirmPasswordInput = document.getElementById('confirmar_contraseña{{ usuario.id }}');
+                                            const passwordStrength = document.getElementById('passwordStrength{{ usuario.id }}');
+                                            const passwordMatch = document.getElementById('passwordMatch{{ usuario.id }}');
+                                            const saveButton = document.querySelector(`#cambiarContraseñaModal{{ usuario.id }} .btn-success.w-100`);
+
+                                            // Condiciones individuales
+                                            const lengthCondition = document.getElementById('lengthCondition{{ usuario.id }}');
+                                            const uppercaseCondition = document.getElementById('uppercaseCondition{{ usuario.id }}');
+                                            const lowercaseCondition = document.getElementById('lowercaseCondition{{ usuario.id }}');
+                                            const numberCondition = document.getElementById('numberCondition{{ usuario.id }}');
+                                            const specialCharCondition = document.getElementById('specialCharCondition{{ usuario.id }}');
+
+                                            if (!passwordInput || !confirmPasswordInput || !passwordStrength || !passwordMatch || !saveButton) {
+                                                console.error('No se encontraron los elementos necesarios para la validación.');
+                                                return;
+                                            }
+
+                                            function evaluatePasswordStrength(password) {
+                                                let strength = 0;
+                                                if (password.length >= 8) strength++; // Longitud mínima
+                                                if (/[A-Z]/.test(password)) strength++; // Al menos una letra mayúscula
+                                                if (/[a-z]/.test(password)) strength++; // Al menos una letra minúscula
+                                                if (/[0-9]/.test(password)) strength++; // Al menos un número
+                                                if (/[@$!%*?&]/.test(password)) strength++; // Al menos un carácter especial
+
+                                                switch (strength) {
+                                                    case 0:
+                                                    case 1:
+                                                        return { text: 'Muy débil', color: 'red' };
+                                                    case 2:
+                                                        return { text: 'Débil', color: 'orange' };
+                                                    case 3:
+                                                        return { text: 'Moderada', color: 'yellow' };
+                                                    case 4:
+                                                        return { text: 'Fuerte', color: 'lightgreen' };
+                                                    case 5:
+                                                        return { text: 'Muy fuerte', color: 'green' };
+                                                }
+                                            }
+
+                                            function validatePasswordConditions(password) {
+                                                // Validar cada condición
+                                                lengthCondition.style.color = password.length >= 8 ? 'green' : 'red';
+                                                uppercaseCondition.style.color = /[A-Z]/.test(password) ? 'green' : 'red';
+                                                lowercaseCondition.style.color = /[a-z]/.test(password) ? 'green' : 'red';
+                                                numberCondition.style.color = /[0-9]/.test(password) ? 'green' : 'red';
+                                                specialCharCondition.style.color = /[@$!%*?&]/.test(password) ? 'green' : 'red';
+                                            }
+
+                                            function validatePasswords() {
+                                                const password = passwordInput.value;
+                                                const confirmPassword = confirmPasswordInput.value;
+
+                                                // Evaluar la fortaleza de la contraseña
+                                                const strength = evaluatePasswordStrength(password);
+                                                passwordStrength.textContent = `Seguridad: ${strength.text}`;
+                                                passwordStrength.style.color = strength.color;
+
+                                                // Validar las condiciones de la contraseña
+                                                validatePasswordConditions(password);
+
+                                                // Validar si las contraseñas coinciden y si la fortaleza es suficiente
+                                                if (password !== confirmPassword) {
+                                                    passwordMatch.textContent = 'Las contraseñas no coinciden.';
+                                                    passwordMatch.style.color = 'red';
+                                                    saveButton.disabled = true;
+                                                } else if (strength.text === 'Muy débil' || strength.text === 'Débil') {
+                                                    passwordMatch.textContent = '';
+                                                    passwordStrength.textContent = 'La contraseña es demasiado débil.';
+                                                    passwordStrength.style.color = 'red';
+                                                    saveButton.disabled = true;
+                                                } else {
+                                                    passwordMatch.textContent = 'Las contraseñas coinciden.';
+                                                    passwordMatch.style.color = 'green';
+                                                    saveButton.disabled = false;
+                                                }
+                                            }
+
+                                            // Agregar eventos de entrada para validar en tiempo real
+                                            passwordInput.addEventListener('input', validatePasswords);
+                                            confirmPasswordInput.addEventListener('input', validatePasswords);
+                                        });
+                                    </script>
+                                    <div class="mb-3">
+                                        <label for="confirmar_contraseña{{ usuario.id }}"
+                                            class="form-label">Confirmar
+                                            Contraseña</label>
+                                        <input type="password" name="confirmar_contraseña"
+                                            id="confirmar_contraseña{{ usuario.id }}" class="form-control"
+                                            placeholder="Confirme la nueva contraseña" required>
+                                        <small id="passwordMatch{{ usuario.id }}" class="form-text"></small>
+                                    </div>
+                                    <div class="text-center">
+                                        <button type="submit" class="btn btn-success w-100">Guardar Cambios</button>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary"
+                                    data-bs-dismiss="modal">Cancelar</button>
                             </div>
                         </div>
                     </div>
-                    <!-- Modal: Editar Usuario -->
-                    <div class="modal fade" id="editarUsuarioModal{{ usuario.id }}" tabindex="-1"
-                        aria-labelledby="editarUsuarioLabel{{ usuario.id }}" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="editarUsuarioLabel{{ usuario.id }}">Editar Usuario</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                        aria-label="Close"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <form method="POST" action="{{ url_for('admin.editar_usuario', usuario_id=usuario.id) }}">
-                                        <div class="mb-3">
-                                            <label for="documento{{ usuario.id }}" class="form-label">Número de Documento</label>
-                                            <input type="text" name="documento" id="documento{{ usuario.id }}" value="{{ usuario.documento }}" class="form-control" required>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="nombre_usuario{{ usuario.id }}" class="form-label">Nombre de Usuario</label>
-                                            <input type="text" name="nombre_usuario" id="nombre_usuario{{ usuario.id }}" value="{{ usuario.nombre_usuario }}" class="form-control" required>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="correo{{ usuario.id }}" class="form-label">Correo</label> <!-- Nuevo campo para correo -->
-                                            <input type="email" name="correo" id="correo{{ usuario.id }}" value="{{ usuario.correo }}" class="form-control" required>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="rol{{ usuario.id }}" class="form-label">Rol</label>
-                                            <select name="rol" id="rol{{ usuario.id }}" class="form-select" required>
-                                                <option value="administrador" {% if usuario.rol == 'administrador' %}selected{% endif %}>Administrador</option>
-                                                <option value="empleado" {% if usuario.rol == 'empleado' %}selected{% endif %}>Empleado</option>
-                                            </select>
-                                        </div>
-                                        <div class="text-center">
-                                            <button type="submit" class="btn btn-success w-100">Guardar Cambios</button>
-                                        </div>
-                                    </form>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary"
-                                        data-bs-dismiss="modal">Cancelar</button>
-                                </div>
+                </div>
+                <!-- Modal: Editar Usuario -->
+                <div class="modal fade" id="editarUsuarioModal{{ usuario.id }}" tabindex="-1"
+                    aria-labelledby="editarUsuarioLabel{{ usuario.id }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="editarUsuarioLabel{{ usuario.id }}">
+                                    <i class="fas fa-user-edit me-2"></i>Editar Usuario
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form method="POST" action="{{ url_for('admin.editar_usuario', usuario_id=usuario.id) }}">
+                                    <div class="mb-3">
+                                        <label for="documento{{ usuario.id }}" class="form-label">Número de Documento</label>
+                                        <input type="text" name="documento" id="documento{{ usuario.id }}" value="{{ usuario.documento }}" class="form-control" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="nombre_usuario{{ usuario.id }}" class="form-label">Nombre de Usuario</label>
+                                        <input type="text" name="nombre_usuario" id="nombre_usuario{{ usuario.id }}" value="{{ usuario.nombre_usuario }}" class="form-control" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="correo{{ usuario.id }}" class="form-label">Correo</label> <!-- Nuevo campo para correo -->
+                                        <input type="email" name="correo" id="correo{{ usuario.id }}" value="{{ usuario.correo }}" class="form-control" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="rol{{ usuario.id }}" class="form-label">Rol</label>
+                                        <select name="rol" id="rol{{ usuario.id }}" class="form-select" required>
+                                            <option value="administrador" {% if usuario.rol == 'administrador' %}selected{% endif %}>Administrador</option>
+                                            <option value="empleado" {% if usuario.rol == 'empleado' %}selected{% endif %}>Empleado</option>
+                                        </select>
+                                    </div>
+                                    <div class="text-center">
+                                        <button type="submit" class="btn btn-success w-100">Guardar Cambios</button>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary"
+                                    data-bs-dismiss="modal">Cancelar</button>
                             </div>
                         </div>
                     </div>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+                </div>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 
-
-        <!-- Modal: Crear Usuario -->
-        <div class="modal fade" id="crearUsuarioModal" tabindex="-1" aria-labelledby="crearUsuarioModalLabel"
-            aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="crearUsuarioModalLabel">Registrar Nuevo Usuario</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <form method="POST" action="{{ url_for('admin.crear_usuario') }}">
-                            <div class="mb-3">
-                                <label for="documento" class="form-label">Número de Documento</label>
-                                <input type="text" name="documento" id="documento" class="form-control"
-                                    placeholder="Ingrese el número de documento" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="nombre_usuario" class="form-label">Nombre de Usuario</label>
-                                <input type="text" name="nombre_usuario" id="nombre_usuario" class="form-control"
-                                    required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="correo" class="form-label">Correo</label> <!-- Nuevo campo para correo -->
-                                <input type="email" name="correo" id="correo" class="form-control"
-                                    placeholder="Ingrese el correo electrónico" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="contraseña" class="form-label">Contraseña</label>
-                                <input type="password" name="contraseña" id="contraseña" class="form-control" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="rol" class="form-label">Rol</label>
-                                <select name="rol" id="rol" class="form-select" required>
-                                    <option value="administrador">Administrador</option>
-                                    <option value="empleado">Empleado</option>
-                                </select>
-                            </div>
-                            <button type="submit" class="btn btn-success w-100">Registrar Usuario</button>
-                        </form>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    </div>
+    <!-- Modal: Crear Usuario -->
+    <div class="modal fade" id="crearUsuarioModal" tabindex="-1" aria-labelledby="crearUsuarioModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="crearUsuarioModalLabel">
+                        <i class="fas fa-user-plus me-2"></i>Registrar Nuevo Usuario
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="POST" action="{{ url_for('admin.crear_usuario') }}">
+                        <div class="mb-3">
+                            <label for="documento" class="form-label">Número de Documento</label>
+                            <input type="text" name="documento" id="documento" class="form-control"
+                                placeholder="Ingrese el número de documento" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="nombre_usuario" class="form-label">Nombre de Usuario</label>
+                            <input type="text" name="nombre_usuario" id="nombre_usuario" class="form-control"
+                                required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="correo" class="form-label">Correo</label>
+                            <input type="email" name="correo" id="correo" class="form-control"
+                                placeholder="Ingrese el correo electrónico" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contraseña" class="form-label">Contraseña</label>
+                            <input type="password" name="contraseña" id="contraseña" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="rol" class="form-label">Rol</label>
+                            <select name="rol" id="rol" class="form-select" required>
+                                <option value="administrador">Administrador</option>
+                                <option value="empleado">Empleado</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-save me-2"></i>Registrar Usuario
+                        </button>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cancelar
+                    </button>
                 </div>
             </div>
         </div>
-
-        {% endblock %}
-```
+    </div>
+</div>
+{% endblock %}
