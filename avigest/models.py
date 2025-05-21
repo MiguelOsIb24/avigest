@@ -51,7 +51,6 @@ class Lote(db.Model):
 
 class Inventario(db.Model):
     __tablename__ = 'inventario'
-KXIH
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(100), nullable=False)
     asignaciones = db.relationship('Asignaciones', backref='producto_asignaciones', cascade='all, delete-orphan')  # Cambiar el backref
