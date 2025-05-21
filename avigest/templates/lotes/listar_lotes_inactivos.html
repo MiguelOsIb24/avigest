@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Lotes Inactivos{% endblock %}
+{% block content %}
+<div class="text-center mb-4">
+        <h1>Lotes Inactivos (Completados)</h1>
+    </div>
+<div class="content mt-4">
+    
+    <div class="row justify-content-center">
+        {% if lotes %}
+        {% for lote in lotes %}
+        <div class="col-md-6 mb-6">
+            <div class="card bg-secondary text-white">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Lote: {{ lote.nombre }}</h5>
+                    <p class="card-text">
+                        <strong>Código:</strong> {{ lote.codigo }}<br>
+                        <strong>Cantidad de Aves:</strong> {{ lote.cantidad_aves }}<br>
+                        <strong>Fecha de Inicio:</strong> {{ lote.fecha_ingreso }}<br>
+                        <strong>Descripción:</strong> {{ lote.descripcion or 'Sin descripción' }}
+                    </p>
+                    <div class="d-flex flex-column align-items-center gap-2 mt-3">
+                        <!-- Botón Ver Dashboard Solo Lectura -->
+                        <form method="POST" action="{{ url_for('empleado.seleccionar_lote', lote_id=lote.id) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-info w-100"><i class="fas fa-eye"></i>Ver Lote</button>
+                        </form>
+                        <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_completo', lote_id=lote.id) }}" class="btn btn-dark w-100">
+                            <i class="fas fa-print"></i> Imprimir Informe
+                        </a>
+                        {% if current_user.rol == 'administrador' %}
+                        <form method="POST" action="{{ url_for('lotes.activar_lote', lote_id=lote.id) }}" style="width: 100%;">
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fas fa-undo"></i> Activar Lote
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-center">No hay lotes inactivos.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

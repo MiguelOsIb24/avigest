@@ -48,9 +48,15 @@
         <!-- Tarjeta de Inventario -->
         <div class="row justify-content-left mb-4">
             <div class="col-md-4">   
-                        <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" class="btn btn-light">
-                            Ver Inventario
-                        </a>
+                <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" class="btn btn-light">
+                    Ver Inventario
+                </a>
+            </div>
+            <!-- Botón Lotes Completados/Finalizados -->
+            <div class="col-md-4">
+                <a href="{{ url_for('lotes.listar_lotes_inactivos') }}" class="btn btn-secondary">
+                    <i class="fas fa-archive"></i> Lotes Finalizados
+                </a>
             </div>
 
         <!-- Buscador de lotes -->
@@ -71,9 +77,9 @@
             {% if lotes %}
             {% set colores = ['bg-primary', 'bg-success', 'bg-warning', 'bg-danger', 'bg-info'] %}
 
-            {% for lote in lotes if not request.args.get('query') or
+            {% for lote in lotes if (lote.activo and (not request.args.get('query') or
                 (request.args.get('query')|lower in lote.nombre|lower) or
-                (request.args.get('query')|lower in lote.codigo|lower) %}
+                (request.args.get('query')|lower in lote.codigo|lower))) %}
             <div class="col-md-4 mb-4">
                 <div class="card {{ colores[(loop.index0) % colores|length] }} text-white">
                     <div class="card-body text-center">

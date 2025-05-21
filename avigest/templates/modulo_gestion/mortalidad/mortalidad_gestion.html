@@ -10,6 +10,12 @@
         <h1 class="text-center">Gestión de Mortalidad</h1>
         <h3 class="text-center mb-4">Lote: {{ lote.nombre }}</h3>
 
+        {% if not lote.activo %}
+        <div class="alert alert-danger text-center fw-bold fs-5 mb-4" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> Este lote está INACTIVO. Solo lectura.
+        </div>
+        {% endif %}
+
         <!-- Resumen del lote -->
         <div class="text-center mb-4">
             <h4 class="card-title">Resumen del Lote</h4>
@@ -18,16 +24,20 @@
             <p class="card-text"><strong>Cantidad de Aves en el Lote:</strong> {{ cantidad_aves }}</p>
         </div>
 
-            <!-- Botones -->
+        <!-- Botones -->
         <div class="text-center">
-
             <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
-
-                <!-- BOTON CREAR -->
+                <!-- Botón Crear -->
+                {% if not lote.activo %}
+                <button class="btn btn-success mb-4" disabled title="Activa el lote para registrar mortalidad">
+                    Registrar Mortalidad
+                </button>
+                {% else %}
                 <button class="btn btn-success mb-4" data-bs-toggle="modal" data-bs-target="#registrarMortalidadModal">
                     Registrar Mortalidad
                 </button>
-            
+                {% endif %}
+
                 <!-- Botón Imprimir Reporte -->
                 <div class="text-end mb-3">
                     <a href="{{ url_for('modulo_reportes.reporte_mortalidad.generar_reporte_mortalidad', lote_id=lote.id) }}" class="btn btn-primary">
@@ -35,69 +45,76 @@
                     </a>
                 </div>
 
-                <!-- BOTON VOLVER -->
+                <!-- Botón Volver -->
                 <a href="{{ url_for('modulo_gestion.dashboard') }}" class="btn btn-secondary mb-4">
                     Volver
                 </a>
-
             </div>
         </div>
     </div>
-    
-<!-- Tabla para listar los registros -->
-<div class="table-container">
-    <table>
-        <thead>
-            <tr>
-                <th>Fecha</th>
-                <th>Número de Aves Fallecidas</th>
-                <th>Peso Promedio</th>
-                <th>Observaciones</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% if mortalidad %}
-            {% for registro in mortalidad %}
-            <tr>
-                <td>{{ registro.fecha }}</td>
-                <td>{{ registro.numero_decesos }} </td>
-                <td>{{ registro.peso_promedio or 'N/A' }} Kilogramos</td>
-                <td>{{ registro.observaciones or 'N/A' }}</td>
-                <td>
-                    <div class="dropdown.actions.btn">
-                        <button class="btn-acciones" type="button" id="accionesDropdown{{ registro.id }}"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-caret-down"></i>
-                        </button>
-                        <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ registro.id }}">
-                            <li>
-                                <button class="dropdown-item text-info" data-bs-toggle="modal"
-                                    data-bs-target="#editarMortalidadModal{{ registro.id }}">
-                                    <i class="fas fa-edit"></i> Editar
-                                </button>
-                            </li>
-                            <li>
-                                <form method="POST"
-                                    action="{{ url_for('modulo_gestion.mortalidad_gestion.eliminar_mortalidad', id=registro.id) }}"
-                                    style="display:inline;">
-                                    <button type="submit" class="dropdown-item text-danger"
-                                        onclick="return confirm('¿Estás seguro de que deseas eliminar este lote?')">
-                                        <i class="fas fa-trash-alt"></i> Eliminar
+
+    <!-- Tabla para listar los registros -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Número de Aves Fallecidas</th>
+                    <th>Peso Promedio</th>
+                    <th>Observaciones</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if mortalidad %}
+                {% for registro in mortalidad %}
+                <tr>
+                    <td>{{ registro.fecha }}</td>
+                    <td>{{ registro.numero_decesos }}</td>
+                    <td>{{ registro.peso_promedio or 'N/A' }} Kilogramos</td>
+                    <td>{{ registro.observaciones or 'N/A' }}</td>
+                    <td>
+                        <div class="dropdown.actions.btn">
+                            {% if not lote.activo %}
+                            <button class="btn-acciones" disabled title="Activa el lote para modificar los registros">
+                                <i class="fas fa-caret-down"></i>
+                            </button>
+                            {% else %}
+                            <button class="btn-acciones" type="button" id="accionesDropdown{{ registro.id }}"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-caret-down"></i>
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ registro.id }}">
+                                <li>
+                                    <button class="dropdown-item text-info" data-bs-toggle="modal"
+                                        data-bs-target="#editarMortalidadModal{{ registro.id }}">
+                                        <i class="fas fa-edit"></i> Editar
                                     </button>
-                                </form>
-                            </li>
-                    </div>
-                </td>
-            </tr>
-            {% endfor %}
-            {% else %}
-            <tr>
-                <td colspan="5" class="text-center">No hay registros de mortalidad disponibles para este lote.</td>
-            </tr>
-            {% endif %}
-        </tbody>
-    </table>
+                                </li>
+                                <li>
+                                    <form method="POST"
+                                        action="{{ url_for('modulo_gestion.mortalidad_gestion.eliminar_mortalidad', id=registro.id) }}"
+                                        style="display:inline;">
+                                        <button type="submit" class="dropdown-item text-danger"
+                                            onclick="return confirm('¿Estás seguro de que deseas eliminar este registro?')">
+                                            <i class="fas fa-trash-alt"></i> Eliminar
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center">No hay registros de mortalidad disponibles para este lote.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <!-- Modal para Registrar Mortalidad -->

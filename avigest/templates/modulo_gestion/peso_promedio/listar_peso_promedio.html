@@ -8,6 +8,11 @@
     <div class="text-center mb-3">
         <h1 class="text-center">Gestión de Peso Promedio</h1>
         <h3 class="text-center mb-3">Lote: {{ lote.nombre }}</h3>
+        {% if not lote.activo %}
+        <div class="alert alert-danger text-center fw-bold fs-5 mb-4" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> Este lote está INACTIVO. Solo lectura.
+        </div>
+        {% endif %}
         <div class="text-center mb-2">
             <h4 class="card-title">Resumen del Lote</h4>
             <p class="card-text"><strong>Peso Promedio Actual:</strong> {{ lote.peso_promedio_actual if lote.peso_promedio_actual is defined else 'N/A' }} kg</p>
@@ -15,11 +20,15 @@
         </div>
         <div class="d-flex justify-content-center gap-2 flex-wrap mb-2">
             <!-- Botón para abrir el modal de registro -->
-            <div>
-                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarPesoPromedioModal">
-                    Registrar Peso Promedio
-                </button>
-            </div>
+            {% if not lote.activo %}
+            <button class="btn btn-primary" disabled title="Activa el lote para registrar peso promedio">
+                Registrar Peso Promedio
+            </button>
+            {% else %}
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarPesoPromedioModal">
+                Registrar Peso Promedio
+            </button>
+            {% endif %}
 
             <!-- Botón para imprimir el reporte de peso promedio -->
             <a href="{{ url_for('modulo_reportes.reporte_peso.generar_reporte_peso_promedio', lote_id=lote.id) }}" class="btn btn-success">
@@ -52,6 +61,11 @@
                     <td>{{ registro.responsable }}</td>
                     <td>
                         <div class="dropdown.actions .btn">
+                            {% if not lote.activo %}
+                            <button class="btn-acciones" disabled title="Activa el lote para modificar los registros">
+                                <i class="fas fa-caret-down"></i>
+                            </button>
+                            {% else %}
                             <button class="btn-acciones" type="button" id="accionesDropdown{{ registro.id }}" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-caret-down"></i>
                             </button>
@@ -69,6 +83,7 @@
                                     </form>
                                 </li>
                             </ul>
+                            {% endif %}
                         </div>
                     </td>
                 </tr>

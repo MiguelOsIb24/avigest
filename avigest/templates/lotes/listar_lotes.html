@@ -3,78 +3,392 @@
 {% block title %}Gestión de Lotes{% endblock %}
 
 {% block content %}
-<div class="content mt-4">
-    <div class="text-center mb-4">
-        <h1>Lista de Lotes</h1>
+<style>
+/* Estilos específicos para la vista de lotes */
+.lotes-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 15px;
+}
+.page-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+.page-header h1 {
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 0.5rem;
+}
+.page-header .subtitle {
+    color: rgba(255,255,255,0.8);
+    font-size: 1.1rem;
+    font-weight: 300;
+}
+.search-container {
+    max-width: 600px;
+    margin: 0 auto 2rem;
+}
+.search-container .input-group {
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+.search-container input {
+    border: none;
+    padding: 12px 18px;
+    font-size: 1rem;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border-radius: 8px 0 0 8px !important;
+}
+.search-container input::placeholder {
+    color: rgba(255,255,255,0.6);
+}
+.search-container .btn {
+    padding: 0 20px;
+    background: linear-gradient(135deg, #6c63ff, #3F448D);
+    border: none;
+    font-weight: 600;
+}
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+.action-buttons .btn {
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+    border: none;
+}
+.action-buttons .btn-primary {
+    background: linear-gradient(135deg, #007bff, #6c63ff);
+}
+.action-buttons .btn-secondary {
+    background: rgba(255,255,255,0.15);
+}
+.action-buttons .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+}
+
+.lotes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    margin: 0 auto;
+    max-width: 1100px;
+}
+.lote-card {
+    background: rgba(40, 167, 69, 0.2);
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    overflow: visible; /* Permite que el contenido (dropdown) se muestre fuera de la tarjeta */
+    transition: all 0.3s ease;
+    border-top: 4px solid #28a745;
+    height: 100%;
+}
+.lote-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+}
+.lote-card-header {
+    padding: 16px 20px;
+    background: rgba(255,255,255,0.1);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.lote-card-header h5 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+.lote-card-body {
+    padding: 20px;
+}
+.lote-detail {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+}
+.lote-detail-label {
+    min-width: 110px;
+    font-weight: 500;
+    opacity: 0.9;
+    margin-right: 8px;
+}
+.lote-detail-value {
+    flex: 1;
+}
+.lote-actions {
+    padding: 15px 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.lote-card .btn {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s;
+    border: none;
+}
+.lote-card .btn-primary {
+    grid-column: span 2;
+    background: linear-gradient(135deg, #007bff, #0056b3);
+}
+.lote-card .btn-info {
+    grid-column: span 2;
+    background: linear-gradient(135deg, #17a2b8, #138496);
+}
+.lote-card .btn-warning {
+    background: linear-gradient(135deg, #ffc107, #d39e00);
+}
+.lote-card .btn-danger {
+    background: linear-gradient(135deg, #dc3545, #bd2130);
+}
+.lote-card .btn-dark {
+    background: linear-gradient(135deg, #343a40, #1d2124);
+}
+.lote-card .btn-secondary {
+    grid-column: span 2;
+    background: linear-gradient(135deg, #6c757d, #545b62);
+}
+.lote-card .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    margin: 20px auto;
+    max-width: 500px;
+}
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    opacity: 0.7;
+}
+.empty-state p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+}
+
+.lote-card .action-primary {
+    grid-column: span 2;
+    background: linear-gradient(135deg, #17a2b8, #138496);
+    margin-bottom: 0.5rem;
+}
+.lote-card .actions-dropdown {
+    grid-column: span 2;
+    position: relative;
+}
+.dropdown-toggle::after {
+    display: inline-block;
+    margin-left: 0.255em;
+    vertical-align: 0.255em;
+    content: "";
+    border-top: 0.3em solid;
+    border-right: 0.3em solid transparent;
+    border-bottom: 0;
+    border-left: 0.3em solid transparent;
+}
+.lote-actions-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: rgba(30, 30, 40, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 8px;
+    overflow: visible; /* Cambiado de 'hidden' a 'visible' */
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    z-index: 9999; /* Valor muy alto para asegurar que esté sobre todo */
+    display: none;
+    padding: 0.5rem 0;
+    margin-top: 5px;
+}
+
+.lote-actions-menu.show {
+    display: block;
+}
+.lote-action-item {
+    padding: 0.5rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: white;
+    transition: background 0.2s;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    font-size: 0.9rem;
+}
+.lote-action-item:hover {
+    background: rgba(255,255,255,0.1);
+}
+.lote-action-item i {
+    width: 20px;
+    text-align: center;
+}
+.lote-action-item.danger {
+    color: #ff6b6b;
+}
+.lote-action-item.warning {
+    color: #ffd166;
+}
+.lote-action-item.dark {
+    color: #c1c1c1;
+}
+.lote-action-item.success {
+    color: #69db7c;
+}
+
+@media (max-width: 768px) {
+    .lotes-grid {
+        grid-template-columns: 1fr;
+        max-width: 400px;
+    }
+    .lote-actions {
+        grid-template-columns: 1fr;
+    }
+    .lote-card .btn {
+        grid-column: span 1 !important;
+    }
+    .lote-actions-menu {
+        position: fixed; /* Cambiado a fixed en móviles */
+        top: auto; /* Reset top */
+        bottom: 20%; /* Posicionar desde abajo */
+        left: 10%;
+        right: 10%;
+        width: 80%; /* Ancho fijo */
+        max-height: 60vh; /* Altura máxima */
+        overflow-y: auto; /* Scroll si hay muchas opciones */
+    }
+}
+</style>
+
+<div class="lotes-container">
+    <div class="page-header">
+        <h1>Gestión de Lotes</h1>
+        <p class="subtitle">Administre los lotes activos del sistema</p>
     </div>
 
     <!-- Buscador de lotes -->
-    <div class="row justify-content-center mb-4">
-        <div class="col-md-6">
-            <form method="GET" action="{{ url_for('lotes.listar_lotes') }}">
-                <div class="input-group">
-                    <input type="text" name="query" class="form-control" placeholder="Buscar lote por nombre o código"
-                        value="{{ request.args.get('query', '') }}">
-                    <button class="btn btn-primary" type="submit">Buscar</button>
-                </div>
-            </form>
-        </div>
+    <div class="search-container">
+        <form method="GET" action="{{ url_for('lotes.listar_lotes') }}">
+            <div class="input-group">
+                <input type="text" name="query" class="form-control" 
+                    placeholder="Buscar lote por nombre o código"
+                    value="{{ request.args.get('query', '') }}">
+                <button class="btn btn-primary" type="submit">
+                    <i class="fas fa-search"></i> Buscar
+                </button>
+            </div>
+        </form>
     </div>
 
     <!-- Botones adicionales -->
-    <div class="d-flex justify-content-center gap-3 mb-4">
+    <div class="action-buttons">
         <a href="{{ url_for('modulo_reportes.reporte_general.reporte_global_completo') }}" class="btn btn-primary">
             <i class="fas fa-print"></i> Imprimir Informe Completo
         </a>
-        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Volver al Inicio</a>
+        <a href="{{ url_for('lotes.listar_lotes_inactivos') }}" class="btn btn-secondary">
+            <i class="fas fa-archive"></i> Lotes Inactivos
+        </a>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver al Inicio
+        </a>
     </div>
 
     <!-- Tarjetas de Lotes -->
-    <div class="row justify-content-center">
-        {% if lotes %}
-        {% set colores = ['bg-primary', 'bg-success', 'bg-warning', 'bg-danger', 'bg-info'] %}
-
+    {% if lotes %}
+    <div class="lotes-grid">
         {% for lote in lotes %}
-        <div class="col-md-4 mb-4">
-            <div class="card bg-success text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">Lote: {{ lote.nombre }}</h5>
-                    <p class="card-text">
-                        <strong>Código:</strong> {{ lote.codigo }}<br>
-                        <strong>Cantidad de Aves:</strong> {{ lote.cantidad_aves }}<br>
-                        <strong>Fecha de Inicio:</strong> {{ lote.fecha_ingreso }}<br>
-                        <strong>Descripción:</strong> {{ lote.descripcion or 'Sin descripción' }}
-                    </p>
-                    <div class="d-flex flex-column align-items-center gap-2 mt-3">
-                        
-                         <!-- Botón Ver Dashboard -->
-                        <form method="POST" action="{{ url_for('empleado.seleccionar_lote', lote_id=lote.id) }}" style="display:inline;">
-                            <button type="submit" class="btn btn-info w-100"><i class="fas fa-eye"></i>Ver Lote</button>
-                        </form>
-                        <!-- Botón Editar -->
-                        <button class="btn btn-warning w-100" data-bs-toggle="modal" data-bs-target="#editarLoteModal{{ lote.id }}">
-                            <i class="fas fa-edit"></i> Editar
+        <div class="lote-card">
+            <div class="lote-card-header">
+                <h5>{{ lote.nombre }}</h5>
+            </div>
+            <div class="lote-card-body">
+                <div class="lote-detail">
+                    <span class="lote-detail-label">Código:</span>
+                    <span class="lote-detail-value">{{ lote.codigo }}</span>
+                </div>
+                <div class="lote-detail">
+                    <span class="lote-detail-label">Cant. Aves:</span>
+                    <span class="lote-detail-value">{{ lote.cantidad_aves }}</span>
+                </div>
+                <div class="lote-detail">
+                    <span class="lote-detail-label">Fecha inicio:</span>
+                    <span class="lote-detail-value">{{ lote.fecha_ingreso }}</span>
+                </div>
+                <div class="lote-detail">
+                    <span class="lote-detail-label">Descripción:</span>
+                    <span class="lote-detail-value">{{ lote.descripcion or 'Sin descripción' }}</span>
+                </div>
+            </div>
+            <div class="lote-actions">
+                <form method="POST" action="{{ url_for('empleado.seleccionar_lote', lote_id=lote.id) }}" style="grid-column: span 2;">
+                    <button type="submit" class="btn btn-info action-primary w-100">
+                        <i class="fas fa-eye"></i> Ver Lote
+                    </button>
+                </form>
+                
+                <div class="actions-dropdown">
+                    <button type="button" class="btn btn-secondary w-100 dropdown-toggle" onclick="toggleActionsMenu(this)">
+                        <i class="fas fa-cog"></i> Más acciones
+                    </button>
+                    <div class="lote-actions-menu" id="loteActionsMenu{{ lote.id }}">
+                        <button type="button" class="lote-action-item warning" data-bs-toggle="modal" data-bs-target="#editarLoteModal{{ lote.id }}">
+                            <i class="fas fa-edit"></i> Editar Lote
                         </button>
-                        <!-- Botón Eliminar -->
-                        <form method="POST" action="{{ url_for('lotes.eliminar_lote', lote_id=lote.id) }}" style="width: 100%;">
-                            <button type="submit" class="btn btn-danger w-100"
-                                onclick="return confirm('¿Estás seguro de que deseas eliminar este lote?')">
-                                <i class="fas fa-trash-alt"></i> Eliminar
-                            </button>
-                        </form>
-                        <!-- Botón Imprimir Informe -->
-                        <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_completo', lote_id=lote.id) }}" class="btn btn-dark w-100">
+                        
+                        <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_completo', lote_id=lote.id) }}" class="lote-action-item dark">
                             <i class="fas fa-print"></i> Imprimir Informe
                         </a>
+                        
+                        {% if lote.activo %}
+                        <form method="POST" action="{{ url_for('lotes.marcar_completado', lote_id=lote.id) }}" style="width: 100%;">
+                            <button type="submit" class="lote-action-item success">
+                                <i class="fas fa-check"></i> Marcar como Completado
+                            </button>
+                        </form>
+                        {% endif %}
+                        
+                        <form method="POST" action="{{ url_for('lotes.eliminar_lote', lote_id=lote.id) }}" style="width: 100%;">
+                            <button type="submit" class="lote-action-item danger" 
+                                onclick="return confirm('¿Estás seguro de que deseas eliminar este lote?')">
+                                <i class="fas fa-trash-alt"></i> Eliminar Lote
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
         </div>
         {% endfor %}
-        {% else %}
-        <p class="text-center">No hay lotes disponibles.</p>
-        {% endif %}
     </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-folder-open"></i>
+        <p>No hay lotes disponibles.</p>
+    </div>
+    {% endif %}
 </div>
 
 <!-- Modales para editar lotes -->
@@ -123,4 +437,34 @@
     </div>
 </div>
 {% endfor %}
+<script>
+function toggleActionsMenu(button) {
+    // Obtener el menú específico de este botón
+    const menu = button.nextElementSibling;
+    
+    // Cerrar todos los demás menús primero
+    document.querySelectorAll('.lote-actions-menu').forEach(otherMenu => {
+        if (otherMenu !== menu) {
+            otherMenu.classList.remove('show');
+        }
+    });
+    
+    // Alternar la visibilidad del menú actual
+    menu.classList.toggle('show');
+    
+    // Evitar que el evento se propague al documento
+    event.stopPropagation();
+}
+
+// Cerrar menús al hacer clic en cualquier parte del documento
+document.addEventListener('click', function(event) {
+    // Si el clic no fue dentro de un menú dropdown o su botón
+    if (!event.target.closest('.actions-dropdown')) {
+        // Cerrar todos los menús
+        document.querySelectorAll('.lote-actions-menu').forEach(menu => {
+            menu.classList.remove('show');
+        });
+    }
+});
+</script>
 {% endblock %}

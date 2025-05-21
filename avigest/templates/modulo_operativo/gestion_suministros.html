@@ -14,12 +14,25 @@
 
         <h6 class="text-center mb-3">Aquí podrás gestionar las asignaciones de suministros para este lote.</h6>
         
+        {% if not lote.activo %}
+        <div class="alert alert-warning mt-3">
+            Este lote está inactivo. No puedes modificar registros hasta que sea activado.
+        </div>
+        {% endif %}
+
         <!-- Botones de acción -->
         <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
+            {% if not lote.activo %}
+            <!-- Botón deshabilitado para agregar una nueva asignación -->
+            <button class="btn btn-success" disabled title="Activa el lote para modificar los registros">
+                Agregar Asignación
+            </button>
+            {% else %}
             <!-- Botón para agregar una nueva asignación -->
             <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearAsignacionModal">
                 Agregar Asignación
             </button>
+            {% endif %}
 
             <!-- Botón para generar un reporte en PDF -->
             <a href="{{ url_for('modulo_reportes.reporte_suministros.generar_reporte_suministros', lote_id=lote.id) }}"
@@ -65,17 +78,29 @@
                             <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ asignacion.id }}">
                                 <li>
                                     <!-- Botón para editar la asignación -->
+                                    {% if not lote.activo %}
+                                    <button class="dropdown-item text-info" disabled title="Activa el lote para modificar los registros">
+                                        <i class="fas fa-edit"></i> Editar
+                                    </button>
+                                    {% else %}
                                     <button class="dropdown-item text-info" data-bs-toggle="modal" data-bs-target="#editarAsignacionModal{{ asignacion.id }}">
                                         <i class="fas fa-edit"></i> Editar
                                     </button>
+                                    {% endif %}
                                 </li>
                                 <li>
                                     <!-- Botón para eliminar la asignación -->
+                                    {% if not lote.activo %}
+                                    <button class="dropdown-item text-danger" disabled title="Activa el lote para modificar los registros">
+                                        <i class="fas fa-trash-alt"></i> Eliminar
+                                    </button>
+                                    {% else %}
                                     <form method="POST" action="{{ url_for('modulo_operativo.eliminar_asignacion_suministros', lote_id=lote.id, asignacion_id=asignacion.id) }}" style="display:inline;">
                                         <button type="submit" class="dropdown-item text-danger" onclick="return confirm('¿Estás seguro de que deseas eliminar este lote?')">
                                             <i class="fas fa-trash-alt"></i> Eliminar
                                         </button>
                                     </form>
+                                    {% endif %}
                                     <!-- Botón para imprimir el reporte -->
                                     <a href="{{ url_for('modulo_reportes.reporte_suministros.generar_reporte_suministros', lote_id=lote.id) }}" class="btn btn-info btn-sm">
                                         <i class="fas fa-print"></i> Imprimir Reporte

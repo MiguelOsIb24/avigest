@@ -41,6 +41,7 @@ class Lote(db.Model):
     fecha_egreso = db.Column(db.Date, nullable=True)
     numero_de_decesos = db.Column(db.Integer, default=0, nullable=False)
     tasa_mortalidad = db.Column(db.Float, nullable=True)
+    activo = db.Column(db.Boolean, default=True)
 
     # Relaciones con cascade
     asignaciones = db.relationship('Asignaciones', backref='lote', cascade='all, delete-orphan')

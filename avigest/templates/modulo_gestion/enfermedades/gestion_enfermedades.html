@@ -8,6 +8,12 @@
     <h1 class="text-center">Gestión de Enfermedades</h1>
     <h3 class="text-center text-muted mb-4">Lote: {{ lote.nombre }}</h3>
 
+    {% if not lote.activo %}
+    <div class="alert alert-danger text-center fw-bold fs-5 mb-4" role="alert">
+        <i class="fas fa-exclamation-triangle"></i> Este lote está INACTIVO. Solo lectura.
+    </div>
+    {% endif %}
+
     <!-- Resumen del lote -->
     <div class="text-center mb-4">
         <h4 class="card-title">Resumen del Lote</h4>
@@ -18,13 +24,19 @@
     <div class="text-center mb-4">
         <div class="d-flex justify-content-center gap-2 flex-wrap">
             <!-- Botón Registrar Enfermedad -->
+            {% if not lote.activo %}
+            <button class="btn btn-primary" disabled title="Activa el lote para registrar enfermedades">
+                Registrar Enfermedad
+            </button>
+            {% else %}
             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarEnfermedadModal">
                 Registrar Enfermedad
             </button>
+            {% endif %}
             <a href="{{ url_for('modulo_reportes.reporte_enfermedades.generar_reporte_enfermedades', lote_id=lote.id) }}"
-                                class="btn btn-success btn-sm">
-                                <i class="fas fa-print"></i> Imprimir Reporte de Enfermedades
-                            </a>
+               class="btn btn-success btn-sm">
+                <i class="fas fa-print"></i> Imprimir Reporte de Enfermedades
+            </a>
             <!-- Botón Volver -->
             <a href="{{ url_for('modulo_gestion.dashboard') }}" class="btn btn-secondary">
                 Volver
@@ -54,28 +66,27 @@
                     <td>{{ registro.fecha }}</td>
                     <td>
                         <div class="dropdown.actions.btn">
-                            <button class="btn-acciones" type="button" id="accionesDropdown{{ registro.id }}"
-                                data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-caret-down"></i>
+                            {% if not lote.activo %}
+                            <button class="dropdown-item text-info" disabled title="Activa el lote para modificar los registros">
+                                <i class="fas fa-edit"></i> Editar
                             </button>
-                            <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ registro.id }}">
-                                <li>
-                                    <button class="dropdown-item text-info" data-bs-toggle="modal"
-                                        data-bs-target="#editarEnfermedadModal{{ registro.id }}">
-                                        <i class="fas fa-edit"></i> Editar
-                                    </button>
-                                </li>
-                                <li>
-                                    <form method="POST"
-                                        action="{{ url_for('modulo_gestion.enfermedades.eliminar_enfermedad', id=registro.id) }}"
-                                        style="display:inline;">
-                                        <button type="submit" class="dropdown-item text-danger"
-                                            onclick="return confirm('¿Estás seguro de que deseas eliminar este registro?')">
-                                            <i class="fas fa-trash-alt"></i> Eliminar
-                                        </button>
-                                    </form>
-                                </li>
-                            </ul>
+                            <button class="dropdown-item text-danger" disabled title="Activa el lote para modificar los registros">
+                                <i class="fas fa-trash-alt"></i> Eliminar
+                            </button>
+                            {% else %}
+                            <button class="dropdown-item text-info" data-bs-toggle="modal"
+                                data-bs-target="#editarEnfermedadModal{{ registro.id }}">
+                                <i class="fas fa-edit"></i> Editar
+                            </button>
+                            <form method="POST"
+                                  action="{{ url_for('modulo_gestion.enfermedades.eliminar_enfermedad', id=registro.id) }}"
+                                  style="display:inline;">
+                                <button type="submit" class="dropdown-item text-danger"
+                                        onclick="return confirm('¿Estás seguro de que deseas eliminar este registro?')">
+                                    <i class="fas fa-trash-alt"></i> Eliminar
+                                </button>
+                            </form>
+                            {% endif %}
                         </div>
                     </td>
                 </tr>

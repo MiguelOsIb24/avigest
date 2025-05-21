@@ -12,9 +12,12 @@
          
         <h3 style="color: #00ff22; font-weight: bold;">Lote: {{ session['lote_nombre'] }}</h3> <!-- Cambia 'lote_nombre' según tu variable -->
         <h6 class="text-center mb-3 ">Administra y supervisa todas las operaciones relacionadas con el lote seleccionado.</h6>
+        {% if lote and not lote.activo %}
+        <div class="alert alert-danger text-center fw-bold fs-5 mb-4" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> Este lote está INACTIVO. Solo lectura.
+        </div>
+        {% endif %}
     </div>
-
-   
 
     <div class="row mt-4">
 

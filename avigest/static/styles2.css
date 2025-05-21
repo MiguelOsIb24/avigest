@@ -172,14 +172,11 @@ body {
 
 /* Contenido Principal */
 .content {
-    margin-left: 0; /* Elimina el margen inicial */
+    margin-left: 0;
     padding: 20px;
-    width: 100%; /* Asegura que el contenido ocupe todo el ancho disponible */
+    width: 100%;
     text-align: center;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 20px;
+    display: block;
     transition: margin-left 0.3s ease-in-out; /* Transición suave */
 }
 
@@ -187,11 +184,22 @@ body {
     margin-left: 250px; /* Solo aplica margen cuando la barra lateral está activa */
 }
 
+/* Centrado de la fila de tarjetas de lotes */
+.row.justify-content-center {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: stretch !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
 /* Tarjetas */
 .card {
     transition: transform 0.3s ease-in-out;
-    flex: 1 1 300px;
     max-width: 400px;
+    min-width: 280px;
+    margin-left: auto;
+    margin-right: auto;
     border-radius: 8px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }

@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-
 {% block title %}Gestión de Alimentación{% endblock %}
 
 {% block content %}
@@ -8,16 +7,25 @@
 <div class="content mt-4">
     <div class="text-center mb-4">
         <h1>Asignar Alimentos</h1>
-        <h3 style="color: #00ff22; font-weight: bold;">Lote: {{ lote.nombre }}</h3> <!-- Cambia 'lote_nombre' según tu variable -->
-
+        <h3 style="color: #00ff22; font-weight: bold;">Lote: {{ lote.nombre }}</h3>
         <h6 class="text-center mb-3">Aquí podrás gestionar las asignaciones de alimentación para este lote.</h6>
-        
+        {% if not lote.activo %}
+        <div class="alert alert-danger text-center fw-bold fs-5 mb-4" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> Este lote está INACTIVO. Solo lectura.
+        </div>
+        {% endif %}
         <!-- Botones alineados horizontalmente y del mismo estilo -->
         <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
             <!-- Botón Agregar -->
+            {% if not lote.activo %}
+            <button class="btn btn-success" disabled title="Activa el lote para modificar los registros">
+                Agregar Asignación
+            </button>
+            {% else %}
             <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearAsignacionModal">
                 Agregar Asignación
             </button>
+            {% endif %}
 
             <!-- Botón Imprimir -->
             <a href="{{ url_for('modulo_reportes.reporte_alimentos.generar_reporte_alimentos', lote_id=lote.id) }}"
@@ -65,16 +73,28 @@
                             </button>
                             <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ asignacion.id }}">
                                 <li>
+                                    {% if not lote.activo %}
+                                    <button class="dropdown-item text-info" disabled title="Activa el lote para modificar los registros">
+                                        <i class="fas fa-edit"></i> Editar
+                                    </button>
+                                    {% else %}
                                     <button class="dropdown-item text-info" data-bs-toggle="modal" data-bs-target="#editarAsignacionModal{{ asignacion.id }}">
                                         <i class="fas fa-edit"></i> Editar
                                     </button>
+                                    {% endif %}
                                 </li>
                                 <li>
+                                    {% if not lote.activo %}
+                                    <button class="dropdown-item text-danger" disabled title="Activa el lote para modificar los registros">
+                                        <i class="fas fa-trash-alt"></i> Eliminar
+                                    </button>
+                                    {% else %}
                                     <form method="POST" action="{{ url_for('modulo_operativo.eliminar_asignacion_alimentacion', lote_id=lote.id, asignacion_id=asignacion.id) }}" style="display:inline;">
                                         <button type="submit" class="dropdown-item text-danger" onclick="return confirm('¿Estás seguro de que deseas eliminar este lote?')">
                                             <i class="fas fa-trash-alt"></i> Eliminar
                                         </button>
                                     </form>
+                                    {% endif %}
                                     <a href="{{ url_for('modulo_reportes.reporte_alimentos.generar_reporte_alimentos', lote_id=lote.id) }}" class="btn btn-info btn-sm">
                                 <i class="fas fa-print"></i> Imprimir Reporte
 

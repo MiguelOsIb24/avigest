@@ -2,70 +2,259 @@
 {% block title %}Módulo de Gestión{% endblock %}
 
 {% block content %}
+<style>
+/* Estilos específicos para el dashboard de gestión */
+.gestion-dashboard {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 15px;
+}
+.dashboard-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    position: relative;
+}
+.dashboard-header h1 {
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 0.5rem;
+}
+.dashboard-header h3 {
+    color: #00ff22;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    font-size: 1.5rem;
+}
+.dashboard-header .subtitle {
+    color: rgba(255,255,255,0.8);
+    font-size: 1rem;
+    max-width: 650px;
+    margin: 0 auto;
+}
+.warning-inactive {
+    background: linear-gradient(135deg, rgba(220, 53, 69, 0.9), rgba(165, 29, 42, 0.9));
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin: 20px auto;
+    box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+    max-width: 650px;
+    border-left: 5px solid #721c24;
+    font-weight: 600;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+    70% { box-shadow: 0 0 0 15px rgba(220, 53, 69, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+}
+.warning-inactive i {
+    font-size: 1.5rem;
+}
 
-<!-- Contenido principal -->
-<div class="content mt-4">
-    <div class="text-center mb-4">
+.feature-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-bottom: 2rem;
+}
+.feature-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    z-index: 1;
+}
+.feature-card.warning::before { 
+    background: linear-gradient(90deg, #ffc107, #fd990d);
+}
+.feature-card.info::before { 
+    background: linear-gradient(90deg, #17a2b8, #138496);
+}
+.feature-card.danger::before { 
+    background: linear-gradient(90deg, #dc3545, #bd2130);
+}
+.feature-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+}
+.feature-card .icon {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    opacity: 0.9;
+}
+.feature-card .card-body {
+    padding: 25px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.feature-card h5 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+.feature-card p {
+    margin-bottom: 20px;
+    opacity: 0.9;
+    flex: 1;
+}
+.feature-card .btn {
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    backdrop-filter: blur(5px);
+    border: none;
+    position: relative;
+    overflow: hidden;
+}
+.feature-card .btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgba(255,255,255,0.1), rgba(255,255,255,0));
+    transition: transform 0.3s ease;
+    transform: translateY(-100%);
+}
+.feature-card .btn:hover::after {
+    transform: translateY(0);
+}
+.feature-card .btn:hover {
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.warning-card { background: linear-gradient(135deg, rgba(255, 193, 7, 0.2), rgba(253, 153, 13, 0.2)); }
+.info-card { background: linear-gradient(135deg, rgba(23, 162, 184, 0.2), rgba(19, 132, 150, 0.2)); }
+.danger-card { background: linear-gradient(135deg, rgba(220, 53, 69, 0.2), rgba(189, 33, 48, 0.2)); }
+
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+.action-btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.25s ease;
+    text-decoration: none;
+    min-width: 250px;
+    justify-content: center;
+}
+.action-btn.primary {
+    background: linear-gradient(135deg, #007bff, #6c63ff);
+    color: white;
+}
+.action-btn.secondary {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+.action-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+}
+@media (max-width: 768px) {
+    .feature-cards {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="gestion-dashboard">
+    <div class="dashboard-header">
         <h1>Módulo de Gestión</h1>
-        <!-- Mostrar el nombre del lote seleccionado -->
-        <h3 style="color: #00ff22; font-weight: bold;">Lote: {{ session['lote_nombre'] }}</h3>
-        <h6 class="text-center mb-3">Administra y supervisa todas las operaciones relacionadas con el lote seleccionado.
-        </h6>
+        <h3>Lote: {{ session['lote_nombre'] }}</h3>
+        <p class="subtitle">Administra y supervisa todas las operaciones relacionadas con el lote seleccionado.</p>
+        
+        {% if lote and not lote.activo %}
+        <div class="warning-inactive">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>Este lote está INACTIVO. Solo lectura.</span>
+        </div>
+        {% endif %}
     </div>
 
-    <div class="row mt-4">
+    <div class="feature-cards">
         <!-- Tarjeta: Enfermedades -->
-        <div class="col-md-4 mt-4">
-            <div class="card bg-warning text-white text-center p-3">
+        <div class="feature-card warning-card warning">
+            <div class="card-body">
                 <i class="fas fa-virus icon"></i>
                 <h5>Gestión de Enfermedades</h5>
-                <p>Registra y supervisa las enfermedades del lote.</p>
+                <p>Registra y supervisa las enfermedades del lote. Mantén un registro detallado de los tratamientos aplicados.</p>
                 <a href="{{ url_for('modulo_gestion.enfermedades.listar_enfermedades', lote_id=session['lote_id']) }}" 
-                   class="btn btn-light btn-sm">
-                    Ir a Enfermedades
+                   class="btn">
+                    Ir a Enfermedades <i class="fas fa-arrow-right"></i>
                 </a>
             </div>
         </div>
 
         <!-- Tarjeta: Peso Promedio -->
-        <div class="col-md-4 mt-4">
-            <div class="card bg-info text-white text-center p-3">
+        <div class="feature-card info-card info">
+            <div class="card-body">
                 <i class="fas fa-weight icon"></i>
                 <h5>Gestión de Peso Promedio</h5>
-                <p>Registra y supervisa el peso promedio del lote.</p>
+                <p>Registra y supervisa el peso promedio del lote. Controla el desarrollo óptimo de las aves.</p>
                 <a href="{{ url_for('modulo_gestion.peso_promedio_gestion.listar_peso_promedio', lote_id=session['lote_id']) }}" 
-                   class="btn btn-light btn-sm">
-                    Ir a Peso Promedio
+                   class="btn">
+                    Ir a Peso Promedio <i class="fas fa-arrow-right"></i>
                 </a>
             </div>
         </div>
 
         <!-- Tarjeta: Mortalidad -->
-        <div class="col-md-4 mt-4">
-            <div class="card bg-danger text-white text-center p-3">
+        <div class="feature-card danger-card danger">
+            <div class="card-body">
                 <i class="fas fa-skull-crossbones icon"></i>
                 <h5>Gestión de Mortalidad</h5>
-                <p>Registra y supervisa la mortalidad de el lote</p>
+                <p>Registra y supervisa la mortalidad del lote. Analiza las causas y toma medidas correctivas.</p>
                 <a href="{{ url_for('modulo_gestion.mortalidad_gestion.listar_mortalidad_por_lote', lote_id=session['lote_id']) }}" 
-                   class="btn btn-light btn-sm">
-                    Ir a Mortalidad
+                   class="btn">
+                    Ir a Mortalidad <i class="fas fa-arrow-right"></i>
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- Botón para Imprimir Reporte General -->
-    <div class="text-center mt-4">
-        <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_gestion', lote_id=session['lote_id']) }}"
-            class="btn btn-primary">
-            <i class="fas fa-print"></i> Imprimir Reporte General del Modulo de Gestión.
+    <!-- Botones de acción -->
+    <div class="action-buttons">
+        <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_gestion', lote_id=session['lote_id']) }}" class="action-btn primary">
+            <i class="fas fa-print"></i> Imprimir Reporte General
+        </a>
+        <a href="{{ url_for('empleado.dashboard') }}" class="action-btn secondary">
+            <i class="fas fa-arrow-left"></i> Volver al inicio
         </a>
     </div>
-
-    <!-- Botón volver -->
-    <div class="text-center mt-4">
-        <a href="{{ url_for('empleado.dashboard') }}" class="btn btn-secondary">Volver al inicio</a>
-    </div>
 </div>
-
 {% endblock %}
