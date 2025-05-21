@@ -1,40 +1,45 @@
 {% extends "base.html" %}
-{% block title %}Gestión de Suministros{% endblock %}
+{% block title %}Gestión de Alimentación{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tables.css') }}">
 
-<!-- Contenido principal -->
-<div class="content mt-4">
-    <h1 class="text-center">Gestión de Alimentación</h1>
+<!-- Usamos la misma estructura que en suministros_inventario.html -->
+<div class="content-wrapper">
+    <div class="text-center mb-4">
+        <h1>Gestión de Alimentación</h1>
+        
+        <div class="actions-container">
+            <!-- Botón Crear Producto -->
+            <div>
+                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearProductoModal">
+                    <i class="fas fa-plus"></i> Crear Producto
+                </button>
+            </div>
+            
+            <!-- Boton Buscador -->
+            <form method="GET" action="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}">
+                <div class="input-group">
+                    <input type="text" name="query" class="form-control" placeholder="Buscar producto" value="{{ query }}">
+                    <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> Buscar</button>
+                </div>
+            </form>
 
+            <!-- Botón para imprimir reporte de alimentos -->
+            <div>
+                <a href="{{ url_for('modulo_reportes.reporte_inventario.reporte_inventario_alimentos') }}" class="btn btn-primary">
+                    <i class="fas fa-print"></i> Imprimir Reporte de Alimentos
+                </a>
+            </div>
 
-    <!-- Botón Crear Producto -->
-
-    <div class="text-end mb-3">
-        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearProductoModal">Crear Producto</button>
-    </div>
-
-
-    <!-- Boton Buscador -->
-    <form method="GET" action="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}" class="mb-4">
-        <div class="input-group">
-            <input type="text" name="query" class="form-control" placeholder="Buscar producto" value="{{ query }}">
-            <button class="btn btn-primary" type="submit">Buscar</button>
+            <!-- Botón volver -->
+            <div>
+                <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+            </div>
         </div>
-    </form>
-
-        <!-- Botón para imprimir reporte de alimentos -->
-        <div class="text-end mb-3">
-            <a href="{{ url_for('modulo_reportes.reporte_inventario.reporte_inventario_alimentos') }}" class="btn btn-primary">
-                <i class="fas fa-print"></i> Imprimir Reporte de Alimentos
-            </a>
-        </div>
-    </form>
-    <!-- Botón volver -->
-    <div class="text-center">
-        <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" class="btn btn-secondary">Volver</a>
     </div>
-
 
     <!-- Tabla de productos -->
     <div class="table-container">
@@ -77,8 +82,8 @@
                         {% endif %}
                     </td>
                     <td>
-                        <!-- Acciones con dropdown -->
-                        <div class="dropdown.actions .btn">
+                        <!-- Corregido: dropdown actions (sin puntos) -->
+                        <div class="dropdown actions">
                             <button class="btn-acciones" type="button" id="accionesDropdown{{ producto.id }}" data-bs-toggle="dropdown">
                                 <i class="fas fa-caret-down"></i>
                             </button>

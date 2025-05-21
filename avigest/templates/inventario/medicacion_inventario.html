@@ -3,268 +3,267 @@
 {% block title %}Gestión de Suministros{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tables.css') }}">
 
-    
-    <!-- Contenido principal -->
-<div class="content mt-4">
-    <h1 class="text-center">Gestión de Medicación</h1>
+<!-- Usamos la misma estructura que en suministros_inventario.html -->
+<div class="content-wrapper">
+    <div class="text-center mb-4">
+        <h1>Gestión de Medicación</h1>
+        
+        <div class="actions-container">
+            <!-- Botón para abrir el modal de Crear Medicamento -->
+            <div>
+                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearMedicamentoModal">
+                    <i class="fas fa-plus"></i> Agregar Medicamento
+                </button>
+            </div>
+            
+            <!-- Barra de búsqueda -->
+            <form method="GET" action="{{ url_for('inventario.medicacion.gestion_medicacion') }}">
+                <div class="input-group">
+                    <input type="text" name="query" class="form-control" placeholder="Buscar medicamento..." value="{{ query }}">
+                    <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> Buscar</button>
+                </div>
+            </form>
 
-        <!-- Botón para abrir el modal de Crear Medicamento -->
-        <div class="text-end mb-3">
-            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearMedicamentoModal">Agregar
-                Medicamento</button>
-        </div>
+            <!-- Botón para imprimir reporte de medicación -->
+            <div>
+                <a href="{{ url_for('modulo_reportes.reporte_inventario.reporte_inventario_medicacion') }}" class="btn btn-primary">
+                    <i class="fas fa-print"></i> Imprimir Reporte de Medicación
+                </a>
+            </div>
 
-        <!-- Barra de búsqueda -->
-        <div class="row mb-3">
-            <div class="col-12">
-                <form method="GET" action="{{ url_for('inventario.medicacion.gestion_medicacion') }}">
-                    <div class="input-group">
-                        <input type="text" name="query" class="form-control" placeholder="Buscar medicamento..."
-                            value="{{ query }}">
-                        <button class="btn btn-primary" type="submit">Buscar</button>
-                    </div>
-                </form>
+            <!-- Botón volver -->
+            <div>
+                <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
             </div>
         </div>
+    </div>
 
-        <!-- Botón para imprimir reporte de medicación -->
-        <div class="text-end mb-3">
-            <a href="{{ url_for('modulo_reportes.reporte_inventario.reporte_inventario_medicacion') }}" class="btn btn-primary">
-                <i class="fas fa-print"></i> Imprimir Reporte de Medicación
-            </a>
-        </div>
-
-        <!-- Botón volver -->
-        <div class="text-center">
-            <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" class="btn btn-secondary">Volver</a>
-        </div>
-
-        <!-- Tabla de Medicamentos -->
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Nombre</th>
-                        <th>Cantidad Inicial</th>
-                        <th>Cantidad Disponible</th>
-                        <th>Fecha de Ingreso</th>
-                        <th>Observaciones</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for medicamento in medicamentos %}
-                    <tr>
-                        <td>{{ medicamento.nombre }}</td>
-                        <td>{{ medicamento.cantidad_inicial }} {{ medicamento.unidad }}</td>
-                        <td>
-                            <span class="badge 
-                                {% if medicamento.cantidad_disponible / medicamento.cantidad_inicial > 0.66 %}
-                                    bg-success
-                                {% elif medicamento.cantidad_disponible / medicamento.cantidad_inicial > 0.33 %}
-                                    bg-warning
-                                {% else %}
-                                    bg-danger
-                                {% endif %}">
-                                {{ medicamento.cantidad_disponible }} {{ medicamento.unidad }}
-                            </span>
-                        </td>
-                        <td>{{ medicamento.fecha_ingreso }}</td>
-                        <td>{{ medicamento.observaciones or 'N/A' }}</td>
-                        <td>
-                            {% if medicamento.activo %}
-                            <span class="badge bg-success">Activo</span>
+    <!-- Tabla de Medicamentos -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Cantidad Inicial</th>
+                    <th>Cantidad Disponible</th>
+                    <th>Fecha de Ingreso</th>
+                    <th>Observaciones</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for medicamento in medicamentos %}
+                <tr>
+                    <td>{{ medicamento.nombre }}</td>
+                    <td>{{ medicamento.cantidad_inicial }} {{ medicamento.unidad }}</td>
+                    <td>
+                        <span class="badge 
+                            {% if medicamento.cantidad_disponible / medicamento.cantidad_inicial > 0.66 %}
+                                bg-success
+                            {% elif medicamento.cantidad_disponible / medicamento.cantidad_inicial > 0.33 %}
+                                bg-warning
                             {% else %}
-                            <span class="badge bg-danger">Inactivo</span>
-                            {% endif %}
-                        </td>
-                        <td>
+                                bg-danger
+                            {% endif %}">
+                            {{ medicamento.cantidad_disponible }} {{ medicamento.unidad }}
+                        </span>
+                    </td>
+                    <td>{{ medicamento.fecha_ingreso }}</td>
+                    <td>{{ medicamento.observaciones or 'N/A' }}</td>
+                    <td>
+                        {% if medicamento.activo %}
+                        <span class="badge bg-success">Activo</span>
+                        {% else %}
+                        <span class="badge bg-danger">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <!-- Corregido: dropdown actions (sin puntos) -->
+                        <div class="dropdown actions">
+                            <button class="btn-acciones" type="button"
+                                id="accionesDropdown{{ medicamento.id }}" data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                                <i class="fas fa-caret-down"></i>
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ medicamento.id }}">
+                                <!-- Botón para abrir el modal de Editar Medicamento -->
+                                <li>
+                                    <button class="dropdown-item text-warning" data-bs-toggle="modal"
+                                        data-bs-target="#editarMedicamentoModal{{ medicamento.id }}">
+                                        <i class="fas fa-edit"></i> Editar
+                                    </button>
+                                </li>
+                                <!-- Botón para abrir el modal de Eliminar Medicamento -->
+                                <li>
+                                    <button class="dropdown-item text-danger" data-bs-toggle="modal"
+                                        data-bs-target="#eliminarMedicamentoModal{{ medicamento.id }}">
+                                        <i class="fas fa-trash-alt"></i> Eliminar
+                                    </button>
+                                </li>
+                                <!-- Botón para abrir el modal de Inactivar/Activar Medicamento -->
+                                <li>
+                                    <button class="dropdown-item text-primary" data-bs-toggle="modal"
+                                        data-bs-target="#inactivarMedicamentoModal{{ medicamento.id }}">
+                                        {% if medicamento.activo %}
+                                        <i class="fas fa-ban"></i> Inactivar
+                                        {% else %}
+                                        <i class="fas fa-check"></i> Activar
+                                        {% endif %}
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
 
-                            <!-- Botón de acciones -->
-                            <div class="dropdown.actions .btn">
-                                <button class="btn-acciones" type="button"
-                                    id="accionesDropdown{{ medicamento.id }}" data-bs-toggle="dropdown"
-                                    aria-expanded="false">
-                                    <i class="fas fa-caret-down"></i> <!-- Ícono de tres puntos verticales -->
-                                </button>
-                                <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ medicamento.id }}">
-                                    <!-- Botón para abrir el modal de Editar Medicamento -->
-                                    <li>
-                                        <button class="dropdown-item text-warning" data-bs-toggle="modal"
-                                            data-bs-target="#editarMedicamentoModal{{ medicamento.id }}">
-                                            <i class="fas fa-edit"></i> Editar
-                                        </button>
-                                    </li>
-                                    <!-- Botón para abrir el modal de Eliminar Medicamento -->
-                                    <li>
-                                        <button class="dropdown-item text-danger" data-bs-toggle="modal"
-                                            data-bs-target="#eliminarMedicamentoModal{{ medicamento.id }}">
-                                            <i class="fas fa-trash-alt"></i> Eliminar
-                                        </button>
-                                    </li>
-                                    <!-- Botón para abrir el modal de Inactivar/Activar Medicamento -->
-                                    <li>
-                                        <button class="dropdown-item text-primary" data-bs-toggle="modal"
-                                            data-bs-target="#inactivarMedicamentoModal{{ medicamento.id }}">
-                                            {% if medicamento.activo %}
-                                            <i class="fas fa-ban"></i> Inactivar
-                                            {% else %}
-                                            <i class="fas fa-check"></i> Activar
-                                            {% endif %}
-                                        </button>
-                                    </li>
-                                </ul>
-                            </div>
+                    </td>
+                </tr>
 
-                        </td>
-                    </tr>
-
-                    <!-- Modal de Editar Medicamento -->
-                    <div class="modal fade" id="editarMedicamentoModal{{ medicamento.id }}" tabindex="-1"
-                        aria-labelledby="editarMedicamentoModalLabel{{ medicamento.id }}" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <form method="POST"
-                                    action="{{ url_for('inventario.medicacion.editar_medicamento', medicamento_id=medicamento.id) }}">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="editarMedicamentoModalLabel{{ medicamento.id }}">
-                                            Editar Medicamento</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                            aria-label="Close"></button>
+                <!-- Modal de Editar Medicamento -->
+                <div class="modal fade" id="editarMedicamentoModal{{ medicamento.id }}" tabindex="-1"
+                    aria-labelledby="editarMedicamentoModalLabel{{ medicamento.id }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="POST"
+                                action="{{ url_for('inventario.medicacion.editar_medicamento', medicamento_id=medicamento.id) }}">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="editarMedicamentoModalLabel{{ medicamento.id }}">
+                                        Editar Medicamento</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label for="nombre{{ medicamento.id }}" class="form-label">Nombre</label>
+                                        <input type="text" class="form-control" id="nombre{{ medicamento.id }}"
+                                            name="nombre" value="{{ medicamento.nombre }}" required>
                                     </div>
-                                    <div class="modal-body">
-                                        <div class="mb-3">
-                                            <label for="nombre{{ medicamento.id }}" class="form-label">Nombre</label>
-                                            <input type="text" class="form-control" id="nombre{{ medicamento.id }}"
-                                                name="nombre" value="{{ medicamento.nombre }}" required>
-                                        </div>
 
-                                        <div class="mb-3">
-                                            <label for="cantidad{{ medicamento.id }}" class="form-label">Cantidad
-                                                Inicial</label>
-                                            <input type="number" class="form-control" id="cantidad{{ medicamento.id }}"
-                                                name="cantidad_inicial" value="{{ medicamento.cantidad_inicial}}"
-                                                required>
-                                        </div>
+                                    <div class="mb-3">
+                                        <label for="cantidad{{ medicamento.id }}" class="form-label">Cantidad
+                                            Inicial</label>
+                                        <input type="number" class="form-control" id="cantidad{{ medicamento.id }}"
+                                            name="cantidad_inicial" value="{{ medicamento.cantidad_inicial}}"
+                                            required>
+                                    </div>
 
-                                        <div class="mb-3">
-                                            <label for="observaciones{{ medicamento.id }}"
-                                                class="form-label">Observaciones</label>
-                                            <textarea class="form-control" id="observaciones{{ medicamento.id }}"
-                                                name="descripcion" rows="3">{{ medicamento.observaciones }}</textarea>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="unidad{{ medicamento.id }}" class="form-label">Unidad</label>
-                                            <select class="form-select" id="unidad{{ medicamento.id }}" name="unidad"
-                                                required>
-                                                <option value="tabletas" {% if medicamento.unidad=='tabletas'
-                                                    %}selected{% endif %}>Tabletas</option>
-                                                <option value="capsulas" {% if medicamento.unidad=='capsulas'
-                                                    %}selected{% endif %}>Cápsulas</option>
-                                                <option value="ml" {% if medicamento.unidad=='ml' %}selected{% endif %}>
-                                                    Mililitros (ml)</option>
-                                                <option value="ampollas" {% if medicamento.unidad=='ampollas'
-                                                    %}selected{% endif %}>Ampollas</option>
-                                                <option value="unidades" {% if medicamento.unidad=='unidades'
-                                                    %}selected{% endif %}>Unidades</option>
-                                            </select>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="fecha_ingreso{{ medicamento.id }}" class="form-label">Fecha de
-                                                Ingreso</label>
-                                            <input type="date" class="form-control"
-                                                id="fecha_ingreso{{ medicamento.id }}" name="fecha_ingreso"
-                                                value="{{ medicamento.fecha_ingreso }}" required>
-                                        </div>
+                                    <div class="mb-3">
+                                        <label for="observaciones{{ medicamento.id }}"
+                                            class="form-label">Observaciones</label>
+                                        <textarea class="form-control" id="observaciones{{ medicamento.id }}"
+                                            name="descripcion" rows="3">{{ medicamento.observaciones }}</textarea>
                                     </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary"
-                                            data-bs-dismiss="modal">Cancelar</button>
-                                        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                                    <div class="mb-3">
+                                        <label for="unidad{{ medicamento.id }}" class="form-label">Unidad</label>
+                                        <select class="form-select" id="unidad{{ medicamento.id }}" name="unidad"
+                                            required>
+                                            <option value="tabletas" {% if medicamento.unidad=='tabletas'
+                                                %}selected{% endif %}>Tabletas</option>
+                                            <option value="capsulas" {% if medicamento.unidad=='capsulas'
+                                                %}selected{% endif %}>Cápsulas</option>
+                                            <option value="ml" {% if medicamento.unidad=='ml' %}selected{% endif %}>
+                                                Mililitros (ml)</option>
+                                            <option value="ampollas" {% if medicamento.unidad=='ampollas'
+                                                %}selected{% endif %}>Ampollas</option>
+                                            <option value="unidades" {% if medicamento.unidad=='unidades'
+                                                %}selected{% endif %}>Unidades</option>
+                                        </select>
                                     </div>
-                                </form>
-                            </div>
+                                    <div class="mb-3">
+                                        <label for="fecha_ingreso{{ medicamento.id }}" class="form-label">Fecha de
+                                            Ingreso</label>
+                                        <input type="date" class="form-control"
+                                            id="fecha_ingreso{{ medicamento.id }}" name="fecha_ingreso"
+                                            value="{{ medicamento.fecha_ingreso }}" required>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
-                    <!-- Modal de Inactivar/Activar Medicamento -->
-                    <div class="modal fade" id="inactivarMedicamentoModal{{ medicamento.id }}" tabindex="-1"
-                        aria-labelledby="inactivarMedicamentoModalLabel{{ medicamento.id }}" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <form method="POST"
-                                    action="{{ url_for('inventario.medicacion.inactivar_medicamento', medicamento_id=medicamento.id) }}">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="inactivarMedicamentoModalLabel{{ medicamento.id }}">
-                                            {% if medicamento.activo %}
-                                            Inactivar Medicamento
-                                            {% else %}
-                                            Activar Medicamento
-                                            {% endif %}
-                                        </h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                            aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <p>
-                                            {% if medicamento.activo %}
-                                            ¿Estás seguro de que deseas inactivar el medicamento <strong>{{
-                                                medicamento.nombre }}</strong>?
-                                            {% else %}
-                                            ¿Estás seguro de que deseas activar el medicamento <strong>{{
-                                                medicamento.nombre }}</strong>?
-                                            {% endif %}
-                                        </p>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary"
-                                            data-bs-dismiss="modal">Cancelar</button>
-                                        <button type="submit" class="btn btn-primary">
-                                            {% if medicamento.activo %}
-                                            Inactivar
-                                            {% else %}
-                                            Activar
-                                            {% endif %}
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
+                </div>
+                <!-- Modal de Inactivar/Activar Medicamento -->
+                <div class="modal fade" id="inactivarMedicamentoModal{{ medicamento.id }}" tabindex="-1"
+                    aria-labelledby="inactivarMedicamentoModalLabel{{ medicamento.id }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="POST"
+                                action="{{ url_for('inventario.medicacion.inactivar_medicamento', medicamento_id=medicamento.id) }}">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="inactivarMedicamentoModalLabel{{ medicamento.id }}">
+                                        {% if medicamento.activo %}
+                                        Inactivar Medicamento
+                                        {% else %}
+                                        Activar Medicamento
+                                        {% endif %}
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p>
+                                        {% if medicamento.activo %}
+                                        ¿Estás seguro de que deseas inactivar el medicamento <strong>{{
+                                            medicamento.nombre }}</strong>?
+                                        {% else %}
+                                        ¿Estás seguro de que deseas activar el medicamento <strong>{{
+                                            medicamento.nombre }}</strong>?
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">
+                                        {% if medicamento.activo %}
+                                        Inactivar
+                                        {% else %}
+                                        Activar
+                                        {% endif %}
+                                    </button>
+                                </div>
+                            </form>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Modal de Eliminar Medicamento -->
-                    <div class="modal fade" id="eliminarMedicamentoModal{{ medicamento.id }}" tabindex="-1"
-                        aria-labelledby="eliminarMedicamentoModalLabel{{ medicamento.id }}" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <form method="POST"
-                                    action="{{ url_for('inventario.medicacion.eliminar_medicamento', medicamento_id=medicamento.id) }}">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="eliminarMedicamentoModalLabel{{ medicamento.id }}">
-                                            Eliminar Medicamento</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                            aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <p>¿Estás seguro de que deseas eliminar el medicamento <strong>{{
-                                                medicamento.nombre }}</strong>?</p>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary"
-                                            data-bs-dismiss="modal">Cancelar</button>
-                                        <button type="submit" class="btn btn-danger">Eliminar</button>
-                                    </div>
-                                </form>
-                            </div>
+                <!-- Modal de Eliminar Medicamento -->
+                <div class="modal fade" id="eliminarMedicamentoModal{{ medicamento.id }}" tabindex="-1"
+                    aria-labelledby="eliminarMedicamentoModalLabel{{ medicamento.id }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="POST"
+                                action="{{ url_for('inventario.medicacion.eliminar_medicamento', medicamento_id=medicamento.id) }}">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="eliminarMedicamentoModalLabel{{ medicamento.id }}">
+                                        Eliminar Medicamento</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p>¿Estás seguro de que deseas eliminar el medicamento <strong>{{
+                                            medicamento.nombre }}</strong>?</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    
-
+                </div>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <!-- Modal de Crear Medicamento -->

@@ -2,9 +2,11 @@
 {% block title %}Gestión de Alimentación{% endblock %}
 
 {% block content %}
+<!-- Incluir CSS de tablas -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tables.css') }}">
 
-<!-- CONTENIDO  -->
-<div class="content mt-4">
+<!-- CONTENIDO PRINCIPAL -->
+<div class="content-wrapper">
     <div class="text-center mb-4">
         <h1>Asignar Alimentos</h1>
         <h3 style="color: #00ff22; font-weight: bold;">Lote: {{ lote.nombre }}</h3>
@@ -14,39 +16,42 @@
             <i class="fas fa-exclamation-triangle"></i> Este lote está INACTIVO. Solo lectura.
         </div>
         {% endif %}
-        <!-- Botones alineados horizontalmente y del mismo estilo -->
-        <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
+        
+        <!-- Botones de acción -->
+        <div class="actions-container">
             <!-- Botón Agregar -->
             {% if not lote.activo %}
-            <button class="btn btn-success" disabled title="Activa el lote para modificar los registros">
-                Agregar Asignación
-            </button>
+            <div>
+                <button class="btn btn-success" disabled title="Activa el lote para modificar los registros">
+                    <i class="fas fa-plus"></i> Agregar Asignación
+                </button>
+            </div>
             {% else %}
-            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearAsignacionModal">
-                Agregar Asignación
-            </button>
+            <div>
+                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearAsignacionModal">
+                    <i class="fas fa-plus"></i> Agregar Asignación
+                </button>
+            </div>
             {% endif %}
 
             <!-- Botón Imprimir -->
-            <a href="{{ url_for('modulo_reportes.reporte_alimentos.generar_reporte_alimentos', lote_id=lote.id) }}"
-               class="btn btn-primary">
-                <i class="fas fa-print"></i> Imprimir Reporte de Alimentación
-            </a>
+            <div>
+                <a href="{{ url_for('modulo_reportes.reporte_alimentos.generar_reporte_alimentos', lote_id=lote.id) }}" class="btn btn-primary">
+                    <i class="fas fa-print"></i> Imprimir Reporte de Alimentación
+                </a>
+            </div>
 
             <!-- Botón Volver -->
-            <a href="{{ url_for('modulo_operativo.dashboard') }}" class="btn btn-secondary">
-                Volver 
-            </a>
+            <div>
+                <a href="{{ url_for('modulo_operativo.dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver 
+                </a>
+            </div>
         </div>
-
     </div>
 
-
-
     <!-- Tabla de asignaciones -->
-    
     <div class="table-container">
-        
         <table>
             <thead>
                 <tr>
@@ -67,7 +72,7 @@
                     <td>{{ asignacion.fecha_asignacion }}</td>
                     <td>{{ asignacion.observaciones or 'N/A' }}</td>
                     <td>
-                        <div class="dropdown.actions .btn">
+                        <div class="dropdown actions">
                             <button class="btn-acciones" type="button" id="accionesDropdown{{ asignacion.id }}" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-caret-down"></i>
                             </button>
@@ -108,9 +113,7 @@
             </tbody>
         </table>
     </div>
-    
-    </div>
-    
+</div>
 
 <!-- Modal para Crear Asignación -->
 <div class="modal fade" id="crearAsignacionModal" tabindex="-1" aria-labelledby="crearAsignacionModalLabel" aria-hidden="true">

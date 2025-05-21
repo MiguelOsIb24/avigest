@@ -3,9 +3,11 @@
 {% block title %}Gestión de Suministros{% endblock %}
 
 {% block content %}
+<!-- Incluir CSS de tablas -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tables.css') }}">
 
 <!-- CONTENIDO PRINCIPAL -->
-<div class="content mt-4">
+<div class="content-wrapper">
     <!-- Encabezado de la página -->
     <div class="text-center mb-4">
         <h1>Asignar Suministros</h1>
@@ -21,29 +23,36 @@
         {% endif %}
 
         <!-- Botones de acción -->
-        <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
+        <div class="actions-container">
             {% if not lote.activo %}
             <!-- Botón deshabilitado para agregar una nueva asignación -->
-            <button class="btn btn-success" disabled title="Activa el lote para modificar los registros">
-                Agregar Asignación
-            </button>
+            <div>
+                <button class="btn btn-success" disabled title="Activa el lote para modificar los registros">
+                    <i class="fas fa-plus"></i> Agregar Asignación
+                </button>
+            </div>
             {% else %}
             <!-- Botón para agregar una nueva asignación -->
-            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearAsignacionModal">
-                Agregar Asignación
-            </button>
+            <div>
+                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearAsignacionModal">
+                    <i class="fas fa-plus"></i> Agregar Asignación
+                </button>
+            </div>
             {% endif %}
 
             <!-- Botón para generar un reporte en PDF -->
-            <a href="{{ url_for('modulo_reportes.reporte_suministros.generar_reporte_suministros', lote_id=lote.id) }}"
-               class="btn btn-primary">
-                <i class="fas fa-print"></i> Imprimir Reporte de Suministros
-            </a>
+            <div>
+                <a href="{{ url_for('modulo_reportes.reporte_suministros.generar_reporte_suministros', lote_id=lote.id) }}" class="btn btn-primary">
+                    <i class="fas fa-print"></i> Imprimir Reporte de Suministros
+                </a>
+            </div>
 
             <!-- Botón para volver al dashboard -->
-            <a href="{{ url_for('modulo_operativo.dashboard') }}" class="btn btn-secondary">
-                Volver 
-            </a>
+            <div>
+                <a href="{{ url_for('modulo_operativo.dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+            </div>
         </div>
     </div>
 
@@ -70,8 +79,8 @@
                     <td>{{ asignacion.fecha_asignacion }}</td>
                     <td>{{ asignacion.observaciones or 'N/A' }}</td>
                     <td>
-                        <!-- Menú desplegable para acciones -->
-                        <div class="dropdown.actions .btn">
+                        <!-- Menú desplegable para acciones - corregido -->
+                        <div class="dropdown actions">
                             <button class="btn-acciones" type="button" id="accionesDropdown{{ asignacion.id }}" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-caret-down"></i>
                             </button>

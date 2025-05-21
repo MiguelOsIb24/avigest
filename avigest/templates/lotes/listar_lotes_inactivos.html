@@ -1,47 +1,317 @@
 {% extends "base.html" %}
 {% block title %}Lotes Inactivos{% endblock %}
 {% block content %}
-<div class="text-center mb-4">
-        <h1>Lotes Inactivos (Completados)</h1>
-    </div>
-<div class="content mt-4">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tables.css') }}">
+
+<style>
+    /* Estilos específicos para el dashboard de lotes inactivos */
+    .lotes-dashboard {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px 15px;
+    }
     
-    <div class="row justify-content-center">
-        {% if lotes %}
+    .dashboard-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+        position: relative;
+    }
+    
+    .dashboard-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 1rem;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    .dashboard-header .subtitle {
+        color: rgba(255,255,255,0.8);
+        font-size: 1.1rem;
+        max-width: 700px;
+        margin: 0 auto;
+    }
+    
+    .search-container {
+        max-width: 600px;
+        margin: 0 auto 2rem;
+    }
+    
+    .lotes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+        margin-bottom: 2rem;
+    }
+    
+    .lote-card {
+        background: rgba(52, 58, 64, 0.65);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        position: relative;
+    }
+    
+    .lote-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, #6c63ff, #3a7bd5);
+        opacity: 0.8;
+    }
+    
+    .lote-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    .lote-card-header {
+        background: rgba(32, 38, 44, 0.8);
+        padding: 15px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .lote-card-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .lote-card-title i {
+        color: #6c63ff;
+        font-size: 1.3rem;
+    }
+    
+    .lote-badge {
+        background: rgba(220, 53, 69, 0.2);
+        color: #ff6b6b;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border: 1px solid rgba(220, 53, 69, 0.3);
+    }
+    
+    .lote-card-body {
+        padding: 20px;
+    }
+    
+    .lote-info {
+        margin-bottom: 20px;
+    }
+    
+    .info-row {
+        display: flex;
+        margin-bottom: 12px;
+    }
+    
+    .info-label {
+        width: 45%;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.7);
+    }
+    
+    .info-value {
+        width: 55%;
+        color: #fff;
+    }
+    
+    .lote-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .btn-lote {
+        padding: 10px 15px;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-lote.view {
+        background: linear-gradient(135deg, #17a2b8, #138496);
+        color: white;
+    }
+    
+    .btn-lote.print {
+        background: linear-gradient(135deg, #343a40, #23272b);
+        color: white;
+    }
+    
+    .btn-lote.activate {
+        background: linear-gradient(135deg, #28a745, #218838);
+        color: white;
+    }
+    
+    .btn-lote:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-lote:active {
+        transform: translateY(0);
+    }
+    
+    .no-lotes {
+        background: rgba(52, 58, 64, 0.5);
+        padding: 30px;
+        border-radius: 12px;
+        text-align: center;
+        margin: 40px auto;
+        max-width: 500px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .no-lotes i {
+        font-size: 3rem;
+        color: rgba(255, 255, 255, 0.3);
+        margin-bottom: 15px;
+    }
+    
+    .no-lotes p {
+        font-size: 1.2rem;
+        color: rgba(255, 255, 255, 0.7);
+    }
+    
+    .actions-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 30px;
+        margin-bottom: 20px;
+    }
+    
+    @media (max-width: 768px) {
+        .lotes-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .info-row {
+            flex-direction: column;
+        }
+        
+        .info-label, .info-value {
+            width: 100%;
+        }
+        
+        .info-value {
+            margin-top: 5px;
+            margin-bottom: 10px;
+        }
+    }
+</style>
+
+<div class="lotes-dashboard">
+    <div class="dashboard-header">
+        <h1>Lotes Inactivos</h1>
+        <p class="subtitle">Consulta la información de los lotes que han completado su ciclo de producción.</p>
+    </div>
+    
+    <div class="actions-container">
+        <!-- Botón para ver lotes activos -->
+        <a href="{{ url_for('lotes.listar_lotes') }}" class="btn btn-primary">
+            <i class="fas fa-list"></i> Ver Lotes Activos
+        </a>
+        
+        <!-- Botón para volver al Dashboard -->
+        <a href="{{ url_for('admin.dashboard' if current_user.rol == 'administrador' else 'empleado.dashboard') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver al Dashboard
+        </a>
+    </div>
+    
+    <!-- Contenedor de búsqueda -->
+    <div class="search-container">
+        <form method="GET" action="{{ url_for('lotes.listar_lotes_inactivos') }}">
+            <div class="input-group">
+                <input type="text" name="query" class="form-control" placeholder="Buscar por nombre o código..." value="{{ request.args.get('query', '') }}">
+                <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> Buscar</button>
+            </div>
+        </form>
+    </div>
+    
+    {% if lotes %}
+    <div class="lotes-grid">
         {% for lote in lotes %}
-        <div class="col-md-6 mb-6">
-            <div class="card bg-secondary text-white">
-                <div class="card-body text-center">
-                    <h5 class="card-title">Lote: {{ lote.nombre }}</h5>
-                    <p class="card-text">
-                        <strong>Código:</strong> {{ lote.codigo }}<br>
-                        <strong>Cantidad de Aves:</strong> {{ lote.cantidad_aves }}<br>
-                        <strong>Fecha de Inicio:</strong> {{ lote.fecha_ingreso }}<br>
-                        <strong>Descripción:</strong> {{ lote.descripcion or 'Sin descripción' }}
-                    </p>
-                    <div class="d-flex flex-column align-items-center gap-2 mt-3">
-                        <!-- Botón Ver Dashboard Solo Lectura -->
-                        <form method="POST" action="{{ url_for('empleado.seleccionar_lote', lote_id=lote.id) }}" style="display:inline;">
-                            <button type="submit" class="btn btn-info w-100"><i class="fas fa-eye"></i>Ver Lote</button>
-                        </form>
-                        <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_completo', lote_id=lote.id) }}" class="btn btn-dark w-100">
-                            <i class="fas fa-print"></i> Imprimir Informe
-                        </a>
-                        {% if current_user.rol == 'administrador' %}
-                        <form method="POST" action="{{ url_for('lotes.activar_lote', lote_id=lote.id) }}" style="width: 100%;">
-                            <button type="submit" class="btn btn-success w-100">
-                                <i class="fas fa-undo"></i> Activar Lote
-                            </button>
-                        </form>
-                        {% endif %}
+        <div class="lote-card">
+            <div class="lote-card-header">
+                <h5 class="lote-card-title">
+                    <i class="fas fa-layer-group"></i> {{ lote.nombre }}
+                </h5>
+                <span class="lote-badge">Inactivo</span>
+            </div>
+            <div class="lote-card-body">
+                <div class="lote-info">
+                    <div class="info-row">
+                        <div class="info-label"><i class="fas fa-hashtag"></i> Código:</div>
+                        <div class="info-value">{{ lote.codigo }}</div>
                     </div>
+                    <div class="info-row">
+                        <div class="info-label"><i class="fas fa-feather"></i> Aves:</div>
+                        <div class="info-value">{{ lote.cantidad_aves }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label"><i class="fas fa-calendar-alt"></i> Inicio:</div>
+                        <div class="info-value">{{ lote.fecha_ingreso }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label"><i class="fas fa-info-circle"></i> Descripción:</div>
+                        <div class="info-value">{{ lote.descripcion or 'Sin descripción' }}</div>
+                    </div>
+                </div>
+                
+                <div class="lote-actions">
+                    <!-- Botón Ver Dashboard Solo Lectura -->
+                    <form method="POST" action="{{ url_for('empleado.seleccionar_lote', lote_id=lote.id) }}" style="display:inline;">
+                        <button type="submit" class="btn-lote view">
+                            <i class="fas fa-eye"></i> Ver Lote
+                        </button>
+                    </form>
+                    
+                    <!-- Botón Imprimir Informe -->
+                    <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_completo', lote_id=lote.id) }}" class="btn-lote print">
+                        <i class="fas fa-print"></i> Imprimir Informe
+                    </a>
+                    
+                    <!-- Botón Activar Lote (solo para admin) -->
+                    {% if current_user.rol == 'administrador' %}
+                    <form method="POST" action="{{ url_for('lotes.activar_lote', lote_id=lote.id) }}">
+                        <button type="submit" class="btn-lote activate">
+                            <i class="fas fa-undo"></i> Reactivar Lote
+                        </button>
+                    </form>
+                    {% endif %}
                 </div>
             </div>
         </div>
         {% endfor %}
-        {% else %}
-        <p class="text-center">No hay lotes inactivos.</p>
-        {% endif %}
     </div>
+    {% else %}
+    <div class="no-lotes">
+        <i class="fas fa-inbox"></i>
+        <p>No hay lotes inactivos disponibles.</p>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}
