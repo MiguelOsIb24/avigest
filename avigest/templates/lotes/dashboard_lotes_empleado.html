@@ -36,11 +36,13 @@
     <div class="action-buttons">
         <a href="{{ url_for('modulo_gestion.dashboard') }}" class="action-btn gestion">
             <i class="fas fa-clipboard-list"></i> Módulo de Gestión
-        </a>
+        </a>    
         <a href="{{ url_for('modulo_operativo.dashboard') }}" class="action-btn primary">
             <i class="fas fa-tasks"></i> Módulo Operativo
         </a>
-        <a href="{{ url_for('empleado.dashboard') }}" class="action-btn secondary">
+        
+        <!-- Botón condicional según el rol del usuario -->
+        <a href="{{ url_for('admin.dashboard' if current_user.rol == 'administrador' else 'empleado.dashboard') }}" class="action-btn secondary">
             <i class="fas fa-arrow-left"></i> Dashboard Principal
         </a>
     </div>
