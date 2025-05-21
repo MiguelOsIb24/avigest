@@ -1,73 +1,130 @@
-{% extends "base2.html" %}
+{% extends "base.html" %}
 
-{% block title %}Gestión de Suministros{% endblock %}
+{% block title %}Panel de Administración{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_admin.css') }}">
 
-    
-    <!-- Contenido principal -->
-    <div class="content">
-        <h1 class="text-center">Panel de Administración</h1>
-        <div class="row mt-4">
-            <!-- Tarjeta: Gestión de Usuarios -->
-            <div class="col-md-4 mt-4">
-                <div class="card bg-primary text-white text-center p-3">
-                    <i class="fa-solid fa-users"></i>
-                    <h5>Gestión de Usuarios</h5>
-                    <p>Administra usuarios en el sistema.</p>
-                    <a href="{{ url_for('admin.gestion_usuarios') }}" class="btn btn-light btn-sm">Gestionar
-                        Usuarios</a>
-                </div>
+<div class="admin-dashboard">
+    <div class="dashboard-header">
+        <h1>Panel de Administración</h1>
+        <p class="subtitle">Bienvenido al centro de gestión y monitoreo del sistema</p>
+    </div>
+
+    <!-- Métricas simplificadas -->
+    <div class="metrics-container">
+        <a href="{{ url_for('admin.gestion_usuarios') }}" style="text-decoration:none;">
+            <div class="metric-card metric-users">
+                <div class="icon"><i class="fa-solid fa-users"></i></div>
+                <div class="number">{{ usuarios|length }}</div>
+                <div class="label">Usuarios</div>
             </div>
-
-            <!-- Tarjeta: Gestión de Lotes -->
-            <div class="col-md-4 mt-4">
-                <div class="card bg-success text-white text-center p-3">
-                    <i class="fas fa-th-large icon"></i>
-                    <h5>Gestión de Lotes</h5>
-                    <p>Crea y administra lotes.</p>
-                    <a href="{{ url_for('lotes.listar_lotes') }}" class="btn btn-light btn-sm">Gestionar Lotes</a>
-                </div>
+        </a>
+        <a href="{{ url_for('lotes.listar_lotes') }}" style="text-decoration:none;">
+            <div class="metric-card metric-lotes">
+                <div class="icon"><i class="fa-solid fa-th-large"></i></div>
+                <div class="number">{{ lotes|selectattr('activo', 'equalto', True)|list|length }}</div>
+                <div class="label">Lotes Activos</div>
             </div>
-
-
-            <!-- Tarjeta: Inventario -->
-            <div class="col-md-4 mt-4">
-                <div class="card bg-info text-white text-center p-3">
-                    <i class="fa-solid fa-box"></i>
-                    <h5>Inventario</h5>
-                    <p>Gestiona los productos existentes.</p>
-                    <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}"
-                        class="btn btn-light btn-sm">Gestionar Inventario</a>
-                </div>
+        </a>
+        <a href="{{ url_for('lotes.listar_lotes_inactivos') }}" style="text-decoration:none;">
+            <div class="metric-card metric-inactivos">
+                <div class="icon"><i class="fa-solid fa-archive"></i></div>
+                <div class="number">{{ lotes|selectattr('activo', 'equalto', False)|list|length }}</div>
+                <div class="label">Lotes Inactivos</div>
             </div>
+        </a>
+        <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" style="text-decoration:none;">
+            <div class="metric-card metric-inv">
+                <div class="icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+                <div class="number">{{ suministros_bajos|length + medicamentos_bajos|length + alimentacion_baja|length }}</div>
+                <div class="label">Inventario Bajo</div>
+            </div>
+        </a>
+    </div>
 
-            <div class="row mt-4 justify-content-center">
-                <!-- Tarjeta: Módulo Operativo -->
-                <div class="col-md-4">
-                    <div class="card bg-warning text-white text-center p-3">
-                        <i class="fas fa-cogs icon"></i>
-                        <h5>Módulo Operativo</h5>
-                        <p>Gestiona alimentación, medicación y suministros.</p>
-                        <a href="{{ url_for('modulo_operativo.dashboard') }}" class="btn btn-light btn-sm">Ir al Módulo Operativo</a>
-                    </div>
-                </div>
-        
-                <!-- Tarjeta: Módulo de Gestión -->
-                <div class="col-md-4 ">
-                    <div class="card bg-secondary text-white text-center p-3">
-                        <i class="fas fa-tasks icon"></i>
-                        <h5>Módulo de Gestión</h5>
-                        <p>Administra y supervisa los submódulos de gestión.</p>
-                        <a href="{{ url_for('modulo_gestion.dashboard') }}" class="btn btn-light btn-sm">Ir al Módulo de Gestión</a>
-                    </div>
-                </div>
+    <!-- Actividad reciente -->
+    <div class="dashboard-panel">
+        <div class="panel-header">
+            <h3 class="panel-title"><i class="fas fa-history icon"></i> Actividad Reciente</h3>
+            <div>
+                <a href="{{ url_for('admin.gestion_usuarios') }}" class="btn-outline btn-accent">
+                    <i class="fas fa-user-plus"></i> Crear Usuario
+                </a>
+            </div>
+        </div>
+        <div class="panel-content">
+            <div class="table-responsive">
+                <table class="simple-table">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Módulo</th>
+                            <th>Acción</th>
+                            <th>Descripción</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs[:5] %}
+                        <tr>
+                            <td>{{ log.usuario.nombre_usuario }}</td>
+                            <td>{{ log.modulo }}</td>
+                            <td>{{ log.accion }}</td>
+                            <td>{{ log.descripcion }}</td>
+                            <td>{{ log.fecha }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div style="text-align: right; margin-top: 1rem;">
+                <a href="{{ url_for('admin.ver_logs') }}" class="btn-outline">Ver Todo el Historial</a>
             </div>
         </div>
     </div>
 
-    
-    
-    {% endblock %}
-
-    
+    <!-- Gestión de lotes -->
+    <div class="dashboard-panel">
+        <div class="panel-header">
+            <h3 class="panel-title"><i class="fas fa-layer-group icon"></i> Gestión de Lotes</h3>
+            <div>
+                <a href="{{ url_for('lotes.listar_lotes') }}" class="btn-outline">
+                    Ver Todos
+                </a>
+                <a href="{{ url_for('lotes.crear_lote') }}" class="btn-outline btn-accent">
+                    <i class="fas fa-plus"></i> Crear Lote
+                </a>
+            </div>
+        </div>
+        <div class="panel-content">
+            <div class="lotes-grid">
+                {% for lote in lotes[:6] %}
+                <div class="lote-card {{ 'activo' if lote.activo else 'inactivo' }}">
+                    <div class="card-body">
+                        <h4 class="title">{{ lote.nombre }}</h4>
+                        <div class="lote-detail">
+                            <strong>Código:</strong> {{ lote.codigo }}
+                        </div>
+                        <div class="lote-detail">
+                            <strong>Fecha:</strong> {{ lote.fecha_ingreso }}
+                        </div>
+                        <div class="lote-detail">
+                            <strong>Estado:</strong>
+                            <span class="badge {{ 'badge-activo' if lote.activo else 'badge-inactivo' }}">
+                                {{ 'Activo' if lote.activo else 'Inactivo' }}
+                            </span>
+                        </div>
+                        <div style="margin-top: 1rem; text-align: right;">
+                            <a href="{{ url_for('lotes.dashboard_lote_empleado', lote_id=lote.id) }}" class="btn-outline">
+                                Ver Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

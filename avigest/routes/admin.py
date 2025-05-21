@@ -1,17 +1,73 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from flask_login import login_required
 from avigest.extensions import db
 from avigest.models import Usuario
 from avigest.models import Lote
+from avigest.models import LogModificaciones  # Import the log model
+from avigest.models import RegistroConexiones  # Import the connection log model
+from avigest.models import Inventario  # Import the inventory model
 from avigest.utils import role_required
 admin = Blueprint('admin', __name__)
 
-@admin.route('admin/dashboard')
+@admin.route('/admin/dashboard')
 @login_required
 @role_required('administrador')
 def dashboard():
-    lotes = Lote.query.all()  # Consulta para obtener todos los lotes
-    return render_template('admin/dashboard.html', lotes=lotes)
+    usuarios = Usuario.query.all()
+    lotes = Lote.query.all()
+    logs = LogModificaciones.query.order_by(LogModificaciones.fecha.desc()).limit(10).all()
+    usuarios_en_linea = Usuario.query.filter_by(estado_en_linea=True).all()
+
+    # Procesar datos de los lotes
+    lotes_data = []
+    for lote in lotes:
+        total_aves = lote.cantidad_aves or 0
+        numero_de_decesos = sum(m.numero_decesos for m in lote.mortalidad)  # Sumar todas las mortalidades del lote
+        mortalidad_porcentaje = (numero_de_decesos / total_aves * 100) if total_aves > 0 else 0
+
+        lotes_data.append({
+            "id": lote.id,
+            "nombre": lote.nombre,
+            "fecha_ingreso": lote.fecha_ingreso.strftime('%Y-%m-%d') if lote.fecha_ingreso else "No registrada",
+            "mortalidad": numero_de_decesos,
+            "mortalidad_porcentaje": round(mortalidad_porcentaje, 2),
+            "total_aves": total_aves,
+            "ultima_enfermedad": lote.enfermedades[-1].enfermedad if lote.enfermedades else "No registrada",
+            "peso_promedio": [peso.peso_promedio for peso in lote.peso_promedio],
+            "ultimo_medicamento": lote.asignaciones[-1].producto_asignaciones.nombre if lote.asignaciones else "No registrado"
+        })
+
+    # Umbral de inventario bajo (porcentaje)
+    umbral = 0.33  # 33%
+    medicamentos_bajos = Inventario.query.filter_by(tipo='medicamentos').filter(
+        (Inventario.cantidad_disponible / Inventario.cantidad_inicial) <= umbral).all()
+    alimentacion_baja = Inventario.query.filter_by(tipo='alimentacion').filter(
+        (Inventario.cantidad_disponible / Inventario.cantidad_inicial) <= umbral).all()
+    suministros_bajos = Inventario.query.filter_by(tipo='suministros').filter(
+        (Inventario.cantidad_disponible / Inventario.cantidad_inicial) <= umbral).all()
+
+    return render_template(
+        'admin/dashboard.html',
+        usuarios=usuarios,
+        lotes=lotes,
+        logs=logs,
+        usuarios_en_linea=usuarios_en_linea,
+        medicamentos_bajos=medicamentos_bajos[:5],
+        alimentacion_baja=alimentacion_baja[:5],
+        suministros_bajos=suministros_bajos[:5],
+        alertas={
+            'medicamentos': len(medicamentos_bajos) > 5,
+            'alimentacion': len(alimentacion_baja) > 5,
+            'suministros': len(suministros_bajos) > 5
+        }
+    )
+
+@admin.route('/admin/logs', methods=['GET'])
+@login_required
+@role_required('administrador')
+def ver_logs():
+    logs = LogModificaciones.query.order_by(LogModificaciones.fecha.desc()).all()  # Fetch all logs
+    return render_template('admin/ver_logs.html', logs=logs)
 
 # Listar Usuarios
 @admin.route('/admin/usuarios', methods=['GET'])
@@ -157,6 +213,33 @@ def cambiar_contraseña(usuario_id):
         return redirect(url_for('admin.gestion_usuarios'))
 
     return render_template('admin/cambiar_contraseña.html', usuario=usuario)
+
+@admin.route('/admin/registro_conexiones', methods=['GET'])
+@login_required
+@role_required('administrador')
+def ver_registro_conexiones():
+    usuario_id = request.args.get('usuario_id')
+    if usuario_id:
+        registros = RegistroConexiones.query.filter_by(usuario_id=usuario_id).order_by(RegistroConexiones.fecha.desc()).all()
+    else:
+        registros = RegistroConexiones.query.order_by(RegistroConexiones.fecha.desc()).all()
+    return render_template('admin/registro_conexiones.html', registros=registros)
+
+@admin.route('/admin/registros', methods=['GET'])
+@login_required
+@role_required('administrador')
+def registros():
+    return render_template('admin/registros.html')
+
+@admin.route('/admin/seleccionar_lote/<int:lote_id>', methods=['GET'])
+@login_required
+@role_required('administrador')
+def seleccionar_lote(lote_id):
+    lote = Lote.query.get_or_404(lote_id)
+    session['lote_id'] = lote.id  # Guardar el ID del lote en la sesión
+    session['lote_nombre'] = lote.nombre  # Guardar el nombre del lote en la sesión
+    flash(f'Lote "{lote.nombre}" seleccionado correctamente.', 'success')
+    return redirect(url_for('dashboard_lotes_empleado.dashboard'))  # Redirigir al dashboard del lote
 
 
 

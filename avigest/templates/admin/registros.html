@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Registros{% endblock %}
+
+{% block content %}
+<div class="content">
+    <h1 class="text-center mb-4">Registros</h1>
+    <hr class="my-4" style="border-top: 1px solid rgba(255, 255, 255, 0.2);">
+
+    <!-- Contenedor de tarjetas -->
+    <div class="d-flex flex-column align-items-center">
+        <!-- Tarjeta de Modificaciones -->
+        <div class="mb-4" style="width: 100%; max-width: 400px;">
+            <div class="card bg-primary text-white shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Registros de Modificaciones</h5>
+                    <p class="card-text">Consulta todas las modificaciones realizadas en el sistema.</p>
+                    <a href="{{ url_for('admin.ver_logs') }}" class="btn btn-light">Ver Modificaciones</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta de Sesiones -->
+        <div class="mb-4" style="width: 100%; max-width: 400px;">
+            <div class="card bg-success text-white shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Registros de Sesiones</h5>
+                    <p class="card-text">Consulta los registros de inicio y cierre de sesión de los usuarios.</p>
+                    <a href="{{ url_for('admin.ver_registro_conexiones') }}" class="btn btn-light">Ver Sesiones</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
