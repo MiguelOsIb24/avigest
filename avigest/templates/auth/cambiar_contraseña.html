@@ -1,145 +1,270 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cambiar Contraseña - Avigest</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Auth CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
 </head>
+
 <body>
-    <div class="container mt-5">
-        <img src="{{ url_for('static', filename='images/logoavigest.png') }}" alt="Logo" class="logo-login">
-        <div class="login-box mx-auto" style="max-width: 400px;">
-            <h3 class="text-center mb-4">Cambiar Contraseña</h3>
-            <p class="text-center mb-3" style="color: #fff;">
+    <div class="auth-container">
+        <div class="logo-container">
+            <img src="{{ url_for('static', filename='images/logoavigest.png') }}" alt="Avigest Logo" class="logo-auth">
+        </div>
+        
+        <div class="auth-card">
+            <h1 class="auth-title">Cambiar Contraseña</h1>
+            
+            <p class="auth-subtitle">
                 Ingresa tu nueva contraseña y confírmala para actualizar el acceso a tu cuenta.
+                Asegúrate de crear una contraseña segura.
             </p>
-            <form method="POST" id="cambiarContrasenaForm">
-                <div class="mb-3">
-                    <input type="password" name="nueva" id="nueva" class="form-control" placeholder="Nueva contraseña" required>
-                    <small id="passwordStrength" class="form-text"></small>
-                    <div style="background: #fff; border-radius: 8px; padding: 10px 15px; margin-top: 10px;">
-                        <ul id="passwordConditions" class="form-text mb-0" style="color: #222;">
-                            <li id="lengthCondition" style="color: red;">Debe tener al menos 8 caracteres</li>
-                            <li id="uppercaseCondition" style="color: red;">Debe incluir al menos una letra mayúscula</li>
-                            <li id="lowercaseCondition" style="color: red;">Debe incluir al menos una letra minúscula</li>
-                            <li id="numberCondition" style="color: red;">Debe incluir al menos un número</li>
-                            <li id="specialCharCondition" style="color: red;">Debe incluir al menos un carácter especial (@, $, !, %, *, ?, &)</li>
-                        </ul>
+            
+            <form method="POST" class="auth-form" id="cambiarContrasenaForm">
+                <div class="mb-1">
+                    <div class="input-group">
+                        <input type="password" name="nueva" id="nueva" placeholder="Nueva contraseña" 
+                            class="form-control" required>
+                        <div class="input-group-append">
+                            <button type="button" class="toggle-password" id="togglePassword">
+                                <i class="fas fa-eye" id="passwordIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="password-strength">
+                        <div class="password-strength-segment" id="strength1"></div>
+                        <div class="password-strength-segment" id="strength2"></div>
+                        <div class="password-strength-segment" id="strength3"></div>
+                        <div class="password-strength-segment" id="strength4"></div>
+                        <div class="password-strength-segment" id="strength5"></div>
                     </div>
                 </div>
+                
+                <div class="password-conditions">
+                    <ul>
+                        <li id="lengthCondition">Debe tener al menos 8 caracteres</li>
+                        <li id="uppercaseCondition">Debe incluir al menos una letra mayúscula</li>
+                        <li id="lowercaseCondition">Debe incluir al menos una letra minúscula</li>
+                        <li id="numberCondition">Debe incluir al menos un número</li>
+                        <li id="specialCharCondition">Debe incluir al menos un carácter especial (@, $, !, %, *, ?, &)</li>
+                    </ul>
+                </div>
+                
                 <div class="mb-3">
-                    <input type="password" name="confirmar" id="confirmar" class="form-control" placeholder="Confirmar contraseña" required>
-                    <small id="passwordMatch" class="form-text"></small>
+                    <div class="input-group">
+                        <input type="password" name="confirmar" id="confirmar" placeholder="Confirmar contraseña" 
+                            class="form-control" required>
+                        <div class="input-group-append">
+                            <button type="button" class="toggle-password" id="toggleConfirmPassword">
+                                <i class="fas fa-eye" id="confirmPasswordIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="password-match" id="passwordMatch"></div>
                 </div>
-                <button type="submit" class="btn-custom-green w-100" id="guardarBtn">Cambiar</button>
+                
+                <button type="submit" class="btn-auth" id="guardarBtn" disabled>
+                    <i class="fas fa-lock me-2"></i> Cambiar Contraseña
+                </button>
+                
+                <a href="{{ url_for('auth.login') }}" class="auth-link">
+                    <i class="fas fa-arrow-left me-1"></i> Volver al inicio de sesión
+                </a>
             </form>
-            <div class="text-center mt-3">
-                <a href="{{ url_for('auth.login') }}" style="color: #fff;">Volver al inicio de sesión</a>
-            </div>
-        </div>
-        <!-- Mensajes Flash -->
-        <div class="mt-3">
-            {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-                {% endfor %}
-            {% endif %}
-            {% endwith %}
         </div>
     </div>
+    
+    <!-- Alertas -->
+    <div class="alerts-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="custom-alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const passwordInput = document.getElementById('nueva');
             const confirmPasswordInput = document.getElementById('confirmar');
-            const passwordStrength = document.getElementById('passwordStrength');
             const passwordMatch = document.getElementById('passwordMatch');
             const saveButton = document.getElementById('guardarBtn');
 
+            // Elementos de condiciones
             const lengthCondition = document.getElementById('lengthCondition');
             const uppercaseCondition = document.getElementById('uppercaseCondition');
             const lowercaseCondition = document.getElementById('lowercaseCondition');
             const numberCondition = document.getElementById('numberCondition');
             const specialCharCondition = document.getElementById('specialCharCondition');
+            
+            // Elementos de fortaleza
+            const strengthSegments = [
+                document.getElementById('strength1'),
+                document.getElementById('strength2'),
+                document.getElementById('strength3'),
+                document.getElementById('strength4'),
+                document.getElementById('strength5')
+            ];
+
+            // Funciones para mostrar/ocultar contraseña
+            function setupPasswordToggle(inputId, toggleBtnId, iconId) {
+                const input = document.getElementById(inputId);
+                const toggleBtn = document.getElementById(toggleBtnId);
+                const icon = document.getElementById(iconId);
+
+                toggleBtn.addEventListener('mousedown', function (e) {
+                    e.preventDefault();
+                    input.type = 'text';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                });
+
+                toggleBtn.addEventListener('mouseup', function (e) {
+                    e.preventDefault();
+                    input.type = 'password';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                });
+
+                toggleBtn.addEventListener('mouseleave', function (e) {
+                    input.type = 'password';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                });
+            }
+
+            setupPasswordToggle('nueva', 'togglePassword', 'passwordIcon');
+            setupPasswordToggle('confirmar', 'toggleConfirmPassword', 'confirmPasswordIcon');
 
             function evaluatePasswordStrength(password) {
                 let strength = 0;
-                if (password.length >= 8) strength++;
-                if (/[A-Z]/.test(password)) strength++;
-                if (/[a-z]/.test(password)) strength++;
-                if (/[0-9]/.test(password)) strength++;
-                if (/[@$!%*?&]/.test(password)) strength++;
-
-                switch (strength) {
-                    case 0:
-                    case 1:
-                        return { text: 'Muy débil', color: 'red' };
-                    case 2:
-                        return { text: 'Débil', color: 'orange' };
-                    case 3:
-                        return { text: 'Moderada', color: 'yellow' };
-                    case 4:
-                        return { text: 'Fuerte', color: 'lightgreen' };
-                    case 5:
-                        return { text: 'Muy fuerte', color: 'green' };
+                let conditions = 0;
+                
+                // Evaluar condiciones
+                if (password.length >= 8) {
+                    lengthCondition.classList.add('valid');
+                    lengthCondition.classList.remove('invalid');
+                    conditions++;
+                } else {
+                    lengthCondition.classList.add('invalid');
+                    lengthCondition.classList.remove('valid');
                 }
-            }
-
-            function validatePasswordConditions(password) {
-                lengthCondition.style.color = password.length >= 8 ? 'green' : 'red';
-                uppercaseCondition.style.color = /[A-Z]/.test(password) ? 'green' : 'red';
-                lowercaseCondition.style.color = /[a-z]/.test(password) ? 'green' : 'red';
-                numberCondition.style.color = /[0-9]/.test(password) ? 'green' : 'red';
-                specialCharCondition.style.color = /[@$!%*?&]/.test(password) ? 'green' : 'red';
+                
+                if (/[A-Z]/.test(password)) {
+                    uppercaseCondition.classList.add('valid');
+                    uppercaseCondition.classList.remove('invalid');
+                    conditions++;
+                } else {
+                    uppercaseCondition.classList.add('invalid');
+                    uppercaseCondition.classList.remove('valid');
+                }
+                
+                if (/[a-z]/.test(password)) {
+                    lowercaseCondition.classList.add('valid');
+                    lowercaseCondition.classList.remove('invalid');
+                    conditions++;
+                } else {
+                    lowercaseCondition.classList.add('invalid');
+                    lowercaseCondition.classList.remove('valid');
+                }
+                
+                if (/[0-9]/.test(password)) {
+                    numberCondition.classList.add('valid');
+                    numberCondition.classList.remove('invalid');
+                    conditions++;
+                } else {
+                    numberCondition.classList.add('invalid');
+                    numberCondition.classList.remove('valid');
+                }
+                
+                if (/[@$!%*?&]/.test(password)) {
+                    specialCharCondition.classList.add('valid');
+                    specialCharCondition.classList.remove('invalid');
+                    conditions++;
+                } else {
+                    specialCharCondition.classList.add('invalid');
+                    specialCharCondition.classList.remove('valid');
+                }
+                
+                // Calcular nivel de fortaleza (1-5)
+                if (password.length >= 12) strength++;
+                if (password.length >= 16) strength++;
+                strength += Math.min(3, Math.floor(conditions / 2));
+                
+                // Visualizar fortaleza
+                const colors = ['#dc3545', '#dc3545', '#ffc107', '#ffc107', '#28a745'];
+                for (let i = 0; i < 5; i++) {
+                    if (i < strength) {
+                        strengthSegments[i].style.backgroundColor = colors[Math.min(strength - 1, 4)];
+                    } else {
+                        strengthSegments[i].style.backgroundColor = 'var(--light-bg)';
+                    }
+                }
+                
+                return { strength, conditions };
             }
 
             function validatePasswords() {
                 const password = passwordInput.value;
                 const confirmPassword = confirmPasswordInput.value;
-
-                // Evaluar la fortaleza de la contraseña
-                const strength = evaluatePasswordStrength(password);
-                passwordStrength.textContent = `Seguridad: ${strength.text}`;
-                passwordStrength.style.color = strength.color;
-
-                // Validar las condiciones de la contraseña
-                validatePasswordConditions(password);
-
-                // Validar si las contraseñas coinciden y si la fortaleza es suficiente
-                if (password !== confirmPassword) {
-                    passwordMatch.textContent = 'Las contraseñas no coinciden.';
-                    passwordMatch.style.color = 'red';
-                    saveButton.disabled = true;
-                } else if (strength.text === 'Muy débil' || strength.text === 'Débil') {
-                    passwordMatch.textContent = '';
-                    passwordStrength.textContent = 'La contraseña es demasiado débil.';
-                    passwordStrength.style.color = 'red';
-                    saveButton.disabled = true;
+                
+                // Evaluar fortaleza
+                const evaluation = evaluatePasswordStrength(password);
+                
+                // Verificar coincidencia
+                if (password && confirmPassword) {
+                    if (password === confirmPassword) {
+                        passwordMatch.textContent = 'Las contraseñas coinciden';
+                        passwordMatch.classList.add('match');
+                        passwordMatch.classList.remove('mismatch');
+                    } else {
+                        passwordMatch.textContent = 'Las contraseñas no coinciden';
+                        passwordMatch.classList.add('mismatch');
+                        passwordMatch.classList.remove('match');
+                    }
                 } else {
-                    passwordMatch.textContent = 'Las contraseñas coinciden.';
-                    passwordMatch.style.color = 'green';
-                    saveButton.disabled = false;
+                    passwordMatch.textContent = '';
                 }
+                
+                // Habilitar/deshabilitar botón
+                saveButton.disabled = !(evaluation.conditions === 5 && password === confirmPassword && password.length > 0);
             }
 
             passwordInput.addEventListener('input', validatePasswords);
             confirmPasswordInput.addEventListener('input', validatePasswords);
+            
+            // Ocultar alertas después de 5 segundos
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.custom-alert');
+                alerts.forEach(alert => {
+                    alert.classList.remove('show');
+                    setTimeout(() => alert.remove(), 500);
+                });
+            }, 5000);
         });
-
-        setTimeout(() => {
-            const alerts = document.querySelectorAll('.alert');
-            alerts.forEach(alert => {
-                alert.classList.remove('show');
-                alert.classList.add('fade');
-                setTimeout(() => alert.remove(), 500);
-            });
-        }, 5000);
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

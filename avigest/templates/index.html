@@ -1,38 +1,321 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avigest</title>
-
-    <!-- Bootstrap CSS -->
+    <title>Avigest - Sistema de Gestión Avícola</title>    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Incluir styles.css en todas las páginas EXCEPTO en dashboard.html -->
-    {% if not request.path.startswith(('/admin', '/empleado', '/inventario', '/lotes', '/modulo_operativo', '/gestion')) %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-    {% endif %}
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- AOS CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
 </head>
 
 <body>
-
-    
-    <!-- Contenido Principal -->
-    <div class="container mt-4 text-center">
-        <img src="{{ url_for('static', filename='images/logoavigest.png') }}" alt="Logo" class="logo">
-        <h1>Bienvenido a Avigest</h1>
-        <p>Tu sistema de gestión avícola eficiente y organizado.</p>
-        <div>
-            <a href="{{ url_for('auth.login') }}" class="btn-custom-green">Entrar</a>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <img src="{{ url_for('static', filename='images/logoavigest.png') }}" alt="Avigest Logo">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">                    <li class="nav-item">
+                        <a class="nav-link" href="#features">Características</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#benefits">Beneficios</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#testimonials">Módulos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Contacto</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.login') }}">Iniciar Sesión</a>
+                    </li>
+                </ul>
+            </div>
         </div>
-    </div>
+    </nav>    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title" data-aos="fade-down" data-aos-delay="100">Avigest</h1>
+                <p class="hero-subtitle" data-aos="fade-up" data-aos-delay="200">Software especializado para optimizar la producción, el seguimiento y la rentabilidad de tus lotes avícolas.</p>
+                <div class="hero-buttons" data-aos="fade-up" data-aos-delay="300">
+                    <a href="{{ url_for('auth.login') }}" class="btn-primary-custom">Acceder al Sistema</a>
+                    <a href="#contact" class="btn-secondary-custom">Solicitar Demostración</a>
+                </div>
+            </div>
+        </div>
+    </section><!-- Features Section -->
+    <section class="features-section" id="features">
+        <div class="container">
+            <h2 class="section-title">Características Principales</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3 class="feature-title">Gestión de Lotes</h3>
+                        <p class="feature-description">Control completo sobre la información de cada lote, desde su ingreso hasta la salida, con seguimiento detallado de mortalidad y rendimiento.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <h3 class="feature-title">Inventario Integral</h3>
+                        <p class="feature-description">Administra eficientemente el inventario de alimentos, medicamentos y suministros, con alertas automáticas para reabastecimiento.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <h3 class="feature-title">Control de Accesos</h3>
+                        <p class="feature-description">Sistema de roles y permisos para garantizar que cada empleado acceda únicamente a la información necesaria para su trabajo.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="400">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                        <h3 class="feature-title">Reportes Detallados</h3>
+                        <p class="feature-description">Generación de informes personalizados sobre producción, mortalidad, consumo de alimento y rentabilidad por lote.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="500">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <h3 class="feature-title">Gestión Operativa</h3>
+                        <p class="feature-description">Asignación y seguimiento de tareas diarias para el personal, asegurando que todas las actividades críticas se completen a tiempo.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="600">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <h3 class="feature-title">Sistema de Alertas</h3>
+                        <p class="feature-description">Notificaciones automáticas sobre eventos críticos como cambios en la mortalidad, niveles bajos de inventario o tareas pendientes.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
+    <!-- Benefits Section -->
+    <section class="benefits-section" id="benefits">
+        <div class="container">
+            <h2 class="section-title">Beneficios para su Granja</h2>
+            <div class="row mt-5">
+                <div class="col-md-6">
+                    <div class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="benefit-content">
+                            <h4>Incremento en la Productividad</h4>
+                            <p>Optimiza los procesos y reduce el tiempo dedicado a tareas administrativas, permitiendo enfocarse en mejorar la producción.</p>
+                        </div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="benefit-content">
+                            <h4>Reducción de Pérdidas</h4>
+                            <p>Detecta tempranamente problemas en los lotes, permitiendo intervenciones oportunas que disminuyen la mortalidad y pérdidas económicas.</p>
+                        </div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="benefit-content">
+                            <h4>Mejora en la Toma de Decisiones</h4>
+                            <p>Acceso a datos precisos y actualizados que facilitan decisiones estratégicas basadas en información real.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="benefit-content">
+                            <h4>Control de Costos Eficiente</h4>
+                            <p>Seguimiento detallado de gastos por lote que permite identificar áreas de oportunidad para reducir costos.</p>
+                        </div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="benefit-content">
+                            <h4>Cumplimiento Normativo</h4>
+                            <p>Facilita el cumplimiento de requisitos regulatorios con registros detallados de medicamentos, alimentación y otros aspectos críticos.</p>
+                        </div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="benefit-content">
+                            <h4>Escalabilidad del Negocio</h4>
+                            <p>Sistema diseñado para crecer con su operación, adaptándose a nuevas granjas o expansiones sin perder eficiencia.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>    <!-- Modules Section -->
+    <section class="testimonials-section" id="testimonials">
+        <div class="container">
+            <h2 class="section-title" data-aos="fade-up">Módulos del Sistema</h2>
+            <div class="row">
+                <div class="col-md-4" data-aos="zoom-in" data-aos-delay="100">
+                    <div class="testimonial-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3 class="feature-title">Gestión de Empleados</h3>
+                        <p class="testimonial-text">Control completo de usuarios y personal con diferentes niveles de acceso. Administre roles, permisos y seguimiento de actividades.</p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="zoom-in" data-aos-delay="200">
+                    <div class="testimonial-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                        <h3 class="feature-title">Módulo de Inventario</h3>
+                        <p class="testimonial-text">Gestión integral de alimentos, medicamentos y suministros. Registro de entradas y salidas, niveles mínimos y alertas automáticas.</p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="zoom-in" data-aos-delay="300">
+                    <div class="testimonial-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-stethoscope"></i>
+                        </div>
+                        <h3 class="feature-title">Módulo Operativo</h3>
+                        <p class="testimonial-text">Administración diaria de alimentación, medicación y suministros para cada lote, con registro detallado de dosis y cantidades.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mt-4" data-aos="zoom-in" data-aos-delay="400">
+                    <div class="testimonial-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h3 class="feature-title">Módulo de Gestión</h3>
+                        <p class="testimonial-text">Seguimiento de mortalidad, enfermedades y peso promedio. Análisis completo del rendimiento de cada lote avícola.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mt-4" data-aos="zoom-in" data-aos-delay="500">
+                    <div class="testimonial-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <h3 class="feature-title">Módulo de Reportes</h3>
+                        <p class="testimonial-text">Generación de informes personalizados sobre todos los aspectos de la producción: lotes, inventario, mortalidad, alimentación y más.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mt-4" data-aos="zoom-in" data-aos-delay="600">
+                    <div class="testimonial-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3 class="feature-title">Administración</h3>
+                        <p class="testimonial-text">Panel de control para administradores con exportación de datos, auditoría de acciones y gestión completa del sistema.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    <!-- Bootstrap JS Bundle -->
+    <!-- CTA Section -->
+    <section class="cta-section" id="contact">
+        <div class="container">
+            <div class="cta-content">                <h2 class="cta-title">¿Listo para optimizar su producción avícola?</h2>
+                <p class="cta-description">Contáctenos hoy para una demostración personalizada y descubra cómo Avigest puede transformar su negocio.</p>
+                <a href="mailto:avigestgerencia@gmail.com" class="btn-primary-custom">Solicitar Demostración</a>
+            </div>
+        </div>
+    </section>    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="footer-logo">
+                        <img src="{{ url_for('static', filename='images/logoavigest.png') }}" alt="Avigest Logo">
+                    </div>
+                    <p class="footer-description">Sistema integral de gestión avícola diseñado para maximizar la eficiencia y rentabilidad de su granja.</p>
+                </div>
+                <div class="col-md-3">
+                    <div class="footer-links">
+                        <h5>Enlaces</h5>
+                        <ul>
+                            <li><a href="#features">Características</a></li>
+                            <li><a href="#benefits">Beneficios</a></li>
+                            <li><a href="#testimonials">Módulos</a></li>
+                            <li><a href="#contact">Contacto</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="footer-links">
+                        <h5>Contacto</h5>
+                        <ul>
+                            <li><a href="mailto:avigestgerencia@gmail.com"><i class="fas fa-envelope mr-2"></i> avigestgerencia@gmail.com</a></li>
+                            <li><a href="https://wa.me/573025499047" target="_blank"><i class="fab fa-whatsapp mr-2"></i> +57 3025499047</a></li>
+                            <li>Sena, Cedrum</li>
+                            <li>Cúcuta, Colombia</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 Avigest. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>    <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- script para que las alertas desaparezcan a los 5 segundos -->
+    
+    <!-- AOS JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <!-- Custom JS -->
     <script src="{{ url_for('static', filename='funciones.js') }}"></script>
+    
+    <!-- Initialize AOS -->
+    <script>
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true,
+            mirror: false
+        });
+    </script>
 </body>
 
 </html>

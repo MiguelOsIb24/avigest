@@ -10,12 +10,13 @@
         <h1>Lotes Inactivos</h1>
         <p class="subtitle">Consulta la información de los lotes que han completado su ciclo de producción.</p>
     </div>
-    
-    <div class="actions-container">
-        <!-- Botón para ver lotes activos -->
+      <div class="actions-container">
+        {% if current_user.rol == 'administrador' %}
+        <!-- Botón para ver lotes activos (solo para administradores) -->
         <a href="{{ url_for('lotes.listar_lotes') }}" class="btn btn-primary">
             <i class="fas fa-list"></i> Ver Lotes Activos
         </a>
+        {% endif %}
         
         <!-- Botón para volver al Dashboard -->
         <a href="{{ url_for('admin.dashboard' if current_user.rol == 'administrador' else 'empleado.dashboard') }}" class="btn btn-secondary">

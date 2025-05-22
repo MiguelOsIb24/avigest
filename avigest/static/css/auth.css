@@ -1,0 +1,338 @@
+/* Estilos para el sistema de autenticación de Avigest */
+:root {
+    --primary-color: #0d6efd;
+    --secondary-color: #198754;
+    --dark-bg: #1a1a1a;
+    --medium-bg: #2a2a2a;
+    --light-bg: #343a40;
+    --text-light: #f8f9fa;
+    --text-muted: #ced4da;
+    --accent-color: #ffc107;
+    --danger-color: #dc3545;
+    --input-bg: rgba(255, 255, 255, 0.08);
+    --card-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, var(--dark-bg) 0%, var(--medium-bg) 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('../images/marcaagua.png');
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.05;
+    z-index: -1;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 450px;
+    padding: 20px;
+}
+
+.logo-container {
+    text-align: center;
+    margin-bottom: 30px;
+    animation: fadeInDown 1s ease;
+}
+
+.logo-auth {
+    max-width: 180px;
+    height: auto;
+    filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+}
+
+.auth-card {
+    background: rgba(26, 26, 26, 0.8);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    position: relative;
+    padding: 40px;
+    animation: fadeIn 1s ease;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.auth-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, var(--secondary-color), var(--accent-color));
+}
+
+.auth-title {
+    font-size: 2rem;
+    color: var(--text-light);
+    text-align: center;
+    margin-bottom: 30px;
+    font-weight: 600;
+}
+
+.auth-subtitle {
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.auth-form .form-control {
+    background-color: var(--input-bg);
+    border: none;
+    border-radius: 10px;
+    color: var(--text-light);
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.auth-form .form-control:focus {
+    background-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.3);
+}
+
+.auth-form .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.input-group .form-control {
+    margin-bottom: 0;
+    padding-right: 45px;
+}
+
+.input-group-append {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding-right: 15px;
+    z-index: 10;
+}
+
+.toggle-password {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.toggle-password:hover {
+    color: var(--accent-color);
+}
+
+.btn-auth {
+    background: linear-gradient(135deg, var(--secondary-color) 0%, #15a572 100%);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    padding: 15px;
+    font-size: 1.1rem;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(25, 135, 84, 0.4);
+    margin-bottom: 20px;
+}
+
+.btn-auth:hover {
+    background: linear-gradient(135deg, #15a572 0%, var(--secondary-color) 100%);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(25, 135, 84, 0.6);
+}
+
+.auth-link {
+    color: var(--text-muted);
+    text-align: center;
+    display: block;
+    margin-top: 20px;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.auth-link:hover {
+    color: var(--accent-color);
+}
+
+.alerts-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 350px;
+    z-index: 1000;
+}
+
+.custom-alert {
+    background: rgba(26, 26, 26, 0.9);
+    border-left: 4px solid var(--secondary-color);
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    color: var(--text-light);
+    margin-bottom: 15px;
+    padding: 15px 20px;
+    position: relative;
+    animation: slideInRight 0.5s ease forwards;
+}
+
+.custom-alert.alert-danger {
+    border-left-color: var(--danger-color);
+}
+
+.custom-alert .btn-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+}
+
+.custom-alert .btn-close:hover {
+    opacity: 1;
+}
+
+/* Password strength and conditions */
+.password-strength {
+    display: flex;
+    height: 5px;
+    width: 100%;
+    margin-top: 5px;
+    margin-bottom: 15px;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.password-strength-segment {
+    height: 100%;
+    flex: 1;
+    margin-right: 3px;
+    background-color: var(--light-bg);
+    transition: background-color 0.3s ease;
+}
+
+.password-strength-segment:last-child {
+    margin-right: 0;
+}
+
+.password-conditions {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+}
+
+.password-conditions ul {
+    margin: 0;
+    padding: 0 0 0 20px;
+}
+
+.password-conditions li {
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    transition: color 0.3s ease;
+}
+
+.password-conditions li.valid {
+    color: #28a745;
+}
+
+.password-conditions li.valid::marker {
+    color: #28a745;
+}
+
+.password-conditions li.invalid {
+    color: #dc3545;
+}
+
+.password-conditions li.invalid::marker {
+    color: #dc3545;
+}
+
+.password-match {
+    font-size: 0.9rem;
+    margin-top: 5px;
+    text-align: right;
+}
+
+.password-match.match {
+    color: #28a745;
+}
+
+.password-match.mismatch {
+    color: #dc3545;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 576px) {
+    .auth-card {
+        padding: 30px 20px;
+    }
+    
+    .auth-title {
+        font-size: 1.8rem;
+    }
+    
+    .auth-container {
+        padding: 15px;
+    }
+    
+    .alerts-container {
+        width: calc(100% - 40px);
+    }
+}

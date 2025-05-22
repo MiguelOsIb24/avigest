@@ -182,7 +182,19 @@ def activar_lote(lote_id):
 @login_required
 
 def listar_lotes_inactivos():
-    lotes = Lote.query.filter_by(activo=False).all()
+    # Permitimos el acceso a todos los usuarios autenticados (administradores y empleados)
+    # pero en la plantilla mostramos opciones diferentes según el rol
+    
+    # Si hay una búsqueda, filtrar los resultados
+    query = request.args.get('query', '')
+    if query:
+        lotes = Lote.query.filter(
+            ((Lote.codigo.ilike(f"%{query}%")) | (Lote.nombre.ilike(f"%{query}%"))) &
+            (Lote.activo == False)
+        ).all()
+    else:
+        lotes = Lote.query.filter_by(activo=False).all()
+        
     return render_template('lotes/listar_lotes_inactivos.html', lotes=lotes)
 
 
