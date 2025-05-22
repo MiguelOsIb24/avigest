@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
-from flask_login import login_required, current_user
+from flask_login import login_required
 from avigest.extensions import db
-from avigest.models import Lote, LogModificaciones
+from avigest.models import Lote
 from datetime import datetime
 
 from avigest.utils import role_required
@@ -9,20 +9,9 @@ from avigest.utils import role_required
 
 
 lotes_bp = Blueprint('lotes', __name__, template_folder='templates/lotes')
-
-def registrar_log(usuario_id, modulo, submodulo, accion, descripcion):
-    log = LogModificaciones(
-        usuario_id=usuario_id,
-        modulo=modulo,
-        submodulo=submodulo,
-        accion=accion,
-        descripcion=descripcion
-    )
-    db.session.add(log)
-    db.session.commit()
-
 @login_required
 @lotes_bp.route('/lotes/crear', methods=['GET', 'POST'])
+@login_required
 @role_required('administrador')
 def crear_lote():
     if request.method == 'POST':
@@ -53,7 +42,6 @@ def crear_lote():
         try:
             db.session.add(nuevo_lote)
             db.session.commit()
-            registrar_log(current_user.id, 'Lotes', 'Lote', 'Crear', f'Lote {nombre} creado.')
             flash('Lote creado exitosamente.', 'success')
             return redirect(url_for('lotes.listar_lotes'))  # Redirigir a la lista de lotes
         except Exception as e:
@@ -68,14 +56,14 @@ def crear_lote():
 def listar_lotes():
     query = request.args.get('query', '')  # Obtener el término de búsqueda desde los parámetros
     if query:
-        # Filtrar lotes activos que coincidan con el término de búsqueda
+        # Filtrar lotes que coincidan con el término de búsqueda
         lotes = Lote.query.filter(
-            ((Lote.codigo.ilike(f"%{query}%")) | (Lote.nombre.ilike(f"%{query}%"))) &
-            (Lote.activo == True)
+            (Lote.codigo.ilike(f"%{query}%")) |  # Buscar por código
+            (Lote.nombre.ilike(f"%{query}%"))   # Buscar por nombre
         ).all()
     else:
-        # Si no hay búsqueda, mostrar solo los lotes activos
-        lotes = Lote.query.filter_by(activo=True).all()
+        # Si no hay búsqueda, mostrar todos los lotes
+        lotes = Lote.query.all()
 
     return render_template('lotes/listar_lotes.html', lotes=lotes, query=query)
 
@@ -117,73 +105,13 @@ def editar_lote(lote_id):
 def eliminar_lote(lote_id):
     lote = Lote.query.get_or_404(lote_id)
     try:
-        nombre = lote.nombre
         db.session.delete(lote)
         db.session.commit()
-        registrar_log(current_user.id, 'Lotes', 'Lote', 'Eliminar', f'Lote {nombre} eliminado.')
         flash('Lote eliminado exitosamente.', 'success')
     except Exception as e:
         db.session.rollback()
         flash(f'Error al eliminar el lote: {e}', 'danger')
     return redirect(url_for('lotes.listar_lotes'))
-
-@lotes_bp.route('/lotes/dashboard/<int:lote_id>')
-@login_required
-def dashboard_lote_empleado(lote_id):
-    lote = Lote.query.get_or_404(lote_id)
-
-    # Calcular el total de decesos
-    total_decesos = sum(m.numero_decesos for m in lote.mortalidad)
-
-    # Calcular el porcentaje de mortalidad
-    if lote.cantidad_aves and total_decesos is not None:
-        porcentaje_mortalidad = round((total_decesos / lote.cantidad_aves) * 100, 2)
-    else:
-        porcentaje_mortalidad = 0
-
-    # Obtener el último peso promedio registrado
-    ultimo_peso = lote.peso_promedio[-1].peso_promedio if lote.peso_promedio else None
-
-    # Obtener las últimas enfermedades registradas
-    enfermedades = lote.enfermedades[-5:] if lote.enfermedades else []
-
-    return render_template(
-        'lotes/dashboard_lotes_empleado.html',
-        lote=lote,
-        total_decesos=total_decesos,
-        porcentaje_mortalidad=porcentaje_mortalidad,
-        peso_promedio_actual=ultimo_peso,
-        enfermedades=enfermedades
-    )
-
-@lotes_bp.route('/lotes/completar/<int:lote_id>', methods=['POST'])
-@login_required
-@role_required('administrador')
-def marcar_completado(lote_id):
-    lote = Lote.query.get_or_404(lote_id)
-    lote.activo = False
-    db.session.commit()
-    registrar_log(current_user.id, 'Lotes', 'Lote', 'Completar', f'Lote {lote.nombre} marcado como completado.')
-    flash('Lote marcado como completado (inactivo).', 'success')
-    return redirect(url_for('lotes.listar_lotes'))
-
-@lotes_bp.route('/lotes/activar/<int:lote_id>', methods=['POST'])
-@login_required
-@role_required('administrador')
-def activar_lote(lote_id):
-    lote = Lote.query.get_or_404(lote_id)
-    lote.activo = True
-    db.session.commit()
-    registrar_log(current_user.id, 'Lotes', 'Lote', 'Activar', f'Lote {lote.nombre} activado.')
-    flash('Lote activado.', 'success')
-    return redirect(url_for('lotes.listar_lotes'))
-
-@lotes_bp.route('/lotes/inactivos', methods=['GET'])
-@login_required
-
-def listar_lotes_inactivos():
-    lotes = Lote.query.filter_by(activo=False).all()
-    return render_template('lotes/listar_lotes_inactivos.html', lotes=lotes)
 
 
 

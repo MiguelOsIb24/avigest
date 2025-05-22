@@ -1,58 +1,44 @@
-{% extends "base.html" %}
+{% if current_user.rol == 'empleado' %}
+    {% extends "base_empleado.html" %}
+{% else %}
+    {% extends "base2.html" %}
+{% endif %}
+
 {% block title %}Gestión de Peso Promedio{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/tables.css') }}">
 
-<!-- Cambiando a content-wrapper -->
-<div class="content-wrapper">
-    <div class="text-center mb-4">
-        <h1>Gestión de Peso Promedio</h1>
-        <h3 class="mb-3">Lote: {{ lote.nombre }}</h3>
-        {% if not lote.activo %}
-        <div class="alert alert-danger text-center fw-bold fs-5 mb-4" role="alert">
-            <i class="fas fa-exclamation-triangle"></i> Este lote está INACTIVO. Solo lectura.
-        </div>
-        {% endif %}
-        <div class="mb-2">
+<!-- Resumen del Lote -->
+<div class="content mt-4">
+    <div class="text-center mb-3">
+        <h1 class="text-center">Gestión de Peso Promedio</h1>
+        <h3 class="text-center mb-3">Lote: {{ lote.nombre }}</h3>
+        <div class="text-center mb-2">
             <h4 class="card-title">Resumen del Lote</h4>
             <p class="card-text"><strong>Peso Promedio Actual:</strong> {{ lote.peso_promedio_actual if lote.peso_promedio_actual is defined else 'N/A' }} kg</p>
             <p class="card-text"><strong>Cantidad de Aves en el Lote:</strong> {{ lote.cantidad_aves if lote.cantidad_aves is defined else 'N/A' }}</p>
         </div>
-        
-        <!-- Botones en actions-container -->
-        <div class="actions-container">
+        <div class="d-flex justify-content-center gap-2 flex-wrap mb-2">
             <!-- Botón para abrir el modal de registro -->
             <div>
-                {% if not lote.activo %}
-                <button class="btn btn-primary" disabled title="Activa el lote para registrar peso promedio">
-                    <i class="fas fa-plus"></i> Registrar Peso Promedio
-                </button>
-                {% else %}
                 <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#registrarPesoPromedioModal">
-                    <i class="fas fa-plus"></i> Registrar Peso Promedio
+                    Registrar Peso Promedio
                 </button>
-                {% endif %}
             </div>
 
-            <!-- Botón para imprimir el reporte -->
-            <div>
-                <a href="{{ url_for('modulo_reportes.reporte_peso.generar_reporte_peso_promedio', lote_id=lote.id) }}" class="btn btn-success">
-                    <i class="fas fa-print"></i> Imprimir Reporte de Peso
-                </a>
-            </div>
+            <!-- Botón para imprimir el reporte de peso promedio -->
+            <a href="{{ url_for('modulo_reportes.reporte_peso.generar_reporte_peso_promedio', lote_id=lote.id) }}" class="btn btn-success">
+                <i class="fas fa-print"></i> Imprimir Reporte de Peso Promedio
+            </a>
 
             <!-- Botón Volver -->
-            <div>
-                <a href="{{ url_for('modulo_gestion.dashboard') }}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left"></i> Volver
-                </a>
-            </div>
+            <a href="{{ url_for('modulo_gestion.dashboard') }}" class="btn btn-secondary">
+                Volver
+            </a>
         </div>
     </div>
-    
     <!-- Tabla para listar los registros -->
-    <div class="table-container">
+    <div class="table-container mt-2">
         <table>
             <thead>
                 <tr>
@@ -70,13 +56,7 @@
                     <td>{{ registro.peso_promedio }} kg</td>
                     <td>{{ registro.responsable }}</td>
                     <td>
-                        <!-- Corrigiendo clase para dropdown -->
-                        <div class="dropdown actions">
-                            {% if not lote.activo %}
-                            <button class="btn-acciones" disabled title="Activa el lote para modificar los registros">
-                                <i class="fas fa-caret-down"></i>
-                            </button>
-                            {% else %}
+                        <div class="dropdown.actions .btn">
                             <button class="btn-acciones" type="button" id="accionesDropdown{{ registro.id }}" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-caret-down"></i>
                             </button>
@@ -88,20 +68,19 @@
                                 </li>
                                 <li>
                                     <form method="POST" action="{{ url_for('modulo_gestion.peso_promedio_gestion.eliminar_peso_promedio', id=registro.id) }}" style="display:inline;">
-                                        <button type="submit" class="dropdown-item text-danger" onclick="return confirm('¿Estás seguro de que deseas eliminar este registro?')">
+                                        <button type="submit" class="dropdown-item text-danger" onclick="return confirm('¿Estás seguro de que deseas eliminar este lote?')">
                                             <i class="fas fa-trash-alt"></i> Eliminar   
                                         </button>
                                     </form>
                                 </li>
                             </ul>
-                            {% endif %}
                         </div>
                     </td>
                 </tr>
                 {% endfor %}
                 {% else %}
                 <tr>
-                    <td colspan="4" class="text-center">No hay registros de peso promedio disponibles.</td>
+                    <td colspan="6" class="text-center">No hay registros de peso promedio disponibles.</td>
                 </tr>
                 {% endif %}
             </tbody>

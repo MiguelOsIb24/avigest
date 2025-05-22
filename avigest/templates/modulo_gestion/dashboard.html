@@ -1,0 +1,81 @@
+{% extends "base2.html" %}
+
+{% block title %}Gestión de Suministros{% endblock %}
+
+{% block content %}
+
+<!-- Contenido principal -->
+<div class="content mt-4">
+    <h1 class="text-center">Módulo de gestión</h1>
+    <form method="GET" action="{{ url_for('lotes.listar_lotes') }}">
+    </form>
+    <div class="text-center mt-4">
+        <a href="{{ url_for('modulo_reportes.reporte_general.reporte_general_modulo_gestion') }}" class="btn btn-primary">
+            <i class="fas fa-print"></i> Imprimir Reporte Modulo de Gestión
+        </a>
+    </div>
+
+    <!-- Tabla de Lotes -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Nombre del Lote</th>
+                    <th>Cantidad de Aves</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lote in lotes %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ lote.nombre }}</td>
+                    <td>{{ lote.cantidad_aves }}</td>
+                    <td>
+                        <div class="d-flex justify-content-center gap-2 ">
+                            <!-- Botón para gestionar Mortalidad -->
+                            <a href="{{ url_for('modulo_gestion.mortalidad_gestion.listar_mortalidad_por_lote', lote_id=lote.id) }}"
+                                class="btn btn-danger btn-sm">
+                                Mortalidad
+                            </a>
+                            <!-- Botón para gestionar Peso Promedio -->
+                            <a href="{{ url_for('modulo_gestion.peso_promedio_gestion.listar_peso_promedio', lote_id=lote.id) }}"
+                                class="btn btn-secondary btn-sm">
+                                Peso Promedio
+                            </a>
+                            <a href="{{ url_for('modulo_gestion.enfermedades.listar_enfermedades', lote_id=lote.id) }}"
+                                class="btn btn-warning btn-sm">
+                                Enfermedades
+                            </a>
+                            
+                            <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_gestion', lote_id=lote.id) }}"
+                                class="btn btn-info btn-sm">
+                                <i class="fas fa-print"></i> Imprimir Reporte de Gestión de Lote
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center">No hay lotes registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+
+    
+
+     <!-- Botón volver -->
+     <div class="text-center mt-4">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Volver al inicio</a>
+    </div>
+
+    
+
+</div>
+
+{% endblock %}

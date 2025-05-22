@@ -9,22 +9,11 @@ Fecha: [Fecha Actual]
 """
 
 from flask import render_template, request, redirect, url_for, flash
-from flask_login import login_required, current_user
-from avigest.models import Lote, Asignaciones, Inventario, LogModificaciones
+from flask_login import login_required
+from avigest.models import Lote, Asignaciones, Inventario
 from avigest.utils import role_required
 from . import modulo_operativo_bp
 from avigest import db
-
-def registrar_log(usuario_id, modulo, submodulo, accion, descripcion):
-    log = LogModificaciones(
-        usuario_id=usuario_id,
-        modulo=modulo,
-        submodulo=submodulo,
-        accion=accion,
-        descripcion=descripcion
-    )
-    db.session.add(log)
-    db.session.commit()
 
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/medicacion', methods=['GET'])
 @login_required
@@ -48,6 +37,7 @@ def listar_asignaciones_medicacion(lote_id):
 
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/medicacion/crear', methods=['POST'])
 @login_required
+
 def crear_asignacion_medicacion(lote_id):
     """
     Ruta para crear una nueva asignación de medicación.
@@ -83,18 +73,12 @@ def crear_asignacion_medicacion(lote_id):
     producto.cantidad_disponible -= cantidad_asignada
     db.session.add(nueva_asignacion)
     db.session.commit()
-    registrar_log(
-        usuario_id=current_user.id,
-        modulo='Operativo',
-        submodulo='Medicación',
-        accion='Crear',
-        descripcion=f'Asignación creada para el lote {lote_id} con {cantidad_asignada} unidades de {producto.nombre}.'
-    )
     flash('Asignación creada exitosamente.', 'success')
     return redirect(url_for('modulo_operativo.listar_asignaciones_medicacion', lote_id=lote_id))
 
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/medicacion/editar/<int:asignacion_id>', methods=['POST'])
 @login_required
+
 def editar_asignacion_medicacion(lote_id, asignacion_id):
     """
     Ruta para editar una asignación de medicación existente.
@@ -129,18 +113,13 @@ def editar_asignacion_medicacion(lote_id, asignacion_id):
     asignacion.cantidad_asignada = nueva_cantidad
     asignacion.observaciones = observaciones
     db.session.commit()
-    registrar_log(
-        usuario_id=current_user.id,
-        modulo='Operativo',
-        submodulo='Medicación',
-        accion='Editar',
-        descripcion=f'Asignación editada para el lote {lote_id}. Nueva cantidad: {nueva_cantidad} unidades.'
-    )
+
     flash('Asignación actualizada exitosamente.', 'success')
     return redirect(url_for('modulo_operativo.listar_asignaciones_medicacion', lote_id=lote_id))
 
 @modulo_operativo_bp.route('/gestion/<int:lote_id>/medicacion/eliminar/<int:asignacion_id>', methods=['POST'])
 @login_required
+
 def eliminar_asignacion_medicacion(lote_id, asignacion_id):
     """
     Ruta para eliminar una asignación de medicación.
@@ -159,12 +138,5 @@ def eliminar_asignacion_medicacion(lote_id, asignacion_id):
     producto.cantidad_disponible += asignacion.cantidad_asignada
     db.session.delete(asignacion)
     db.session.commit()
-    registrar_log(
-        usuario_id=current_user.id,
-        modulo='Operativo',
-        submodulo='Medicación',
-        accion='Eliminar',
-        descripcion=f'Asignación eliminada para el lote {lote_id}.'
-    )
     flash('Asignación eliminada exitosamente.', 'success')
     return redirect(url_for('modulo_operativo.listar_asignaciones_medicacion', lote_id=lote_id))
