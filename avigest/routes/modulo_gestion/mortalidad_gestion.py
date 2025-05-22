@@ -16,12 +16,23 @@ Fecha: [Fecha Actual]
 """
 
 from flask import Blueprint, render_template, request, redirect, url_for, flash
-from avigest.models import Lote, Mortalidad
+from avigest.models import Lote, Mortalidad, LogModificaciones
 from avigest.extensions import db
-from flask_login import login_required
+from flask_login import login_required, current_user
 
 # Crear el blueprint para el submódulo de mortalidad
 mortalidad_gestion_bp = Blueprint('mortalidad_gestion', __name__, url_prefix='/mortalidad')
+
+def registrar_log(usuario_id, modulo, submodulo, accion, descripcion):
+    log = LogModificaciones(
+        usuario_id=usuario_id,
+        modulo=modulo,
+        submodulo=submodulo,
+        accion=accion,
+        descripcion=descripcion
+    )
+    db.session.add(log)
+    db.session.commit()
 
 @mortalidad_gestion_bp.route('/registrar', methods=['POST'])
 @login_required
@@ -59,6 +70,14 @@ def registrar_mortalidad():
     lote.numero_de_decesos += numero_decesos
     lote.tasa_mortalidad = (lote.numero_de_decesos / lote.cantidad_aves) * 100
     db.session.commit()
+
+    registrar_log(
+        usuario_id=current_user.id,
+        modulo='Gestión',
+        submodulo='Mortalidad',
+        accion='Registrar',
+        descripcion=f'Registro de mortalidad agregado para el lote {lote.nombre} con {numero_decesos} decesos.'
+    )
 
     flash("Registro de mortalidad agregado correctamente.", "success")
     return redirect(url_for('modulo_gestion.mortalidad_gestion.listar_mortalidad_por_lote', lote_id=lote.id))
@@ -137,6 +156,14 @@ def editar_mortalidad(id):
 
     db.session.commit()
 
+    registrar_log(
+        usuario_id=current_user.id,
+        modulo='Gestión',
+        submodulo='Mortalidad',
+        accion='Editar',
+        descripcion=f'Registro de mortalidad actualizado para el lote {lote.nombre}. Nuevos decesos: {numero_decesos}.'
+    )
+
     flash("Registro de mortalidad actualizado correctamente.", "success")
     return redirect(url_for('modulo_gestion.mortalidad_gestion.listar_mortalidad_por_lote', lote_id=lote.id))
 
@@ -158,6 +185,14 @@ def eliminar_mortalidad(id):
     # Eliminar el registro de mortalidad
     db.session.delete(mortalidad)
     db.session.commit()
+
+    registrar_log(
+        usuario_id=current_user.id,
+        modulo='Gestión',
+        submodulo='Mortalidad',
+        accion='Eliminar',
+        descripcion=f'Registro de mortalidad eliminado para el lote {lote.nombre}.'
+    )
 
     flash("Registro de mortalidad eliminado correctamente.", "success")
     # Redirigir a la lista de mortalidades del lote

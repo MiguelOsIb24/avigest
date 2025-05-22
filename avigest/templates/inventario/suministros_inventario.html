@@ -1,230 +1,227 @@
-{% if current_user.rol == 'empleado' %}
-    {% extends "base_empleado.html" %}
-{% else %}
-    {% extends "base2.html" %}
-{% endif %}
+{% extends "base.html" %}
 
 {% block title %}Gestión de Suministros{% endblock %}
 
 {% block content %}
-
-<!-- Contenido principal -->
-<div class="content mt-4">
-    <h1 class="text-center"> Gestión de suministros</h1>
-    
-        <!-- Botón para abrir el modal de Crear Suministro -->
-        <div class="text-end mb-3">
-            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearSuministroModal">Crear Suministros</button>
-        </div>
-
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tables.css') }}">
+<!-- Usamos la misma estructura que en gestion_usuarios.html -->
+<div class="content-wrapper">
+    <div class="text-center mb-4">
+        <h1>Gestión de Suministros</h1>
         
-        <!-- Barra de búsqueda -->
-        <div class="row mb-3">
-            <div class="col-12">
-                <form method="GET" action="{{ url_for('inventario.suministros.gestion_suministros') }}">
-                    <div class="input-group">
-                        <input type="text" name="query" class="form-control" placeholder="Buscar suministro..." value="{{ query }}">
-                        <button class="btn btn-primary" type="submit">Buscar</button>
-                    </div>
-                </form>
+        <div class="actions-container">
+            <!-- Botón para abrir el modal de Crear Suministro -->
+            <div>
+                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#crearSuministroModal">
+                    <i class="fas fa-plus"></i> Crear Suministros
+                </button>
+            </div>
+            
+            <!-- Barra de búsqueda -->
+            <form method="GET" action="{{ url_for('inventario.suministros.gestion_suministros') }}">
+                <div class="input-group">
+                    <input type="text" name="query" class="form-control" placeholder="Buscar suministro..." value="{{ query }}">
+                    <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> Buscar</button>
+                </div>
+            </form>
+
+            <!-- Botón para imprimir reporte de suministros -->
+            <div>
+                <a href="{{ url_for('modulo_reportes.reporte_inventario.reporte_inventario_suministros') }}" class="btn btn-primary">
+                    <i class="fas fa-print"></i> Imprimir Reporte de Suministros
+                </a>
+            </div>
+
+            <!-- Botón volver -->
+            <div>
+                <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
             </div>
         </div>
+    </div>
 
-
-        <!-- Botón para imprimir reporte de suministros -->
-        <div class="text-end mb-3">
-            <a href="{{ url_for('modulo_reportes.reporte_inventario.reporte_inventario_suministros') }}" class="btn btn-primary">
-                <i class="fas fa-print"></i> Imprimir Reporte de Suministros
-            </a>
-        </div>
-
-        <!-- Botón volver -->
-        <div class="text-center">
-            <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" class="btn btn-secondary">Volver</a>
-        </div>
-
-        <!-- Tabla de Suministros -->
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr>
-                        
-                        <th>Nombre</th>
-                        <th>Cantidad Inicial</th>
-                        <th>Cantidad Disponible</th>
-                        <th>Fecha de Ingreso</th>
-                        <th>Observaciones</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for suministro in suministros %}
-                    <tr>
-                        
-                        <td>{{ suministro.nombre }}</td>
-                        <td>{{ suministro.cantidad_inicial }} {{ suministro.unidad }}</td>
-                        <td>
-                            <span class="badge
-                                {% if suministro.cantidad_disponible / suministro.cantidad_inicial > 0.66 %}
-                                    bg-success
-                                {% elif suministro.cantidad_disponible / suministro.cantidad_inicial > 0.33 %}
-                                    bg-warning
-                                {% else %}
-                                    bg-danger
-                                {% endif %}">
-                                {{ suministro.cantidad_disponible }} {{ suministro.unidad }}
-                            </span>
-                        </td>
-                        <td>{{ suministro.fecha_ingreso }}</td>
-                        <td>{{ suministro.observaciones or 'N/A' }}</td>
-                        <td>
-                            {% if suministro.activo %}
-                                <span class="badge bg-success">Activo</span>
+    <!-- Tabla de Suministros -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Cantidad Inicial</th>
+                    <th>Cantidad Disponible</th>
+                    <th>Fecha de Ingreso</th>
+                    <th>Observaciones</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for suministro in suministros %}
+                <tr>
+                    <td>{{ suministro.nombre }}</td>
+                    <td>{{ suministro.cantidad_inicial }} {{ suministro.unidad }}</td>
+                    <td>
+                        <span class="badge
+                            {% if suministro.cantidad_disponible / suministro.cantidad_inicial > 0.66 %}
+                                bg-success
+                            {% elif suministro.cantidad_disponible / suministro.cantidad_inicial > 0.33 %}
+                                bg-warning
                             {% else %}
-                                <span class="badge bg-danger">Inactivo</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <div class="dropdown.actions .btn">
-                                <button class="btn-acciones" type="button" id="accionesDropdown{{ suministro.id }}" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="fas fa-caret-down"></i>
-                                </button>
-                                <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ suministro.id }}">
-                                    <!-- Botón para abrir el modal de Editar Suministro -->
-                                    <li>
-                                        <button class="dropdown-item text-warning" data-bs-toggle="modal" data-bs-target="#editarSuministroModal{{ suministro.id }}">
-                                            <i class="fas fa-edit"></i> Editar
-                                        </button>
-                                    </li>
-                                    <!-- Botón para abrir el modal de Eliminar Suministro -->
-                                    <li>
-                                        <button class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#eliminarSuministroModal{{ suministro.id }}">
-                                            <i class="fas fa-trash-alt"></i> Eliminar
-                                        </button>
-                                    </li>
-                                    <!-- Botón para abrir el modal de Inactivar/Activar Suministro -->
-                                    <li>
-                                        <button class="dropdown-item text-primary" data-bs-toggle="modal" data-bs-target="#inactivarSuministroModal{{ suministro.id }}">
-                                            {% if suministro.activo %}
-                                            <i class="fas fa-ban"></i> Inactivar
-                                            {% else %}
-                                            <i class="fas fa-check"></i> Activar
-                                            {% endif %}
-                                        </button>
-                                    </li>
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
+                                bg-danger
+                            {% endif %}">
+                            {{ suministro.cantidad_disponible }} {{ suministro.unidad }}
+                        </span>
+                    </td>
+                    <td>{{ suministro.fecha_ingreso }}</td>
+                    <td>{{ suministro.observaciones or 'N/A' }}</td>
+                    <td>
+                        {% if suministro.activo %}
+                            <span class="badge bg-success">Activo</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <!-- Corregido: dropdown actions (sin puntos) -->
+                        <div class="dropdown actions">
+                            <button class="btn-acciones" type="button" id="accionesDropdown{{ suministro.id }}" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-caret-down"></i>
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="accionesDropdown{{ suministro.id }}">
+                                <!-- Botón para abrir el modal de Editar Suministro -->
+                                <li>
+                                    <button class="dropdown-item text-warning" data-bs-toggle="modal" data-bs-target="#editarSuministroModal{{ suministro.id }}">
+                                        <i class="fas fa-edit"></i> Editar
+                                    </button>
+                                </li>
+                                <!-- Botón para abrir el modal de Eliminar Suministro -->
+                                <li>
+                                    <button class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#eliminarSuministroModal{{ suministro.id }}">
+                                        <i class="fas fa-trash-alt"></i> Eliminar
+                                    </button>
+                                </li>
+                                <!-- Botón para abrir el modal de Inactivar/Activar Suministro -->
+                                <li>
+                                    <button class="dropdown-item text-primary" data-bs-toggle="modal" data-bs-target="#inactivarSuministroModal{{ suministro.id }}">
+                                        {% if suministro.activo %}
+                                        <i class="fas fa-ban"></i> Inactivar
+                                        {% else %}
+                                        <i class="fas fa-check"></i> Activar
+                                        {% endif %}
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
 
-                    <!-- Modal de Editar Suministro -->
-                    <div class="modal fade" id="editarSuministroModal{{ suministro.id }}" tabindex="-1" aria-labelledby="editarSuministroModalLabel{{ suministro.id }}" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <form method="POST" action="{{ url_for('inventario.suministros.editar_suministro', suministro_id=suministro.id) }}">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="editarSuministroModalLabel{{ suministro.id }}">Editar Suministro</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <!-- Modal de Editar Suministro -->
+                <div class="modal fade" id="editarSuministroModal{{ suministro.id }}" tabindex="-1" aria-labelledby="editarSuministroModalLabel{{ suministro.id }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="POST" action="{{ url_for('inventario.suministros.editar_suministro', suministro_id=suministro.id) }}">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="editarSuministroModalLabel{{ suministro.id }}">Editar Suministro</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label for="nombre{{ suministro.id }}" class="form-label">Nombre</label>
+                                        <input type="text" class="form-control" id="nombre{{ suministro.id }}" name="nombre" value="{{ suministro.nombre }}" required>
                                     </div>
-                                    <div class="modal-body">
-                                        <div class="mb-3">
-                                            <label for="nombre{{ suministro.id }}" class="form-label">Nombre</label>
-                                            <input type="text" class="form-control" id="nombre{{ suministro.id }}" name="nombre" value="{{ suministro.nombre }}" required>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="cantidad{{ suministro.id }}" class="form-label">Cantidad Inicial</label>
-                                            <input type="number" class="form-control" id="cantidad{{ suministro.id }}" name="cantidad_inicial" value="{{ suministro.cantidad_inicial }}" required>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="unidad{{ suministro.id }}" class="form-label">Unidad</label>
-                                            <select class="form-select" id="unidad{{ suministro.id }}" name="unidad" required>
-                                                <option value="kg" {% if suministro.unidad == 'kg' %}selected{% endif %}>Kilogramos (kg)</option>
-                                                <option value="litros" {% if suministro.unidad == 'litros' %}selected{% endif %}>Litros</option>
-                                                <option value="unidades" {% if suministro.unidad == 'unidades' %}selected{% endif %}>Unidades</option>
-                                            </select>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="fecha_ingreso{{ suministro.id }}" class="form-label">Fecha de Ingreso</label>
-                                            <input type="date" class="form-control" id="fecha_ingreso{{ suministro.id }}" name="fecha_ingreso" value="{{ suministro.fecha_ingreso }}" required>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="observaciones{{ suministro.id }}" class="form-label">Observaciones</label>
-                                            <textarea class="form-control" id="observaciones{{ suministro.id }}" name="observaciones" rows="3">{{ suministro.observaciones }}</textarea>
-                                        </div>
+                                    <div class="mb-3">
+                                        <label for="cantidad{{ suministro.id }}" class="form-label">Cantidad Inicial</label>
+                                        <input type="number" class="form-control" id="cantidad{{ suministro.id }}" name="cantidad_inicial" value="{{ suministro.cantidad_inicial }}" required>
                                     </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                                    <div class="mb-3">
+                                        <label for="unidad{{ suministro.id }}" class="form-label">Unidad</label>
+                                        <select class="form-select" id="unidad{{ suministro.id }}" name="unidad" required>
+                                            <option value="kg" {% if suministro.unidad == 'kg' %}selected{% endif %}>Kilogramos (kg)</option>
+                                            <option value="litros" {% if suministro.unidad == 'litros' %}selected{% endif %}>Litros</option>
+                                            <option value="unidades" {% if suministro.unidad == 'unidades' %}selected{% endif %}>Unidades</option>
+                                        </select>
                                     </div>
-                                </form>
-                            </div>
+                                    <div class="mb-3">
+                                        <label for="fecha_ingreso{{ suministro.id }}" class="form-label">Fecha de Ingreso</label>
+                                        <input type="date" class="form-control" id="fecha_ingreso{{ suministro.id }}" name="fecha_ingreso" value="{{ suministro.fecha_ingreso }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="observaciones{{ suministro.id }}" class="form-label">Observaciones</label>
+                                        <textarea class="form-control" id="observaciones{{ suministro.id }}" name="observaciones" rows="3">{{ suministro.observaciones }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Modal de Eliminar Suministro -->
-                    <div class="modal fade" id="eliminarSuministroModal{{ suministro.id }}" tabindex="-1" aria-labelledby="eliminarSuministroModalLabel{{ suministro.id }}" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <form method="POST" action="{{ url_for('inventario.suministros.eliminar_suministro', suministro_id=suministro.id) }}">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="eliminarSuministroModalLabel{{ suministro.id }}">Eliminar Suministro</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <p>¿Estás seguro de que deseas eliminar el suministro <strong>{{ suministro.nombre }}</strong>?</p>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                        <button type="submit" class="btn btn-danger">Eliminar</button>
-                                    </div>
-                                </form>
-                            </div>
+                <!-- Modal de Eliminar Suministro -->
+                <div class="modal fade" id="eliminarSuministroModal{{ suministro.id }}" tabindex="-1" aria-labelledby="eliminarSuministroModalLabel{{ suministro.id }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="POST" action="{{ url_for('inventario.suministros.eliminar_suministro', suministro_id=suministro.id) }}">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="eliminarSuministroModalLabel{{ suministro.id }}">Eliminar Suministro</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p>¿Estás seguro de que deseas eliminar el suministro <strong>{{ suministro.nombre }}</strong>?</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Modal de Inactivar/Activar Suministro -->
-                    <div class="modal fade" id="inactivarSuministroModal{{ suministro.id }}" tabindex="-1" aria-labelledby="inactivarSuministroModalLabel{{ suministro.id }}" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <form method="POST" action="{{ url_for('inventario.suministros.inactivar_suministro', suministro_id=suministro.id) }}">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="inactivarSuministroModalLabel{{ suministro.id }}">
-                                            {% if suministro.activo %}
-                                            Inactivar Suministro
-                                            {% else %}
-                                            Activar Suministro
-                                            {% endif %}
-                                        </h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <p>
-                                            {% if suministro.activo %}
-                                            ¿Estás seguro de que deseas inactivar el suministro <strong>{{ suministro.nombre }}</strong>?
-                                            {% else %}
-                                            ¿Estás seguro de que deseas activar el suministro <strong>{{ suministro.nombre }}</strong>?
-                                            {% endif %}
-                                        </p>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                        <button type="submit" class="btn btn-primary">
-                                            {% if suministro.activo %}
-                                            Inactivar
-                                            {% else %}
-                                            Activar
-                                            {% endif %}
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
+                <!-- Modal de Inactivar/Activar Suministro -->
+                <div class="modal fade" id="inactivarSuministroModal{{ suministro.id }}" tabindex="-1" aria-labelledby="inactivarSuministroModalLabel{{ suministro.id }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="POST" action="{{ url_for('inventario.suministros.inactivar_suministro', suministro_id=suministro.id) }}">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="inactivarSuministroModalLabel{{ suministro.id }}">
+                                        {% if suministro.activo %}
+                                        Inactivar Suministro
+                                        {% else %}
+                                        Activar Suministro
+                                        {% endif %}
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p>
+                                        {% if suministro.activo %}
+                                        ¿Estás seguro de que deseas inactivar el suministro <strong>{{ suministro.nombre }}</strong>?
+                                        {% else %}
+                                        ¿Estás seguro de que deseas activar el suministro <strong>{{ suministro.nombre }}</strong>?
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">
+                                        {% if suministro.activo %}
+                                        Inactivar
+                                        {% else %}
+                                        Activar
+                                        {% endif %}
+                                    </button>
+                                </div>
+                            </form>
                         </div>
                     </div>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+                </div>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <!-- Modal de Crear Suministro -->

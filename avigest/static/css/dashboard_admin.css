@@ -1,0 +1,781 @@
+
+ 
+        /* Variables de color de la aplicación */
+        :root {
+            --color-primary: #3F448D;
+            --primary: #2563EB;
+            --primary-dark: #1D4ED8;
+            --secondary: #475569;
+            --dark: #1E293B;
+            --light: #F8FAFC;
+            --success: #10B981;
+            --warning: #FBBF24;
+            --danger: #EF4444;
+            --gray-100: #F1F5F9;
+            --gray-200: #E2E8F0;
+            --gray-300: #CBD5E1;
+            --gray-800: #1E293B;
+            --gray-900: #0F172A;
+            --color-text: white;
+        }
+        
+        /* Aplicando exactamente el mismo fondo SVG de styles2.css */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--color-primary);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 1200 800'%3E%3Cdefs%3E%3CradialGradient id='a' cx='0' cy='800' r='800' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23202247'/%3E%3Cstop offset='1' stop-color='%23202247' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='1200' cy='800' r='800' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23491e50'/%3E%3Cstop offset='1' stop-color='%23491e50' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='c' cx='600' cy='0' r='600' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23060203'/%3E%3Cstop offset='1' stop-color='%23060203' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='d' cx='600' cy='800' r='600' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%233F448D'/%3E%3Cstop offset='1' stop-color='%233F448D' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='e' cx='0' cy='0' r='800' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23000000'/%3E%3Cstop offset='1' stop-color='%23000000' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='f' cx='1200' cy='0' r='800' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%230D0406'/%3E%3Cstop offset='1' stop-color='%230D0406' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect fill='url(%23a)' width='1200' height='800'/%3E%3Crect fill='url(%23b)' width='1200' height='800'/%3E%3Crect fill='url(%23c)' width='1200' height='800'/%3E%3Crect fill='url(%23d)' width='1200' height='800'/%3E%3Crect fill='url(%23e)' width='1200' height='800'/%3E%3Crect fill='url(%23f)' width='1200' height='800'/%3E%3C/svg%3E");
+            background-attachment: fixed;
+            background-size: cover;
+            color: var(--light);
+            min-height: 100vh;
+        }
+        
+        /* Estilos completamente nuevos e independientes */
+        :root {
+            --primary: #2563EB;
+            --primary-dark: #1D4ED8;
+            --secondary: #475569;
+            --dark: #1E293B;
+            --light: #F8FAFC;
+            --success: #10B981;
+            --warning: #FBBF24;
+            --danger: #EF4444;
+            --gray-100: #F1F5F9;
+            --gray-200: #E2E8F0;
+            --gray-300: #CBD5E1;
+            --gray-800: #1E293B;
+            --gray-900: #0F172A;
+        }
+        
+        /* Estilos base - ELIMINADO el fondo para heredar el global de la aplicación */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--light);
+            min-height: 100vh;
+            /* Se eliminó el background para usar el fondo general de la aplicación */
+        }
+.main-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Navbar */
+.navbar {
+    background-color: rgba(30, 41, 59, 0.6);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 15px 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    margin-bottom: 30px;
+}
+
+.navbar img {
+    max-height: 45px;
+    transition: transform 0.3s ease;
+}
+
+.navbar img:hover {
+    transform: scale(1.05);
+}
+
+.user-menu {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.username {
+    font-weight: 600;
+    color: var(--light);
+}
+
+/* Welcome card */
+.welcome-card {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.8), rgba(29, 78, 216, 0.8));
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+}
+
+.welcome-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+    border-radius: 50%;
+    transform: translate(30%, -30%);
+}
+
+.welcome-title {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: white;
+}
+
+.welcome-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    max-width: 600px;
+}
+
+/* Section titles */
+.section-title {
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: var(--gray-200);
+    padding-left: 10px;
+    border-left: 4px solid var(--primary);
+}
+
+/* Stats section */
+.stats-section {
+    margin-bottom: 30px;
+}
+
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.stat-card {
+    background-color: rgba(30, 41, 59, 0.6);
+    border-radius: 12px;
+    padding: 25px;
+    transition: transform 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid transparent;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-decoration: none;
+    color: var(--light);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card.users { border-left-color: #3B82F6; }
+.stat-card.lotes { border-left-color: #10B981; }
+.stat-card.inactivos { border-left-color: #F43F5E; }
+.stat-card.inventario { border-left-color: #8B5CF6; }
+
+.stat-card-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-card-value {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.stat-card-label {
+    font-size: 0.95rem;
+    color: var(--gray-300);
+}
+
+.stat-card-icon {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 1.8rem;
+}
+
+.stat-card.users .stat-card-icon {
+    background-color: rgba(59, 130, 246, 0.2);
+    color: #3B82F6;
+}
+
+.stat-card.lotes .stat-card-icon {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: #10B981;
+}
+
+.stat-card.inactivos .stat-card-icon {
+    background-color: rgba(244, 63, 94, 0.2);
+    color: #F43F5E;
+}
+
+.stat-card.inventario .stat-card-icon {
+    background-color: rgba(139, 92, 246, 0.2);
+    color: #8B5CF6;
+}
+
+/* Actions section */
+.actions-section {
+    margin-bottom: 30px;
+}
+
+.actions-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.action-card {
+    background-color: rgba(30, 41, 59, 0.6);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: var(--light);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.action-card:hover {
+    transform: translateY(-5px);
+    background-color: rgba(37, 99, 235, 0.1);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
+}
+
+.action-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.action-icon.users {
+    background-color: rgba(59, 130, 246, 0.2);
+    color: #3B82F6;
+}
+
+.action-icon.lotes {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: #10B981;
+}
+
+.action-icon.inventory {
+    background-color: rgba(139, 92, 246, 0.2);
+    color: #8B5CF6;
+}
+
+.action-icon.logs {
+    background-color: rgba(251, 191, 36, 0.2);
+    color: #FBBF24;
+}
+
+.action-content {
+    flex: 1;
+}
+
+.action-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+}
+
+.action-description {
+    font-size: 0.9rem;
+    color: var(--gray-300);
+}
+
+/* Recent activity section */
+.recent-activity-section {
+    margin-bottom: 30px;
+    background-color: rgba(30, 41, 59, 0.6);
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.header-link {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.2s ease;
+}
+
+.header-link:hover {
+    transform: translateX(5px);
+    color: var(--primary);
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 8px;
+}
+
+.activity-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.activity-table th {
+    text-align: left;
+    padding: 15px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gray-300);
+    text-transform: uppercase;
+}
+
+.activity-table td {
+    padding: 15px;
+    border-top: 1px solid rgba(203, 213, 225, 0.1);
+}
+
+.user-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-initial {
+    width: 32px;
+    height: 32px;
+    background-color: var(--primary);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+/* Lotes section */
+.lotes-section {
+    margin-bottom: 30px;
+}
+
+.lotes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 25px;
+}
+
+.lote-card {
+    background-color: rgba(30, 41, 59, 0.6);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+    position: relative;
+    border-top: 5px solid;
+    height: 100%;
+}
+
+.lote-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+}
+
+.lote-card.color-1 { border-color: #3B82F6; }
+.lote-card.color-2 { border-color: #10B981; }
+.lote-card.color-3 { border-color: #FBBF24; }
+.lote-card.color-4 { border-color: #F43F5E; }
+.lote-card.color-5 { border-color: #8B5CF6; }
+
+.lote-card-body {
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.lote-name {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+    position: relative;
+}
+
+.lote-name::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 50px;
+    height: 3px;
+    background-color: currentColor;
+    border-radius: 3px;
+}
+
+.lote-details {
+    margin-bottom: 20px;
+    flex: 1;
+}
+
+.lote-detail {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 10px;
+}
+
+.detail-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255,255,255,0.1);
+}
+
+.detail-text {
+    flex: 1;
+}
+
+.select-button {
+    width: 100%;
+    padding: 12px;
+    background-color: rgba(255,255,255,0.1);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+    margin-top: 15px;
+    text-decoration: none;
+}
+
+.select-button:hover {
+    background-color: rgba(255,255,255,0.2);
+}
+
+.lote-card.color-1 .select-button:hover { background-color: rgba(59, 130, 246, 0.4); }
+.lote-card.color-2 .select-button:hover { background-color: rgba(16, 185, 129, 0.4); }
+.lote-card.color-3 .select-button:hover { background-color: rgba(251, 191, 36, 0.4); }
+.lote-card.color-4 .select-button:hover { background-color: rgba(244, 63, 94, 0.4); }
+.lote-card.color-5 .select-button:hover { background-color: rgba(139, 92, 246, 0.4); }
+
+/* Empty state */
+.empty-state {
+    text-align: center;
+    padding: 60px 30px;
+    background-color: rgba(30, 41, 59, 0.6);
+    border-radius: 16px;
+    margin: 40px auto;
+    max-width: 500px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.empty-state-icon {
+    font-size: 5rem;
+    margin-bottom: 20px;
+    opacity: 0.6;
+}
+
+.empty-state-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.empty-state-message {
+    color: var(--gray-300);
+    margin-bottom: 25px;
+    font-size: 1.1rem;
+}
+
+.empty-state-button {
+    padding: 12px 25px;
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.empty-state-button:hover {
+    background-color: var(--primary-dark);
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+    color: white;
+}
+
+/* Dashboard styles - simplified and elegant */
+.admin-dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 15px;
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+/* Header section */
+.dashboard-header {
+    margin-bottom: 2.5rem;
+    text-align: center;
+}
+.dashboard-header h1 {
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 0.5rem;
+}
+.dashboard-header .subtitle {
+    color: rgba(255,255,255,0.8);
+    font-weight: 300;
+}
+
+/* Metrics cards */
+.metrics-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 2.5rem;
+}
+.metric-card {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+}
+.metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+.metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #6c63ff, #3F448D);
+}
+.metric-users::before { background: linear-gradient(90deg, #007bff, #6c63ff); }
+.metric-lotes::before { background: linear-gradient(90deg, #28a745, #43e97b); }
+.metric-inactivos::before { background: linear-gradient(90deg, #fd990d, #e42d2d); }
+.metric-inv::before { background: linear-gradient(90deg, #343a40, #495057); }
+
+.metric-card .icon {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    opacity: 0.9;
+}
+.metric-card .number {
+    font-size: 2.5rem;
+    font-weight: 600;
+    margin: 0.2rem 0;
+}
+.metric-card .label {
+    font-size: 1rem;
+    opacity: 0.8;
+}
+
+/* Panel section */
+.dashboard-panel {
+    background: rgba(35, 38, 58, 0.7);
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.panel-header {
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.panel-title {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: #fff;
+    margin: 0;
+    display: flex;
+    align-items: center;
+}
+.panel-title .icon {
+    margin-right: 8px;
+    opacity: 0.9;
+}
+.panel-content {
+    padding: 1.2rem;
+}
+
+/* Logs table */
+.simple-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #fff;
+    font-size: 0.95rem;
+}
+.simple-table th {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    background: rgba(0, 0, 0, 0.15);
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+}
+.simple-table td {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+.simple-table tr:hover td {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+/* Lote cards */
+.lotes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+}
+.lote-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+.lote-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+}
+.lote-card.activo { border-left: 4px solid #28a745; }
+.lote-card.inactivo { border-left: 4px solid #6c757d; }
+.lote-card .card-body {
+    padding: 1.2rem;
+}
+.lote-card .title {
+    margin: 0 0 0.8rem 0;
+    font-size: 1.2rem;
+    font-weight: 500;
+}
+.lote-detail {
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+.lote-detail strong {
+    display: inline-block;
+    min-width: 100px;
+    opacity: 0.8;
+}
+.badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+.badge-activo { background: rgba(40, 167, 69, 0.2); color: #28a745; }
+.badge-inactivo { background: rgba(108, 117, 125, 0.2); color: #adb5bd; }
+
+/* Buttons */
+.btn-outline {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 0.5rem;
+}
+.btn-outline:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+.btn-outline i {
+    margin-right: 0.4rem;
+}
+.btn-accent {
+    background: linear-gradient(135deg, #6c63ff, #3F448D);
+    border: none;
+    color: #fff;
+}
+.btn-accent:hover {
+    background: linear-gradient(135deg, #8480ff, #4F54AD);
+    box-shadow: 0 4px 10px rgba(108, 99, 255, 0.3);
+}
+
+@media (max-width: 768px) {
+    .welcome-title {
+        font-size: 1.8rem;
+    }
+    
+    .navbar {
+        flex-direction: column;
+        padding: 15px;
+        text-align: center;
+    }
+    
+    .user-menu {
+        margin-top: 15px;
+    }
+    
+    .stats-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .lotes-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .actions-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .activity-table {
+        min-width: 700px;
+    }
+}

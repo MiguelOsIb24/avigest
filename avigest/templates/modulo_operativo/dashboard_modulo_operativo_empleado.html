@@ -1,72 +1,73 @@
-{% if current_user.rol == 'empleado' %}
-{% extends "base_empleado.html" %}
-{% else %}
-{% extends "base2.html" %}
-{% endif %}
+{% extends "base.html" %}
 
 {% block title %}Módulo Operativo{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_operativo.css') }}">
 
-<!-- Contenido principal -->
-<div class="content mt-4"> 
-    
-    <div class="text-center mb-4">
+<div class="gestion-dashboard">
+    <div class="dashboard-header">
         <h1>Módulo Operativo</h1>
-         
-        <h3 style="color: #00ff22; font-weight: bold;">Lote: {{ session['lote_nombre'] }}</h3> <!-- Cambia 'lote_nombre' según tu variable -->
-        <h6 class="text-center mb-3 ">Administra y supervisa todas las operaciones relacionadas con el lote seleccionado.</h6>
+        <h3>Lote: {{ session['lote_nombre'] }}</h3>
+        <p class="subtitle">Administra y supervisa todas las operaciones relacionadas con el lote seleccionado.</p>
+        
+        {% if lote and not lote.activo %}
+        <div class="warning-inactive">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>Este lote está INACTIVO. Solo lectura.</span>
+        </div>
+        {% endif %}
     </div>
 
-   
-
-    <div class="row mt-4">
-
+    <div class="feature-cards">
         <!-- Tarjeta: Alimentación -->
-        <div class="col-md-4 mt-4">
-            <div class="card bg-success text-white text-center p-3">
+        <div class="feature-card success-card success">
+            <div class="card-body">
                 <i class="fas fa-drumstick-bite icon"></i>
                 <h5>Registrar Alimentación</h5>
-                <p>Registra, visualiza y edita los productos de alimentación.</p>
+                <p>Registra y supervisa los productos de alimentación asignados al lote. Control de consumo diario.</p>
                 <a href="{{ url_for('modulo_operativo.gestion', tipo='alimentacion', lote_id=session['lote_id']) }}"
-                    class="btn btn-light btn-sm">Ir a Alimentación</a>
+                   class="btn">
+                    Ir a Alimentación <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
         </div>
 
         <!-- Tarjeta: Medicación -->
-        <div class="col-md-4 mt-4">
-            <div class="card bg-primary text-white text-center p-3">
+        <div class="feature-card primary-card primary">
+            <div class="card-body">
                 <i class="fas fa-pills icon"></i>
                 <h5>Registrar Medicación</h5>
-                <p>Registra, visualiza y edita los medicamentos disponibles.</p>
+                <p>Registra y supervisa los medicamentos suministrados al lote. Control de tratamientos aplicados.</p>
                 <a href="{{ url_for('modulo_operativo.gestion', tipo='medicacion', lote_id=session['lote_id']) }}"
-                    class="btn btn-light btn-sm">Ir a Medicación</a>
+                   class="btn">
+                    Ir a Medicación <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
         </div>
 
         <!-- Tarjeta: Suministros -->
-        <div class="col-md-4 mt-4">
-            <div class="card bg-info text-white text-center p-3">
+        <div class="feature-card info-card info">
+            <div class="card-body">
                 <i class="fas fa-box-open icon"></i>
                 <h5>Registrar Suministros</h5>
-                <p>Registra, visualiza y edita los suministros disponibles.</p>
+                <p>Registra y supervisa los suministros utilizados en el lote. Control de recursos auxiliares.</p>
                 <a href="{{ url_for('modulo_operativo.gestion', tipo='suministros', lote_id=session['lote_id']) }}"
-                    class="btn btn-light btn-sm">Ir a Suministros</a>
+                   class="btn">
+                    Ir a Suministros <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
         </div>
-    </div> <!-- Fin de la fila -->
+    </div>
 
-    <!-- Botón para Imprimir Reporte General -->
-    <div class="text-center mt-4">
-        <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_detalle', lote_id=session['lote_id']) }}" class="btn btn-primary">
+    <!-- Botones de acción -->
+    <div class="action-buttons">
+        <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_detalle', lote_id=session['lote_id']) }}" class="action-btn primary">
             <i class="fas fa-print"></i> Imprimir Reporte Modulo Operativo
         </a>
+        <a href="{{ url_for('empleado.dashboard') }}" class="action-btn secondary">
+            <i class="fas fa-arrow-left"></i> Volver al inicio
+        </a>
     </div>
-
-    <!-- Botón volver -->
-    <div class="text-center mt-4">
-        <a href="{{ url_for('empleado.dashboard') }}" class="btn btn-secondary">Volver al inicio</a>
-    </div>
-</div> <!-- Fin del contenido principal -->
-
+</div>
 {% endblock %}

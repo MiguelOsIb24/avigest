@@ -172,14 +172,11 @@ body {
 
 /* Contenido Principal */
 .content {
-    margin-left: 0; /* Elimina el margen inicial */
+    margin-left: 0;
     padding: 20px;
-    width: 100%; /* Asegura que el contenido ocupe todo el ancho disponible */
+    width: 100%;
     text-align: center;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 20px;
+    display: block;
     transition: margin-left 0.3s ease-in-out; /* Transición suave */
 }
 
@@ -187,11 +184,22 @@ body {
     margin-left: 250px; /* Solo aplica margen cuando la barra lateral está activa */
 }
 
+/* Centrado de la fila de tarjetas de lotes */
+.row.justify-content-center {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: stretch !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
 /* Tarjetas */
 .card {
     transition: transform 0.3s ease-in-out;
-    flex: 1 1 300px;
     max-width: 400px;
+    min-width: 280px;
+    margin-left: auto;
+    margin-right: auto;
     border-radius: 8px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
@@ -491,9 +499,9 @@ canvas {
 
 /* Ajustar estilo de la lista de enfermedades */
 .list-group-item {
-    background-color: var(--color-dark) !important;
+    background-color: var(--color-primary) !important;
     color: var(--color-text) !important;
-    border: none;
+    border: 1px solid var(--color-accent);
     padding: 10px 0;
 }
 
@@ -513,4 +521,71 @@ img.img-fluid {
     display: block;
     margin: 0 auto;
     max-height: 300px; /* Reducir altura máxima del gráfico */
+}
+
+/* Estilos para los botones de resumen */
+.btn-summary {
+    font-size: 1.2rem;
+    font-weight: bold;
+    text-align: center;
+    padding: 20px;
+    border-radius: 8px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.btn-summary h4 {
+    margin: 0;
+    font-size: 2rem;
+}
+
+.btn-summary p {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.btn-summary:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Improved button styles */
+.btn-outline-primary, .btn-outline-success {
+    border-width: 2px;
+    font-weight: bold;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-outline-primary:hover, .btn-outline-success:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn-outline-primary i, .btn-outline-success i {
+    display: block;
+    color: inherit;
+}
+
+.btn-outline-primary h5, .btn-outline-success h5 {
+    font-size: 1.5rem;
+    margin: 0;
+}
+
+.btn-outline-primary p, .btn-outline-success p {
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* Table adjustments */
+.table-dark {
+    background-color: var(--color-dark) !important;
+    color: var(--color-text) !important;
+}
+
+.table-dark th, 
+.table-dark td {
+    color: var(--color-text) !important;
+}
+
+.table-dark tbody tr:hover {
+    background-color: var(--color-accent) !important;
 }
