@@ -1,6 +1,6 @@
 from flask import render_template, request, redirect, url_for, flash
-from flask_login import login_required
-from avigest.models import Lote, Asignaciones, Inventario
+from flask_login import login_required, current_user
+from avigest.models import Lote, Asignaciones, Inventario, LogModificaciones
 from avigest.utils import role_required
 from . import modulo_operativo_bp
 from avigest import db
@@ -52,6 +52,15 @@ def crear_asignacion_suministros(lote_id):
     producto.cantidad_disponible -= cantidad_asignada
     db.session.add(nueva_asignacion)
     db.session.commit()
+
+    registrar_log(
+        usuario_id=current_user.id,
+        modulo='Operativo',
+        submodulo='Suministros',
+        accion='Crear',
+        descripcion=f'Asignación creada para el lote {lote_id} con {cantidad_asignada} unidades de {producto.nombre}.'
+    )
+
     flash('Asignación creada exitosamente.', 'success')
     return redirect(url_for('modulo_operativo.listar_asignaciones_suministros', lote_id=lote_id))
 
@@ -87,6 +96,14 @@ def editar_asignacion_suministros(lote_id, asignacion_id):
     asignacion.observaciones = observaciones
     db.session.commit()
 
+    registrar_log(
+        usuario_id=current_user.id,
+        modulo='Operativo',
+        submodulo='Suministros',
+        accion='Editar',
+        descripcion=f'Asignación editada para el lote {lote_id}. Nueva cantidad: {nueva_cantidad} unidades.'
+    )
+
     flash('Asignación actualizada exitosamente.', 'success')
     return redirect(url_for('modulo_operativo.listar_asignaciones_suministros', lote_id=lote_id))
 
@@ -105,5 +122,25 @@ def eliminar_asignacion_suministros(lote_id, asignacion_id):
     producto.cantidad_disponible += asignacion.cantidad_asignada
     db.session.delete(asignacion)
     db.session.commit()
+
+    registrar_log(
+        usuario_id=current_user.id,
+        modulo='Operativo',
+        submodulo='Suministros',
+        accion='Eliminar',
+        descripcion=f'Asignación eliminada para el lote {lote_id}.'
+    )
+
     flash('Asignación eliminada exitosamente.', 'success')
     return redirect(url_for('modulo_operativo.listar_asignaciones_suministros', lote_id=lote_id))
+
+def registrar_log(usuario_id, modulo, submodulo, accion, descripcion):
+    log = LogModificaciones(
+        usuario_id=usuario_id,
+        modulo=modulo,
+        submodulo=submodulo,
+        accion=accion,
+        descripcion=descripcion
+    )
+    db.session.add(log)
+    db.session.commit()

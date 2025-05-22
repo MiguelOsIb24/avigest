@@ -1,76 +1,72 @@
-{% if current_user.rol == 'empleado' %}
-{% extends "base_empleado.html" %}
-{% else %}
-{% extends "base2.html" %}
-{% endif %}
-
+{% extends "base.html" %}
 {% block title %}Módulo de Gestión{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_gestion.css') }}">
 
-<!-- Contenido principal -->
-<div class="content mt-4">
-    <div class="text-center mb-4">
+<div class="gestion-dashboard">
+    <div class="dashboard-header">
         <h1>Módulo de Gestión</h1>
-        <!-- Mostrar el nombre del lote seleccionado -->
-        <h3 style="color: #00ff22; font-weight: bold;">Lote: {{ session['lote_nombre'] }}</h3>
-        <h6 class="text-center mb-3">Administra y supervisa todas las operaciones relacionadas con el lote seleccionado.
-        </h6>
+        <h3>Lote: {{ session['lote_nombre'] }}</h3>
+        <p class="subtitle">Administra y supervisa todas las operaciones relacionadas con el lote seleccionado.</p>
+        
+        {% if lote and not lote.activo %}
+        <div class="warning-inactive">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>Este lote está INACTIVO. Solo lectura.</span>
+        </div>
+        {% endif %}
     </div>
 
-    <div class="row mt-4">
+    <div class="feature-cards">
         <!-- Tarjeta: Enfermedades -->
-        <div class="col-md-4 mt-4">
-            <div class="card bg-warning text-white text-center p-3">
+        <div class="feature-card warning-card warning">
+            <div class="card-body">
                 <i class="fas fa-virus icon"></i>
                 <h5>Gestión de Enfermedades</h5>
-                <p>Registra y supervisa las enfermedades del lote.</p>
+                <p>Registra y supervisa las enfermedades del lote. Mantén un registro detallado de los tratamientos aplicados.</p>
                 <a href="{{ url_for('modulo_gestion.enfermedades.listar_enfermedades', lote_id=session['lote_id']) }}" 
-                   class="btn btn-light btn-sm">
-                    Ir a Enfermedades
+                   class="btn">
+                    Ir a Enfermedades <i class="fas fa-arrow-right"></i>
                 </a>
             </div>
         </div>
 
         <!-- Tarjeta: Peso Promedio -->
-        <div class="col-md-4 mt-4">
-            <div class="card bg-info text-white text-center p-3">
+        <div class="feature-card info-card info">
+            <div class="card-body">
                 <i class="fas fa-weight icon"></i>
                 <h5>Gestión de Peso Promedio</h5>
-                <p>Registra y supervisa el peso promedio del lote.</p>
+                <p>Registra y supervisa el peso promedio del lote. Controla el desarrollo óptimo de las aves.</p>
                 <a href="{{ url_for('modulo_gestion.peso_promedio_gestion.listar_peso_promedio', lote_id=session['lote_id']) }}" 
-                   class="btn btn-light btn-sm">
-                    Ir a Peso Promedio
+                   class="btn">
+                    Ir a Peso Promedio <i class="fas fa-arrow-right"></i>
                 </a>
             </div>
         </div>
 
         <!-- Tarjeta: Mortalidad -->
-        <div class="col-md-4 mt-4">
-            <div class="card bg-danger text-white text-center p-3">
+        <div class="feature-card danger-card danger">
+            <div class="card-body">
                 <i class="fas fa-skull-crossbones icon"></i>
                 <h5>Gestión de Mortalidad</h5>
-                <p>Registra y supervisa la mortalidad de el lote</p>
+                <p>Registra y supervisa la mortalidad del lote. Analiza las causas y toma medidas correctivas.</p>
                 <a href="{{ url_for('modulo_gestion.mortalidad_gestion.listar_mortalidad_por_lote', lote_id=session['lote_id']) }}" 
-                   class="btn btn-light btn-sm">
-                    Ir a Mortalidad
+                   class="btn">
+                    Ir a Mortalidad <i class="fas fa-arrow-right"></i>
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- Botón para Imprimir Reporte General -->
-    <div class="text-center mt-4">
-        <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_gestion', lote_id=session['lote_id']) }}"
-            class="btn btn-primary">
-            <i class="fas fa-print"></i> Imprimir Reporte General del Modulo de Gestión.
+    <!-- Botones de acción -->
+    <div class="action-buttons">
+        <a href="{{ url_for('modulo_reportes.reporte_lote.reporte_lote_gestion', lote_id=session['lote_id']) }}" class="action-btn primary">
+            <i class="fas fa-print"></i> Imprimir Reporte General
+        </a>
+        <a href="{{ url_for('empleado.dashboard') }}" class="action-btn secondary">
+            <i class="fas fa-arrow-left"></i> Volver al inicio
         </a>
     </div>
-
-    <!-- Botón volver -->
-    <div class="text-center mt-4">
-        <a href="{{ url_for('empleado.dashboard') }}" class="btn btn-secondary">Volver al inicio</a>
-    </div>
 </div>
-
 {% endblock %}

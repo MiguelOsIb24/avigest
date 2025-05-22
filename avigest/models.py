@@ -15,6 +15,8 @@ class Usuario(db.Model, UserMixin):
     estado = db.Column(db.String(10), default=1)  # activo o inactivo
     rol = db.Column(db.String(20), nullable=False, default='empleado')
     temporal = db.Column(db.Boolean, default=False)
+    estado_en_linea = db.Column(db.Boolean, default=False)  # Track online status
+    ultima_conexion = db.Column(db.DateTime, nullable=True)  # Track last connection time
 
     def set_password(self, password):
         self.contraseña = generate_password_hash(password)
@@ -39,6 +41,7 @@ class Lote(db.Model):
     fecha_egreso = db.Column(db.Date, nullable=True)
     numero_de_decesos = db.Column(db.Integer, default=0, nullable=False)
     tasa_mortalidad = db.Column(db.Float, nullable=True)
+    activo = db.Column(db.Boolean, default=True)
 
     # Relaciones con cascade
     asignaciones = db.relationship('Asignaciones', backref='lote', cascade='all, delete-orphan')
@@ -48,7 +51,6 @@ class Lote(db.Model):
 
 class Inventario(db.Model):
     __tablename__ = 'inventario'
-
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(100), nullable=False)
     asignaciones = db.relationship('Asignaciones', backref='producto_asignaciones', cascade='all, delete-orphan')  # Cambiar el backref
@@ -112,3 +114,22 @@ class Enfermedades(db.Model):
     acciones_correctivas = db.Column(db.Text, nullable=True)
     fecha = db.Column(db.Date, nullable=False)
     created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+
+class LogModificaciones(db.Model):
+    __tablename__ = 'log_modificaciones'
+    id = db.Column(db.Integer, primary_key=True)
+    usuario_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=False)
+    modulo = db.Column(db.String(50), nullable=False)
+    submodulo = db.Column(db.String(50), nullable=False)
+    accion = db.Column(db.String(50), nullable=False)
+    descripcion = db.Column(db.Text, nullable=False)
+    fecha = db.Column(db.DateTime, default=db.func.current_timestamp())
+    usuario = db.relationship('Usuario', backref='logs')
+
+class RegistroConexiones(db.Model):
+    __tablename__ = 'registro_conexiones'
+    id = db.Column(db.Integer, primary_key=True)
+    usuario_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=False)
+    accion = db.Column(db.Enum('inicio_sesion', 'cierre_sesion'), nullable=False)
+    fecha = db.Column(db.DateTime, default=datetime.utcnow)
+    usuario = db.relationship('Usuario', backref='conexiones')
