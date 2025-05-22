@@ -28,7 +28,7 @@ def setup_database():
                 admin = Usuario(
                     documento='admin123',
                     nombre_usuario='admin',
-                    correo='admin@avigest.com',
+                    correo=os.environ.get('MAIL_FROM_EMAIL'),
                     rol='administrador',
                     estado=1
                 )
