@@ -6,7 +6,7 @@ import base64
 from cryptography.fernet import Fernet
 import os
 from avigest.extensions import db
-from avigest.models import Usuario
+from avigest.models import Inventario, LogModificaciones, Usuario
 from avigest.models import Lote
 from avigest.utils import role_required
 import hashlib
