@@ -3,16 +3,16 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
 from avigest.extensions import db
 from flask_login import UserMixin
-from sqlalchemy import Column, String
+from sqlalchemy import Column, String, Enum, text
 
 class Usuario(db.Model, UserMixin):
     __tablename__ = 'usuarios'
     id = db.Column(db.Integer, primary_key=True)
-    documento = db.Column(db.String(20), unique=True, nullable=False)  # Nuevo campo
+    documento = db.Column(db.String(20), unique=True, nullable=False)
     nombre_usuario = db.Column(db.String(50), unique=True, nullable=False)
     contraseña = db.Column(db.String(255), nullable=False)
     correo = db.Column(String(120), unique=True, nullable=False)
-    estado = db.Column(db.String(10), default=1)  # activo o inactivo
+    estado = db.Column(db.Integer, default=1)  # activo o inactivo
     rol = db.Column(db.String(20), nullable=False, default='empleado')
     temporal = db.Column(db.Boolean, default=False)
     estado_en_linea = db.Column(db.Boolean, default=False)  # Track online status
@@ -53,9 +53,9 @@ class Inventario(db.Model):
     __tablename__ = 'inventario'
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(100), nullable=False)
-    asignaciones = db.relationship('Asignaciones', backref='producto_asignaciones', cascade='all, delete-orphan')  # Cambiar el backref
+    asignaciones = db.relationship('Asignaciones', backref='producto_asignaciones', cascade='all, delete-orphan', overlaps="asignaciones,inventario")  # Evitar advertencia de overlaps
     unidad = db.Column(db.String(50), nullable=False)
-    tipo = db.Column(db.Enum('alimentacion', 'medicamentos', 'suministros'), nullable=False)
+    tipo = db.Column(Enum('alimentacion', 'medicamentos', 'suministros', name='tipo_inventario'), nullable=False)
     cantidad_inicial = db.Column(db.Integer, nullable=False)  # Campo para la cantidad inicial
     cantidad_disponible = db.Column(db.Integer, nullable=False)
     fecha_ingreso = db.Column(db.Date, nullable=False)
@@ -130,6 +130,6 @@ class RegistroConexiones(db.Model):
     __tablename__ = 'registro_conexiones'
     id = db.Column(db.Integer, primary_key=True)
     usuario_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=False)
-    accion = db.Column(db.Enum('inicio_sesion', 'cierre_sesion'), nullable=False)
+    accion = db.Column(Enum('inicio_sesion', 'cierre_sesion', name='tipo_accion'), nullable=False)
     fecha = db.Column(db.DateTime, default=datetime.utcnow)
     usuario = db.relationship('Usuario', backref='conexiones')
