@@ -1,0 +1,330 @@
+/* Estilos para la página de crear lotes - Diseño oscuro/moderno inspirado en dashboard_admin.css */
+
+/* Variables de colores */
+:root {
+    --color-primary: #3F448D;
+    --primary: #2563EB;
+    --primary-dark: #1D4ED8;
+    --secondary: #475569;
+    --dark: #1E293B;
+    --light: #F8FAFC;
+    --success: #10B981;
+    --warning: #FBBF24;
+    --danger: #EF4444;
+    --gray-100: #F1F5F9;
+    --gray-200: #E2E8F0;
+    --gray-300: #CBD5E1;
+    --gray-800: #1E293B;
+    --gray-900: #0F172A;
+}
+
+/* Elementos decorativos de fondo */
+.container {
+    position: relative;
+    z-index: 1;
+}
+
+.container:before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, rgba(37, 99, 235, 0) 70%);
+    border-radius: 50%;
+    z-index: -1;
+    animation: pulse 8s infinite alternate ease-in-out;
+}
+
+.container:after {
+    content: '';
+    position: absolute;
+    bottom: -150px;
+    left: -100px;
+    width: 350px;
+    height: 350px;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, rgba(139, 92, 246, 0) 70%);
+    border-radius: 50%;
+    z-index: -1;
+    animation: pulse 12s infinite alternate-reverse ease-in-out;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 0.5; }
+    100% { transform: scale(1.2); opacity: 0.8; }
+}
+
+/* Contenedor principal del formulario - Estilo oscuro moderno */
+.form-container {
+    background-color: rgba(30, 41, 59, 0.8);
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    padding: 35px;
+    margin: 20px 0;
+    backdrop-filter: blur(5px);
+    border-top: 5px solid var(--primary);
+}
+
+/* Título del formulario */
+.form-title {
+    color: var(--light);
+    margin-bottom: 30px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 15px;
+    position: relative;
+}
+
+.form-title:after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    height: 2px;
+    width: 70px;
+    background: linear-gradient(90deg, var(--primary), #8B5CF6);
+}
+
+/* Estilos para el encabezado de la página */
+.page-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.page-header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--light);
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.page-header .subtitle {
+    color: var(--gray-300);
+    font-size: 1.2rem;
+    opacity: 0.9;
+}
+
+/* Campos requeridos con asterisco */
+.required-field::after {
+    content: " *";
+    color: var(--danger);
+    font-weight: bold;
+}
+
+/* Grupos de campos */
+.row {
+    margin-bottom: 10px;
+}
+
+/* Contenedor de los botones de acción */
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 40px;
+    gap: 15px;
+}
+
+/* Estilos para los botones */
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary), #3F448D);
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #3F448D, #2D3266);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+}
+
+.btn-secondary {
+    background: rgba(108, 117, 125, 0.2);
+    color: var(--light);
+    border: 1px solid rgba(108, 117, 125, 0.3);
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-secondary:hover {
+    background: rgba(108, 117, 125, 0.4);
+    color: white;
+}
+
+/* Estilos para inputs y textos de ayuda */
+.form-control {
+    border-radius: 8px;
+    border: 1px solid rgba(203, 213, 225, 0.3);
+    padding: 0.85rem 1rem;
+    background-color: rgba(15, 23, 42, 0.6);
+    color: var(--light);
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, 
+.form-control:not(:placeholder-shown) {
+    border-color: var(--primary);
+    background-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    outline: none;
+    color: white;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+/* Específicamente para los campos que no funcionaban */
+textarea#descripcion:focus,
+textarea#descripcion:not(:placeholder-shown),
+input#fecha_ingreso:focus,
+input#fecha_ingreso:not(:placeholder-shown),
+input#fecha_ingreso:valid,
+input#cantidad_aves:focus, 
+input#cantidad_aves:not(:placeholder-shown) {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: var(--primary);
+    color: white;
+}
+
+/* Efecto especial para campos que tienen valor */
+input:not(:placeholder-shown),
+textarea:not(:placeholder-shown),
+input[type="date"]:valid {
+    border-left: 4px solid var(--success);
+}
+
+.form-control::placeholder {
+    color: rgba(203, 213, 225, 0.5);
+}
+
+textarea.form-control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.text-muted {
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+    color: var(--gray-300);
+    opacity: 0.8;
+}
+
+/* Estilos para etiquetas de formulario */
+.form-label {
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: var(--gray-200);
+    display: block;
+    font-size: 0.95rem;
+}
+
+/* Animaciones para los campos */
+.form-control {
+    transform-origin: left;
+    animation: fadeInUp 0.5s ease forwards;
+    opacity: 0;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Aplicar animaciones a todos los campos individualmente */
+#codigo { animation-delay: 0.1s; }
+#nombre { animation-delay: 0.2s; }
+#descripcion { animation-delay: 0.3s; }
+#fecha_ingreso { animation-delay: 0.4s; }
+#cantidad_aves { animation-delay: 0.5s; }
+
+/* Estilos para el input de tipo date */
+input[type="date"] {
+    color-scheme: dark;
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    padding-right: 2.5rem;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    background-color: var(--light);
+    border-radius: 4px;
+    padding: 5px;
+    opacity: 0.7;
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
+/* Estilos para input de tipo número */
+input[type="number"] {
+    appearance: none;
+    -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Efectos hover y focus para campos */
+.form-control:hover {
+    border-color: rgba(37, 99, 235, 0.5);
+}
+
+/* Destacar campo activo */
+.form-control:focus {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+    border-width: 1.5px;
+}
+
+/* Mejoras de diseño responsivo */
+@media (max-width: 768px) {
+    .page-header h1 {
+        font-size: 1.8rem;
+    }
+    
+    .page-header .subtitle {
+        font-size: 1rem;
+    }
+    
+    .form-container {
+        padding: 25px 20px;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .form-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
