@@ -16,23 +16,12 @@ Fecha: [Fecha Actual]
 """
 
 from flask import Blueprint, render_template, request, redirect, url_for, flash
-from avigest.models import Lote, PesoPromedio, PesoAve, LogModificaciones
+from avigest.models import Lote, PesoPromedio, PesoAve
 from avigest.extensions import db
 from flask_login import login_required, current_user
 
 # Crear el blueprint para el submódulo de peso promedio
 peso_promedio_bp = Blueprint('peso_promedio_gestion', __name__, url_prefix='/peso_promedio')
-
-def registrar_log(usuario_id, modulo, submodulo, accion, descripcion):
-    log = LogModificaciones(
-        usuario_id=usuario_id,
-        modulo=modulo,
-        submodulo=submodulo,
-        accion=accion,
-        descripcion=descripcion
-    )
-    db.session.add(log)
-    db.session.commit()
 
 @peso_promedio_bp.route('/<int:lote_id>/registrar', methods=['POST'])
 @login_required
@@ -83,14 +72,6 @@ def registrar_peso_promedio(lote_id):
         db.session.add(nuevo_peso_ave)
 
     db.session.commit()
-
-    registrar_log(
-        usuario_id=current_user.id,
-        modulo='Gestión',
-        submodulo='Peso Promedio',
-        accion='Registrar',
-        descripcion=f'Peso promedio registrado para el lote {lote.nombre} con peso {peso_promedio}.'
-    )
 
     flash("Peso promedio registrado correctamente.", "success")
     return redirect(url_for('modulo_gestion.peso_promedio_gestion.listar_peso_promedio', lote_id=lote_id))
@@ -174,14 +155,6 @@ def editar_peso_promedio(id):
     # Guardar los cambios
     db.session.commit()
 
-    registrar_log(
-        usuario_id=current_user.id,
-        modulo='Gestión',
-        submodulo='Peso Promedio',
-        accion='Editar',
-        descripcion=f'Peso promedio actualizado para el lote {lote.nombre}. Nuevo peso: {peso_promedio}.'
-    )
-
     flash("Registro de peso promedio actualizado correctamente.", "success")
     return redirect(url_for('modulo_gestion.peso_promedio_gestion.listar_peso_promedio', lote_id=peso_promedio.lote_id))
 
@@ -193,17 +166,8 @@ def eliminar_peso_promedio(id):
     Eliminar un registro de peso promedio.
     """
     peso = PesoPromedio.query.get_or_404(id)
-    lote = Lote.query.get_or_404(peso.lote_id)  # Retrieve the associated Lote object
     db.session.delete(peso)
     db.session.commit()
-
-    registrar_log(
-        usuario_id=current_user.id,
-        modulo='Gestión',
-        submodulo='Peso Promedio',
-        accion='Eliminar',
-        descripcion=f'Peso promedio eliminado para el lote {lote.nombre}.'  # Use the retrieved Lote object
-    )
 
     flash("Registro de peso promedio eliminado correctamente.", "success")
     return redirect(url_for('modulo_gestion.peso_promedio_gestion.listar_peso_promedio', lote_id=peso.lote_id))

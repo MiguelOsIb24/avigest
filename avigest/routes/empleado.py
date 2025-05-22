@@ -13,17 +13,11 @@ def dashboard():
     print(lotes)
     return render_template('empleado/dashboard.html' ,lotes=lotes)
 
-@empleado.route('/empleado/seleccionar_lote/<int:lote_id>', methods=['POST'])
+@empleado.route('/seleccionar_lote/<int:lote_id>', methods=['POST'])
 @login_required
 def seleccionar_lote(lote_id):
-    # Fetch the selected lot from the database
     lote = Lote.query.get_or_404(lote_id)
-    
-    # Update the session with the selected lot's ID and name
-    session['lote_id'] = lote.id
-    session['lote_nombre'] = lote.nombre
-    
+    session['lote_id'] = lote.id  # Guardar el ID del lote en la sesión
+    session['lote_nombre'] = lote.nombre  # Actualizar el nombre del lote en la sesión
     flash(f'Lote "{lote.nombre}" seleccionado correctamente.', 'success')
-    
-    # Redirect to the dashboard of the selected lot
-    return redirect(url_for('dashboard_lotes_empleado.dashboard'))
+    return redirect(url_for('dashboard_lotes_empleado.dashboard'))  # Redirigir al dashboard del lote

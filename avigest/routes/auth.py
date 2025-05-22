@@ -8,8 +8,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from avigest.extensions import db
-from avigest.models import Usuario, RegistroConexiones  # Importar el modelo de registro de conexiones
-from datetime import datetime
+from avigest.models import Usuario
 
 auth = Blueprint('auth', __name__)
 
@@ -36,12 +35,6 @@ def login():
                 return render_template('auth/login.html')
             if usuario.check_password(contraseña):
                 login_user(usuario)
-                usuario.estado_en_linea = True  # Marcar usuario como en línea
-                usuario.ultima_conexion = datetime.now()  # Actualizar última conexión
-                # Registrar el inicio de sesión
-                registro = RegistroConexiones(usuario_id=usuario.id, accion='inicio_sesion')
-                db.session.add(registro)
-                db.session.commit()
                 flash('Inicio de sesión exitoso', 'success')
                 if getattr(usuario, 'temporal', False):  # Redirigir si tiene contraseña temporal
                     return redirect(url_for('auth.cambiar_contraseña'))
@@ -124,11 +117,6 @@ def cambiar_contraseña():
 @auth.route('/logout')
 @login_required  # Asegura que solo se pueda cerrar sesión si hay un usuario autenticado
 def logout():
-    current_user.estado_en_linea = False  # Marcar usuario como fuera de línea
-    # Registrar el cierre de sesión
-    registro = RegistroConexiones(usuario_id=current_user.id, accion='cierre_sesion')
-    db.session.add(registro)
-    db.session.commit()
     logout_user()  # Usamos Flask-Login para cerrar la sesión
     flash('Has cerrado sesión exitosamente', 'success')
     return redirect(url_for('auth.login'))
