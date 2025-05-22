@@ -1,78 +1,69 @@
-{% if current_user.rol == 'empleado' %}
-{% extends "base_empleado.html" %}
-{% else %}
-{% extends "base2.html" %}
-{% endif %}
+{% extends "base.html" %}
 
-{% block title %}Gestión de Suministros{% endblock %}
+{% block title %}Gestión de Inventario{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_inventario.css') }}">
 
-<!-- Contenido principal -->
-<div class="content">
-    <h1 class="text-center">Panel de Inventario</h1>
+<div class="gestion-dashboard">
+    <div class="dashboard-header">
+        <h1>Panel de Inventario</h1>
+        <p class="subtitle">Administra todos los recursos y suministros disponibles en el sistema</p>
+    </div>
 
-    <div class="row mt-4">
-
+    <div class="feature-cards">
         <!-- Tarjeta: Alimentación -->
-        <div class="col-md-4 mt-4">
-            <div class="card bg-primary text-white text-center p-3">
+        <div class="feature-card primary-card primary">
+            <div class="card-body">
                 <i class="fas fa-drumstick-bite icon"></i>
                 <h5>Gestión de Alimentación</h5>
-                <p>Registra, visualiza y edita los productos de alimentación.</p>
-                <a href="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}" class="btn btn-light btn-sm">Ir
-                    a Alimentación</a>
+                <p>Registra, visualiza y edita los productos de alimentación. Mantén un control detallado del inventario.</p>
+                <a href="{{ url_for('inventario.alimentacion.gestion_alimentacion') }}" class="btn">
+                    Ir a Alimentación <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
         </div>
 
         <!-- Tarjeta: Medicación -->
-        <div class="col-md-4 mt-4">
-            <div class="card bg-success text-white text-center p-3">
+        <div class="feature-card success-card success">
+            <div class="card-body">
                 <i class="fas fa-pills icon"></i>
                 <h5>Gestión de Medicación</h5>
-                <p>Registra, visualiza y edita los medicamentos disponibles.</p>
-                <a href="{{ url_for('inventario.medicacion.gestion_medicacion') }}" class="btn btn-light btn-sm">Ir
-                    a Medicación</a>
+                <p>Registra, visualiza y edita los medicamentos disponibles. Asegura el abastecimiento adecuado.</p>
+                <a href="{{ url_for('inventario.medicacion.gestion_medicacion') }}" class="btn">
+                    Ir a Medicación <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
         </div>
 
         <!-- Tarjeta: Suministros -->
-        <div class="col-md-4 mt-4">
-            <div class="card bg-info text-white text-center p-3">
+        <div class="feature-card info-card info">
+            <div class="card-body">
                 <i class="fas fa-box-open icon"></i>
                 <h5>Gestión de Suministros</h5>
-                <p>Registra, visualiza y edita los suministros disponibles.</p>
-                <a href="{{ url_for('inventario.suministros.gestion_suministros') }}" class="btn btn-light btn-sm">Ir a
-                    Suministros</a>
+                <p>Registra, visualiza y edita los suministros disponibles. Garantiza la operación continua.</p>
+                <a href="{{ url_for('inventario.suministros.gestion_suministros') }}" class="btn">
+                    Ir a Suministros <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
         </div>
     </div>
-    <div>
 
-
-    </div>
-    <!-- Botón para Imprimir Reporte General -->
-    <div class="text-center mt-4">
-        <a href="{{ url_for('modulo_reportes.reporte_general.reporte_general_inventario') }}" class="btn btn-primary">
+    <!-- Botones de acción -->
+    <div class="action-buttons">
+        <a href="{{ url_for('modulo_reportes.reporte_general.reporte_general_inventario') }}" class="action-btn primary">
             <i class="fas fa-print"></i> Imprimir Reporte General de Inventario
         </a>
-    </div>
-
-    <!-- Botón volver -->
-    <div class="text-center mt-4">
+        
         {% if current_user.rol == 'empleado' %}
-        <a href="{{ url_for('empleado.dashboard') }}" class="btn btn-secondary">
+        <a href="{{ url_for('empleado.dashboard') }}" class="action-btn secondary">
             <i class="fas fa-arrow-left"></i> Volver al Inicio
         </a>
         {% elif current_user.rol == 'administrador' %}
-        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">
+        <a href="{{ url_for('admin.dashboard') }}" class="action-btn secondary">
             <i class="fas fa-arrow-left"></i> Volver al Inicio
         </a>
         {% endif %}
     </div>
 </div>
-
-
-
-
 {% endblock %}

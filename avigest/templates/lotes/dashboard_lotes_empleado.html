@@ -1,96 +1,193 @@
-{% extends "base_empleado.html" %}
+{% extends "base.html" %}
 
-{% block title %}Dashboard del Lote{% endblock %}
+{% block title %}Dashboard del Lote: {{ lote.nombre }}{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h1 class="text-center mb-4">Dashboard del Lote</h1>
-
-    <!-- Tarjetas de información -->
-    <div class="row text-center mb-4">
-        <div class="col-md-3">
-            <div class="card bg-primary text-white">
-                <div class="card-body">
-                    <h5>Total de Aves</h5>
-                    <h3>{{ lote.cantidad_aves }}</h3>
-                </div>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_lote.css') }}">
+<div class="lote-dashboard">
+    <div class="dashboard-header">
+        <h1>Dashboard del Lote: {{ lote.nombre }}</h1>
+        <div class="subtitle">Panel de control y monitoreo detallado</div>
+        
+        <div class="lote-details">
+            <div class="detail-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Fecha de ingreso: {{ lote.fecha_ingreso.strftime('%d-%m-%Y') }}</span>
             </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-danger text-white">
-                <div class="card-body">
-                    <h5>Total de Decesos</h5>
-                    <h3>{{ lote.numero_de_decesos }}</h3>
-                </div>
+            <div class="detail-item">
+                <i class="fas fa-tag"></i>
+                <span>Código: {{ lote.codigo }}</span>
             </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-warning text-white">
-                <div class="card-body">
-                    <h5>% Mortalidad</h5>
-                    <h3>{{ porcentaje_mortalidad|round(2) }}%</h3>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-success text-white">
-                <div class="card-body">
-                    <h5>Peso Promedio Actual</h5>
-                    <h3>
-                        {% if peso_promedio_actual is not none %}
-                            {{ peso_promedio_actual|round(2) }} kg
-                        {% else %}
-                            N/A kg
-                        {% endif %}
-                    </h3>
-                </div>
+            <div class="detail-item">
+                <i class="fas fa-info-circle"></i>
+                <span>Estado: {% if lote.activo %}Activo{% else %}Inactivo{% endif %}</span>
             </div>
         </div>
     </div>
-
-    <!-- Gráfico de Mortalidad y Lista de Enfermedades -->
-    <div class="row mb-4">
-        <div class="col-md-6">
-            <div class="bg-dark text-white p-3 rounded">
-                <h5 class="text-center">Tendencia de Mortalidad</h5>
-                {% if mortalidad_chart %}
-                <img src="data:image/png;base64,{{ mortalidad_chart }}" alt="Gráfico de Mortalidad" 
-                     class="img-fluid" style="max-height: 300px; cursor: pointer;" 
-                     data-bs-toggle="modal" data-bs-target="#chartModal">
-                {% else %}
-                <p class="text-danger text-center">No hay datos de mortalidad disponibles para generar el gráfico.</p>
-                {% endif %}
+    
+    {% if not lote.activo %}
+    <div class="warning-inactive">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>Este lote está INACTIVO. Solo lectura.</span>
+    </div>
+    {% endif %}
+    
+    <!-- Moved action buttons to here, before the metrics -->
+    <div class="action-buttons">
+        <a href="{{ url_for('modulo_gestion.dashboard') }}" class="action-btn gestion">
+            <i class="fas fa-clipboard-list"></i> Módulo de Gestión
+        </a>    
+        <a href="{{ url_for('modulo_operativo.dashboard') }}" class="action-btn primary">
+            <i class="fas fa-tasks"></i> Módulo Operativo
+        </a>
+        
+        <!-- Botón condicional según el rol del usuario -->
+        <a href="{{ url_for('admin.dashboard' if current_user.rol == 'administrador' else 'empleado.dashboard') }}" class="action-btn secondary">
+            <i class="fas fa-arrow-left"></i> Dashboard Principal
+        </a>
+    </div>
+    
+    <!-- Métricas principales -->
+    <div class="metrics-container">
+        <div class="metric-card birds-card">
+            <div class="card-body">
+                <div class="metric-title">Total de Aves</div>
+                <div class="metric-value">{{ lote.cantidad_aves }}</div>
+                <div class="metric-trend">Población inicial</div>
+                <i class="fas fa-feather-alt metric-icon birds-icon"></i>
             </div>
         </div>
-        <div class="col-md-6">
-            <div class="bg-dark text-white p-3 rounded">
-                <h5 class="text-center">Últimas Enfermedades Registradas</h5>
-                <ul class="list-group">
+        
+        <div class="metric-card deaths-card">
+            <div class="card-body">
+                <div class="metric-title">Total de Decesos</div>
+                <div class="metric-value">{{ lote.numero_de_decesos }}</div>
+                <div class="metric-trend">
+                    {% if lote.numero_de_decesos > 0 %}
+                    <i class="fas fa-arrow-up trend-up"></i>
+                    <span>{{ ((lote.numero_de_decesos / lote.cantidad_aves) * 100)|round(1) }}% del total</span>
+                    {% else %}
+                    <span>Sin decesos registrados</span>
+                    {% endif %}
+                </div>
+                <i class="fas fa-skull metric-icon deaths-icon"></i>
+            </div>
+        </div>
+        
+        <div class="metric-card mortality-card">
+            <div class="card-body">
+                <div class="metric-title">Porcentaje de Mortalidad</div>
+                <div class="metric-value">{{ porcentaje_mortalidad|round(2) }}%</div>
+                <div class="metric-trend">
+                    {% if porcentaje_mortalidad > 5 %}
+                    <i class="fas fa-exclamation-circle trend-up"></i>
+                    <span>Por encima del promedio</span>
+                    {% else %}
+                    <i class="fas fa-check-circle trend-down"></i>
+                    <span>Dentro de límites normales</span>
+                    {% endif %}
+                </div>
+                <i class="fas fa-chart-pie metric-icon mortality-icon"></i>
+            </div>
+        </div>
+        
+        <div class="metric-card weight-card">
+            <div class="card-body">
+                <div class="metric-title">Peso Promedio Actual</div>
+                <div class="metric-value">
+                    {% if peso_promedio_actual is not none %}
+                    {{ peso_promedio_actual|round(2) }} kg
+                    {% else %}
+                    N/A
+                    {% endif %}
+                </div>
+                <div class="metric-trend">Última medición registrada</div>
+                <i class="fas fa-weight-hanging metric-icon weight-icon"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Contenedores de gráficos y datos -->
+    <div class="chart-container">
+        <div class="data-card">
+            <div class="data-card-header">
+                <h5><i class="fas fa-chart-line"></i> Tendencia de Mortalidad</h5>
+                <div class="card-actions">
+                    <button class="btn-action" data-bs-toggle="modal" data-bs-target="#chartModal" title="Ver gráfico completo">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="data-card-body">
+                <div class="chart-wrapper">
+                    {% if mortalidad_chart %}
+                    <img src="data:image/png;base64,{{ mortalidad_chart }}" 
+                         alt="Gráfico de Mortalidad" 
+                         data-bs-toggle="modal" 
+                         data-bs-target="#chartModal">
+                    {% else %}
+                    <div class="no-data">
+                        <i class="fas fa-chart-area"></i>
+                        <p>No hay datos de mortalidad disponibles para generar el gráfico.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="data-card">
+            <div class="data-card-header">
+                <h5><i class="fas fa-viruses"></i> Últimas Enfermedades Registradas</h5>
+                <div class="card-actions">
+                    <a href="{{ url_for('modulo_gestion.enfermedades.listar_enfermedades', lote_id=lote.id) }}" class="btn-action" title="Ver todas">
+                        <i class="fas fa-external-link-alt"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="data-card-body">
+                {% if enfermedades %}
+                <ul class="diseases-list">
                     {% for enfermedad in enfermedades %}
-                    <li class="list-group-item bg-dark text-white border-0">
-                        <strong>{{ enfermedad.enfermedad }}</strong> - {{ enfermedad.fecha.strftime('%Y-%m-%d') }}
-                        <p>{{ enfermedad.sintomas }}</p>
+                    <li class="disease-item">
+                        <div class="disease-header">
+                            <span class="disease-name">{{ enfermedad.enfermedad }}</span>
+                            <span class="disease-date">{{ enfermedad.fecha.strftime('%d-%m-%Y') }}</span>
+                        </div>
+                        <div class="disease-symptoms">{{ enfermedad.sintomas }}</div>
                     </li>
                     {% endfor %}
                 </ul>
+                {% else %}
+                <div class="no-data">
+                    <i class="fas fa-notes-medical"></i>
+                    <p>No hay registros de enfermedades para este lote.</p>
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>
+    
 </div>
 
 <!-- Modal para mostrar el gráfico en grande -->
-<div class="modal fade" id="chartModal" tabindex="-1" aria-labelledby="chartModalLabel" aria-hidden="true">
+<div class="modal fade fullscreen-modal" id="chartModal" tabindex="-1" aria-labelledby="chartModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content bg-dark text-white">
+        <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title fs-3" id="chartModalLabel">Gráfico de Mortalidad</h5> <!-- Clase fs-3 para letras más grandes -->
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                <h5 class="modal-title" id="chartModalLabel">Tendencia de Mortalidad - {{ lote.nombre }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body text-center">
                 {% if mortalidad_chart %}
                 <img src="data:image/png;base64,{{ mortalidad_chart }}" alt="Gráfico de Mortalidad" class="img-fluid">
+                <div class="mt-3 text-muted">
+                    Este gráfico muestra la evolución de la mortalidad en el lote a lo largo del tiempo.
+                </div>
                 {% else %}
-                <p class="text-danger fs-5">No hay datos de mortalidad disponibles para mostrar.</p> <!-- Clase fs-5 para texto más grande -->
+                <div class="no-data">
+                    <i class="fas fa-chart-area"></i>
+                    <p>No hay datos de mortalidad disponibles para generar el gráfico.</p>
+                </div>
                 {% endif %}
             </div>
         </div>
