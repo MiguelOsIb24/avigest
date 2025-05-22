@@ -1,61 +1,158 @@
-{% extends "base.html" %}
+<!DOCTYPE html>
+<html lang="es">
 
-{% block title %}Panel de Administración{% endblock %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración</title>
 
-{% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_admin.css') }}">
+    <!-- Bootstrap CSS y Font Awesome -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_admin.css') }}">
+</head>
 
-<div class="admin-dashboard">
-    <div class="dashboard-header">
-        <h1>Panel de Administración</h1>
-        <p class="subtitle">Bienvenido al centro de gestión y monitoreo del sistema</p>
-    </div>
-
-    <!-- Métricas simplificadas -->
-    <div class="metrics-container">
-        <a href="{{ url_for('admin.gestion_usuarios') }}" style="text-decoration:none;">
-            <div class="metric-card metric-users">
-                <div class="icon"><i class="fa-solid fa-users"></i></div>
-                <div class="number">{{ usuarios|length }}</div>
-                <div class="label">Usuarios</div>
-            </div>
-        </a>
-        <a href="{{ url_for('lotes.listar_lotes') }}" style="text-decoration:none;">
-            <div class="metric-card metric-lotes">
-                <div class="icon"><i class="fa-solid fa-th-large"></i></div>
-                <div class="number">{{ lotes|selectattr('activo', 'equalto', True)|list|length }}</div>
-                <div class="label">Lotes Activos</div>
-            </div>
-        </a>
-        <a href="{{ url_for('lotes.listar_lotes_inactivos') }}" style="text-decoration:none;">
-            <div class="metric-card metric-inactivos">
-                <div class="icon"><i class="fa-solid fa-archive"></i></div>
-                <div class="number">{{ lotes|selectattr('activo', 'equalto', False)|list|length }}</div>
-                <div class="label">Lotes Inactivos</div>
-            </div>
-        </a>
-        <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" style="text-decoration:none;">
-            <div class="metric-card metric-inv">
-                <div class="icon"><i class="fa-solid fa-boxes-stacked"></i></div>
-                <div class="number">{{ suministros_bajos|length + medicamentos_bajos|length + alimentacion_baja|length }}</div>
-                <div class="label">Inventario Bajo</div>
-            </div>
-        </a>
-    </div>
-
-    <!-- Actividad reciente -->
-    <div class="dashboard-panel">
-        <div class="panel-header">
-            <h3 class="panel-title"><i class="fas fa-history icon"></i> Actividad Reciente</h3>
+<body>
+    <div class="main-container">
+        <!-- Navbar -->
+        <header class="navbar d-flex justify-content-between align-items-center">
             <div>
-                <a href="{{ url_for('admin.gestion_usuarios') }}" class="btn-outline btn-accent">
-                    <i class="fas fa-user-plus"></i> Crear Usuario
+                <a href="{{ url_for('admin.dashboard') }}">
+                    <img src="{{ url_for('static', filename='images/logoavigest.png') }}" alt="Logo AviGest">
                 </a>
             </div>
-        </div>
-        <div class="panel-content">
-            <div class="table-responsive">
-                <table class="simple-table">
+            
+            <div class="user-menu">
+                <div class="user-avatar">
+                    {{ current_user.nombre_usuario[0]|upper }}
+                </div>
+                <span class="username">{{ current_user.nombre_usuario }}</span>
+                <div class="dropdown">
+                    <button class="btn text-white dropdown-toggle p-0" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-dark">
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('auth.logout') }}">
+                                <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Welcome card -->
+        <section class="welcome-card">
+            <h1 class="welcome-title">Panel de Administración</h1>
+            <p class="welcome-subtitle">Bienvenido al centro de gestión y monitoreo del sistema</p>
+        </section>
+        
+        <!-- Stats cards -->
+        <section class="stats-section">
+            <h2 class="section-title">Métricas del Sistema</h2>
+            
+            <div class="stats-row">
+                <a href="{{ url_for('admin.gestion_usuarios') }}" class="stat-card users">
+                    <div class="stat-card-content">
+                        <div class="stat-card-value">{{ usuarios|length }}</div>
+                        <div class="stat-card-label">Usuarios</div>
+                    </div>
+                    <div class="stat-card-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </a>
+                
+                <a href="{{ url_for('lotes.listar_lotes') }}" class="stat-card lotes">
+                    <div class="stat-card-content">
+                        <div class="stat-card-value">{{ lotes|selectattr('activo', 'equalto', True)|list|length }}</div>
+                        <div class="stat-card-label">Lotes Activos</div>
+                    </div>
+                    <div class="stat-card-icon">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                </a>
+                
+                <a href="{{ url_for('lotes.listar_lotes_inactivos') }}" class="stat-card inactivos">
+                    <div class="stat-card-content">
+                        <div class="stat-card-value">{{ lotes|selectattr('activo', 'equalto', False)|list|length }}</div>
+                        <div class="stat-card-label">Lotes Inactivos</div>
+                    </div>
+                    <div class="stat-card-icon">
+                        <i class="fas fa-archive"></i>
+                    </div>
+                </a>
+                
+                <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" class="stat-card inventario">
+                    <div class="stat-card-content">
+                        <div class="stat-card-value">{{ suministros_bajos|length + medicamentos_bajos|length + alimentacion_baja|length }}</div>
+                        <div class="stat-card-label">Inventario Bajo</div>
+                    </div>
+                    <div class="stat-card-icon">
+                        <i class="fas fa-boxes-stacked"></i>
+                    </div>
+                </a>
+            </div>
+        </section>
+        
+        <!-- Acciones rápidas -->
+        <section class="actions-section">
+            <h2 class="section-title">Acciones Rápidas</h2>
+            
+            <div class="actions-container">
+                <a href="{{ url_for('admin.gestion_usuarios') }}" class="action-card">
+                    <div class="action-icon users">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="action-content">
+                        <div class="action-title">Gestionar Usuarios</div>
+                        <div class="action-description">Crear, editar y gestionar usuarios del sistema</div>
+                    </div>
+                </a>
+                
+                <a href="{{ url_for('lotes.crear_lote') }}" class="action-card">
+                    <div class="action-icon lotes">
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    <div class="action-content">
+                        <div class="action-title">Crear Lote</div>
+                        <div class="action-description">Registrar un nuevo lote en el sistema</div>
+                    </div>
+                </a>
+                
+                <a href="{{ url_for('inventario.dashboard_inventario.dashboard') }}" class="action-card">
+                    <div class="action-icon inventory">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="action-content">
+                        <div class="action-title">Inventario</div>
+                        <div class="action-description">Administrar suministros, medicamentos y alimentos</div>
+                    </div>
+                </a>
+                
+                <a href="{{ url_for('admin.ver_logs') }}" class="action-card">
+                    <div class="action-icon logs">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div class="action-content">
+                        <div class="action-title">Historial</div>
+                        <div class="action-description">Ver registros de actividad del sistema</div>
+                    </div>
+                </a>
+            </div>
+        </section>
+        
+        <!-- Actividad reciente -->
+        <section class="recent-activity-section">
+            <div class="section-header">
+                <h2 class="section-title">Actividad Reciente</h2>
+                <a href="{{ url_for('admin.ver_logs') }}" class="header-link">
+                    Ver Todo <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+            
+            <div class="table-container">
+                <table class="activity-table">
                     <thead>
                         <tr>
                             <th>Usuario</th>
@@ -68,7 +165,12 @@
                     <tbody>
                         {% for log in logs[:5] %}
                         <tr>
-                            <td>{{ log.usuario.nombre_usuario }}</td>
+                            <td>
+                                <div class="user-cell">
+                                    <div class="user-initial">{{ log.usuario.nombre_usuario[0]|upper }}</div>
+                                    <span>{{ log.usuario.nombre_usuario }}</span>
+                                </div>
+                            </td>
                             <td>{{ log.modulo }}</td>
                             <td>{{ log.accion }}</td>
                             <td>{{ log.descripcion }}</td>
@@ -78,53 +180,69 @@
                     </tbody>
                 </table>
             </div>
-            <div style="text-align: right; margin-top: 1rem;">
-                <a href="{{ url_for('admin.ver_logs') }}" class="btn-outline">Ver Todo el Historial</a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Gestión de lotes -->
-    <div class="dashboard-panel">
-        <div class="panel-header">
-            <h3 class="panel-title"><i class="fas fa-layer-group icon"></i> Gestión de Lotes</h3>
-            <div>
-                <a href="{{ url_for('lotes.listar_lotes') }}" class="btn-outline">
-                    Ver Todos
-                </a>
-                <a href="{{ url_for('lotes.crear_lote') }}" class="btn-outline btn-accent">
-                    <i class="fas fa-plus"></i> Crear Lote
+        </section>
+        
+        <!-- Lotes activos -->
+        <section class="lotes-section">
+            <div class="section-header">
+                <h2 class="section-title">Lotes Activos</h2>
+                <a href="{{ url_for('lotes.listar_lotes') }}" class="header-link">
+                    Ver Todos <i class="fas fa-arrow-right"></i>
                 </a>
             </div>
-        </div>
-        <div class="panel-content">
+            
             <div class="lotes-grid">
-                {% for lote in lotes[:6] %}
-                <div class="lote-card {{ 'activo' if lote.activo else 'inactivo' }}">
-                    <div class="card-body">
-                        <h4 class="title">{{ lote.nombre }}</h4>
-                        <div class="lote-detail">
-                            <strong>Código:</strong> {{ lote.codigo }}
+                {% for lote in lotes if lote.activo %}
+                {% if loop.index <= 6 %}
+                <div class="lote-card color-{{ (loop.index0 % 5) + 1 }}">
+                    <div class="lote-card-body">
+                        <h3 class="lote-name">{{ lote.nombre }}</h3>
+                        
+                        <div class="lote-details">
+                            <div class="lote-detail">
+                                <div class="detail-icon">
+                                    <i class="fas fa-hashtag"></i>
+                                </div>
+                                <div class="detail-text">Código: {{ lote.codigo }}</div>
+                            </div>
+                            
+                            <div class="lote-detail">
+                                <div class="detail-icon">
+                                    <i class="fas fa-feather-alt"></i>
+                                </div>
+                                <div class="detail-text">Aves: {{ lote.cantidad_aves }}</div>
+                            </div>
+                            
+                            <div class="lote-detail">
+                                <div class="detail-icon">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                                <div class="detail-text">Inicio: {{ lote.fecha_ingreso }}</div>
+                            </div>
                         </div>
-                        <div class="lote-detail">
-                            <strong>Fecha:</strong> {{ lote.fecha_ingreso }}
-                        </div>
-                        <div class="lote-detail">
-                            <strong>Estado:</strong>
-                            <span class="badge {{ 'badge-activo' if lote.activo else 'badge-inactivo' }}">
-                                {{ 'Activo' if lote.activo else 'Inactivo' }}
-                            </span>
-                        </div>
-                        <div style="margin-top: 1rem; text-align: right;">
-                            <a href="{{ url_for('lotes.dashboard_lote_empleado', lote_id=lote.id) }}" class="btn-outline">
-                                Ver Dashboard
-                            </a>
-                        </div>
+                        
+                        <a href="{{ url_for('lotes.dashboard_lote_empleado', lote_id=lote.id) }}" class="select-button">
+                            <i class="fas fa-chart-line"></i>
+                            Ver Dashboard
+                        </a>
                     </div>
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-box-open empty-state-icon"></i>
+                    <h3 class="empty-state-title">No hay lotes activos</h3>
+                    <p class="empty-state-message">No hay lotes disponibles en este momento</p>
+                    <a href="{{ url_for('lotes.crear_lote') }}" class="empty-state-button">
+                        Crear Nuevo Lote
+                    </a>
                 </div>
                 {% endfor %}
             </div>
-        </div>
+        </section>
     </div>
-</div>
-{% endblock %}
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
