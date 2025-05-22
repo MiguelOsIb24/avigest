@@ -9,9 +9,19 @@ empleado = Blueprint('empleado', __name__)
 @empleado.route('/empleado/dashboard')
 @login_required
 def dashboard():
+    # Clear any existing lote from session when accessing the dashboard
+    if 'lote_id' in session:
+        session.pop('lote_id')
+    if 'lote_nombre' in session:
+        session.pop('lote_nombre')
+        
     lotes = Lote.query.all()  # Consulta todos los lotes
-    print(lotes)
-    return render_template('empleado/dashboard.html' ,lotes=lotes)
+    
+    # If there are no lotes, show a message
+    if not lotes:
+        flash('No hay lotes registrados en el sistema. Por favor, contacta al administrador.', 'warning')
+        
+    return render_template('empleado/dashboard.html', lotes=lotes)
 
 @empleado.route('/empleado/seleccionar_lote/<int:lote_id>', methods=['POST'])
 @login_required

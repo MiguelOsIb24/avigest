@@ -28,16 +28,24 @@ def login():
     if request.method == 'POST':
         documento = request.form.get('documento')
         contraseña = request.form.get('contraseña')
-
+        
         usuario = Usuario.query.filter_by(documento=documento).first()
         if usuario:
             if usuario.estado != 1:  # Verificar si el usuario está activo
                 flash('Tu cuenta está desactivada. Por favor, contacta al administrador.', 'danger')
                 return render_template('auth/login.html')
+                
             if usuario.check_password(contraseña):
                 login_user(usuario)
                 usuario.estado_en_linea = True  # Marcar usuario como en línea
                 usuario.ultima_conexion = datetime.now()  # Actualizar última conexión
+                
+                # Limpiar datos del lote en la sesión al iniciar sesión
+                if 'lote_id' in session:
+                    session.pop('lote_id')
+                if 'lote_nombre' in session:
+                    session.pop('lote_nombre')
+                
                 # Registrar el inicio de sesión
                 registro = RegistroConexiones(usuario_id=usuario.id, accion='inicio_sesion')
                 db.session.add(registro)
@@ -129,6 +137,13 @@ def logout():
     registro = RegistroConexiones(usuario_id=current_user.id, accion='cierre_sesion')
     db.session.add(registro)
     db.session.commit()
+    
+    # Limpiar datos del lote en la sesión
+    if 'lote_id' in session:
+        session.pop('lote_id')
+    if 'lote_nombre' in session:
+        session.pop('lote_nombre')
+        
     logout_user()  # Usamos Flask-Login para cerrar la sesión
     flash('Has cerrado sesión exitosamente', 'success')
     return redirect(url_for('auth.login'))
