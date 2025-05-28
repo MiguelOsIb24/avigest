@@ -179,7 +179,7 @@ def editar_peso_promedio(id):
         modulo='Gestión',
         submodulo='Peso Promedio',
         accion='Editar',
-        descripcion=f'Peso promedio actualizado para el lote {lote.nombre}. Nuevo peso: {peso_promedio}.'
+        descripcion=f'Peso promedio actualizado para el lote {Lote.nombre}. Nuevo peso: {peso_promedio}.'
     )
 
     flash("Registro de peso promedio actualizado correctamente.", "success")
