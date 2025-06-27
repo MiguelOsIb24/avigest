@@ -17,9 +17,11 @@ from datetime import datetime
 
 # Usar PDFReporteAvanzado en lugar de PDFReporteAvanzado para mantener consistencia
 class PDFReporteAvanzado(FPDF):
-    def __init__(self, titulo=None):
+    def __init__(self, titulo=None, fecha_hora_str=None, fecha_generacion_str=None):
         super().__init__()
         self.titulo = titulo
+        self.fecha_hora_str = fecha_hora_str
+        self.fecha_generacion_str = fecha_generacion_str
         # Colores - Esquema de azul corporativo
         self.color_primario = (0, 102, 204)      # Azul principal
         self.color_secundario = (51, 153, 255)   # Azul secundario 
@@ -42,7 +44,8 @@ class PDFReporteAvanzado(FPDF):
         # Fecha y hora actual en la esquina superior derecha
         self.set_font('Arial', 'I', 8)
         self.set_text_color(255, 255, 255)
-        fecha_actual = datetime.now().strftime('%d/%m/%Y %H:%M')
+        # Usar la fecha y hora de generación capturada
+        fecha_actual = self.fecha_hora_str if self.fecha_hora_str else datetime.now().strftime('%d/%m/%Y %H:%M')
         self.set_xy(self.w - 50, 2)
         self.cell(45, 8, fecha_actual, 0, 0, 'R')
         
@@ -79,7 +82,7 @@ class PDFReporteAvanzado(FPDF):
         self.cell(50, 5, 'AVIGEST - Sistema de Gestión Avícola', 0, 0, 'L')
         
         # Fecha de generación
-        fecha_gen = datetime.now().strftime('%d/%m/%Y')
+        fecha_gen = self.fecha_generacion_str if self.fecha_generacion_str else datetime.now().strftime('%d/%m/%Y')
         self.set_y(-8)
         self.set_x(self.w - 60)
         self.cell(50, 5, f'Generado: {fecha_gen}', 0, 0, 'R')
@@ -115,17 +118,23 @@ def generar_reporte_usuarios():
         Response: Archivo PDF generado como respuesta HTTP.
     """
     usuarios = Usuario.query.all()
-    
+
+    # Capturar la fecha y hora de generación una sola vez
+    fecha_hora_generacion = datetime.now()
+    fecha_generacion_str = fecha_hora_generacion.strftime('%d/%m/%Y')
+    hora_generacion_str = fecha_hora_generacion.strftime('%H:%M')
+    fecha_hora_str = fecha_hora_generacion.strftime('%d/%m/%Y %H:%M')
+
     # Crear instancia de PDFReporteAvanzado para consistencia con otros reportes
     pdf = PDFReporteAvanzado("Reporte de Usuarios Registrados")
     pdf.alias_nb_pages()  # Para numeración de páginas
     pdf.add_page()
-    
+
     # Información del reporte
     pdf.set_fill_color(pdf.color_terciario[0], pdf.color_terciario[1], pdf.color_terciario[2])
     pdf.set_draw_color(pdf.color_secundario[0], pdf.color_secundario[1], pdf.color_secundario[2])
     pdf.rect(10, pdf.get_y(), pdf.w - 20, 30, 'FD')
-    
+
     # Contenido del cuadro informativo
     pdf.set_xy(15, pdf.get_y() + 5)
     pdf.set_font("Arial", "B", 11)
@@ -138,7 +147,7 @@ def generar_reporte_usuarios():
     pdf.set_x(15)
     pdf.cell(0, 7, f"Total de usuarios: {len(usuarios)}", 0, 1)
     pdf.set_x(15)
-    pdf.cell(0, 7, f"Fecha de generación: {datetime.now().strftime('%d/%m/%Y')}", 0, 1)
+    pdf.cell(0, 7, f"Fecha de generación: {fecha_generacion_str}", 0, 1)
     pdf.set_x(15)
     pdf.cell(0, 7, f"Generado por: {current_user.nombre_usuario}", 0, 1)
     
@@ -362,7 +371,7 @@ def generar_reporte_usuarios():
             pdf.ln(10)
             pdf.set_x(pdf.w/2 - 60)
             pdf.set_font("Arial", "I", 8)
-            pdf.cell(120, 10, f"Reporte generado por {current_user.nombre_usuario} el {datetime.now().strftime('%d/%m/%Y')} a las {datetime.now().strftime('%H:%M')}", 0, 1, 'C')
+            pdf.cell(120, 10, f"Reporte generado por {current_user.nombre_usuario} el {fecha_generacion_str} a las {hora_generacion_str}", 0, 1, 'C')
     else:
         # Mensaje cuando no hay registros
         pdf.set_fill_color(pdf.color_terciario[0], pdf.color_terciario[1], pdf.color_terciario[2])

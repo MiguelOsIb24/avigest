@@ -18,10 +18,12 @@ from datetime import datetime
 
 
 class PDFReporteBase(FPDF):
-    def __init__(self, titulo=None, orientation='P', unit='mm', format='A4'):
+    def __init__(self, titulo=None, orientation='P', unit='mm', format='A4', fecha_hora_str=None, fecha_generacion_str=None):
         # Llamar al constructor de FPDF con los parámetros correctos
         super().__init__(orientation=orientation, unit=unit, format=format)
         self.titulo = titulo
+        self.fecha_hora_str = fecha_hora_str
+        self.fecha_generacion_str = fecha_generacion_str
         # Colores - Esquema de azul corporativo
         self.color_primario = (0, 102, 204)      # Azul principal
         self.color_secundario = (51, 153, 255)   # Azul secundario 
@@ -44,7 +46,7 @@ class PDFReporteBase(FPDF):
         # Fecha y hora actual en la esquina superior derecha
         self.set_font('Arial', 'I', 8)
         self.set_text_color(255, 255, 255)
-        fecha_actual = datetime.now().strftime('%d/%m/%Y %H:%M')
+        fecha_actual = self.fecha_hora_str if self.fecha_hora_str else datetime.now().strftime('%d/%m/%Y %H:%M')
         self.set_xy(self.w - 50, 2)
         self.cell(45, 8, fecha_actual, 0, 0, 'R')
         
@@ -82,7 +84,7 @@ class PDFReporteBase(FPDF):
         self.cell(50, 5, 'AVIGEST - Sistema de Gestión Avícola', 0, 0, 'L')
         
         # Fecha de generación
-        fecha_gen = datetime.now().strftime('%d/%m/%Y')
+        fecha_gen = self.fecha_generacion_str if self.fecha_generacion_str else datetime.now().strftime('%d/%m/%Y')
         self.set_y(-8)
         self.set_x(self.w - 60)
         self.cell(50, 5, f'Generado: {fecha_gen}', 0, 0, 'R')
@@ -179,8 +181,13 @@ def reporte_general_inventario():
     Retorna:
         Response: Archivo PDF generado como respuesta HTTP.
     """
+    # Capturar fecha y hora de generación
+    fecha_hora_generacion = datetime.now()
+    fecha_generacion_str = fecha_hora_generacion.strftime('%d/%m/%Y')
+    fecha_hora_str = fecha_hora_generacion.strftime('%d/%m/%Y %H:%M')
+    
     # Crear instancia de PDF mejorado
-    pdf = PDFReporteBase("Reporte General de Inventario")
+    pdf = PDFReporteBase("Reporte General de Inventario", fecha_hora_str=fecha_hora_str, fecha_generacion_str=fecha_generacion_str)
     pdf.alias_nb_pages()  # Para numeración de páginas
     pdf.add_page()
     
@@ -210,7 +217,7 @@ def reporte_general_inventario():
     pdf.set_x(30)
     pdf.cell(0, 8, f"Tipos de productos: Alimentos ({len(alimentos)}), Medicamentos ({len(medicamentos)}), Suministros ({len(suministros)})", 0, 1)
     pdf.set_x(30)
-    pdf.cell(0, 8, f"Fecha de generación: {datetime.now().strftime('%d/%m/%Y')}", 0, 1)
+    pdf.cell(0, 8, f"Fecha de generación: {fecha_generacion_str}", 0, 1)
     
     pdf.ln(10)
     
@@ -269,7 +276,7 @@ def reporte_general_inventario():
     pdf.ln(5)
     pdf.set_x(40)
     pdf.set_font("Arial", "I", 8)
-    pdf.cell(0, 10, f"Reporte generado por {current_user.nombre_usuario} el {datetime.now().strftime('%d/%m/%Y')} a las {datetime.now().strftime('%H:%M')}", 0, 1)
+    pdf.cell(0, 10, f"Reporte generado por {current_user.nombre_usuario} el {fecha_generacion_str} a las {fecha_hora_generacion.strftime('%H:%M')}", 0, 1)
     
     # Generar el PDF y enviarlo como respuesta
     buffer = BytesIO()
@@ -472,7 +479,7 @@ def reporte_general_modulo_gestion():
     lotes = Lote.query.all()
     
     # Crear instancia de PDF avanzado
-    pdf = PDFReporteBase("Reporte General del Módulo de Gestión")
+    pdf = PDFReporteBase("Reporte General del Módulo de Gestión", fecha_hora_str=fecha_hora_str, fecha_generacion_str=fecha_generacion_str)
     pdf.alias_nb_pages()  # Para numeración de páginas
     pdf.add_page()
     
@@ -494,7 +501,6 @@ def reporte_general_modulo_gestion():
     total_aves = sum(lote.cantidad_aves for lote in lotes if hasattr(lote, 'cantidad_aves') and lote.cantidad_aves)
     pdf.set_x(30)
     pdf.cell(0, 8, f"Total de aves: {total_aves:,}".replace(',', '.'), 0, 1)
-    
     pdf.set_x(30)
     pdf.cell(0, 8, f"Fecha de generación: {datetime.now().strftime('%d/%m/%Y')}", 0, 1)
     
@@ -801,7 +807,7 @@ def reporte_general_modulo_operativo():
     lotes = Lote.query.all()
     
     # Crear instancia de PDF mejorado
-    pdf = PDFReporteBase("Reporte General del Módulo Operativo")
+    pdf = PDFReporteBase("Reporte General del Módulo Operativo", fecha_hora_str=fecha_hora_str, fecha_generacion_str=fecha_generacion_str)
     pdf.alias_nb_pages()  # Para numeración de páginas
     pdf.add_page()
     
@@ -1163,9 +1169,14 @@ def reporte_global_completo():
     from avigest.models import Asignaciones
 
     lotes = Lote.query.all()
+
+    # Capturar fecha y hora de generación una sola vez
+    fecha_hora_generacion = datetime.now()
+    fecha_generacion_str = fecha_hora_generacion.strftime('%d/%m/%Y')
+    fecha_hora_str = fecha_hora_generacion.strftime('%d/%m/%Y %H:%M')
     
     # Crear instancia de PDF avanzado
-    pdf = PDFReporteBase("Reporte Global Completo de Lotes")
+    pdf = PDFReporteBase("Reporte Global Completo de Lotes", fecha_hora_str=fecha_hora_str, fecha_generacion_str=fecha_generacion_str)
     pdf.alias_nb_pages()  # Para numeración de páginas
     pdf.add_page()
     
@@ -1185,7 +1196,7 @@ def reporte_global_completo():
     pdf.set_x(15)
     pdf.cell(0, 7, f"Total de lotes: {len(lotes)}", 0, 1)
     pdf.set_x(15)
-    pdf.cell(0, 7, f"Fecha de generación: {datetime.now().strftime('%d/%m/%Y')}", 0, 1)
+    pdf.cell(0, 7, f"Fecha de generación: {fecha_generacion_str}", 0, 1)
     pdf.set_x(15)
     pdf.cell(0, 7, f"Este reporte incluye información completa de gestión y operación.", 0, 1)
     
@@ -1352,11 +1363,11 @@ def reporte_global_completo():
                 producto = getattr(m.inventario, 'nombre', 'N/A')
                 
                 # Formato de fecha con manejo seguro
-                if hasattr(m, 'fecha_asignacion') and m.fecha_asignacion:
-                    if hasattr(m.fecha_asignacion, 'strftime'):
-                        fecha = m.fecha_asignacion.strftime('%d/%m/%Y')
+                if hasattr(a, 'fecha_asignacion') and a.fecha_asignacion:
+                    if hasattr(a.fecha_asignacion, 'strftime'):
+                        fecha = a.fecha_asignacion.strftime('%d/%m/%Y')
                     else:
-                        fecha = str(m.fecha_asignacion)
+                        fecha = str(a.fecha_asignacion)
                 else:
                     fecha = "N/A"
                 
@@ -1398,7 +1409,7 @@ def reporte_global_completo():
                         pdf.set_fill_color(pdf.color_terciario[0], pdf.color_terciario[1], pdf.color_terciario[2])
                     else:
                         pdf.set_fill_color(255, 255, 255)
-                        
+                
                 # Dibujar celdas con colores alternados
                 x_start = pdf.get_x()
                 y_start = pdf.get_y()
@@ -1615,7 +1626,7 @@ def reporte_general_todos():
         Response: Archivo PDF generado como respuesta HTTP.
     """
     # Crear instancia de PDF avanzado
-    pdf = PDFReporteBase("Reporte General de Inventario Completo")
+    pdf = PDFReporteBase("Reporte General de Inventario Completo", fecha_hora_str=fecha_hora_str, fecha_generacion_str=fecha_generacion_str)
     pdf.alias_nb_pages()  # Para numeración de páginas
     pdf.add_page()
     

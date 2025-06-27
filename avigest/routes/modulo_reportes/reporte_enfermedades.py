@@ -16,9 +16,11 @@ from avigest.models import Lote, Enfermedades
 from datetime import datetime
 
 class PDFReporteAvanzado(FPDF):
-    def __init__(self, titulo=None):
+    def __init__(self, titulo=None, fecha_hora_str=None, fecha_generacion_str=None):
         super().__init__()
         self.titulo = titulo
+        self.fecha_hora_str = fecha_hora_str
+        self.fecha_generacion_str = fecha_generacion_str
         # Colores - Esquema de azul corporativo
         self.color_primario = (0, 102, 204)      # Azul principal
         self.color_secundario = (51, 153, 255)   # Azul secundario 
@@ -33,52 +35,43 @@ class PDFReporteAvanzado(FPDF):
         self.image('avigest/static/images/marcaagua.png', x=15, y=50, w=200, h=0)
         if hasattr(self, 'set_alpha'):
             self.set_alpha(1)
-        
         # Barra superior azul
         self.set_fill_color(self.color_primario[0], self.color_primario[1], self.color_primario[2])
         self.rect(0, 0, self.w, 12, 'F')
-        
         # Fecha y hora actual en la esquina superior derecha
         self.set_font('Arial', 'I', 8)
         self.set_text_color(255, 255, 255)
-        fecha_actual = datetime.now().strftime('%d/%m/%Y %H:%M')
+        fecha_actual = self.fecha_hora_str if self.fecha_hora_str else datetime.now().strftime('%d/%m/%Y %H:%M')
         self.set_xy(self.w - 50, 2)
         self.cell(45, 8, fecha_actual, 0, 0, 'R')
-        
         # Usuario que generó el reporte
         self.set_xy(10, 2)
         self.cell(90, 8, f'Usuario: {current_user.nombre_usuario}', 0, 0, 'L')
-        
         # Título del reporte
         self.set_y(20)
         self.set_font("Arial", "B", 18)
         self.set_text_color(self.color_primario[0], self.color_primario[1], self.color_primario[2])
         self.cell(0, 15, self.titulo, 0, 1, 'C')
-        
         # Línea separadora
         self.set_draw_color(self.color_secundario[0], self.color_secundario[1], self.color_secundario[2])
         self.line(30, 38, self.w - 30, 38)
-        
         self.ln(5)  # Espacio después del título
 
     def footer(self):
         # Barra inferior azul
         self.set_fill_color(self.color_primario[0], self.color_primario[1], self.color_primario[2])
         self.rect(0, self.h - 12, self.w, 12, 'F')
-        
         # Número de página
         self.set_y(-8)
         self.set_font('Arial', '', 8)
         self.set_text_color(255, 255, 255)
         self.cell(0, 5, f'Página {self.page_no()} / {{nb}}', 0, 0, 'C')
-        
         # Texto del pie
         self.set_y(-8)
         self.set_x(10)
         self.cell(50, 5, 'AVIGEST - Sistema de Gestión Avícola', 0, 0, 'L')
-        
         # Fecha de generación
-        fecha_gen = datetime.now().strftime('%d/%m/%Y')
+        fecha_gen = self.fecha_generacion_str if self.fecha_generacion_str else datetime.now().strftime('%d/%m/%Y')
         self.set_y(-8)
         self.set_x(self.w - 60)
         self.cell(50, 5, f'Generado: {fecha_gen}', 0, 0, 'R')
@@ -189,9 +182,14 @@ def generar_reporte_enfermedades(lote_id):
     """
     lote = Lote.query.get_or_404(lote_id)
     enfermedades = Enfermedades.query.filter_by(lote_id=lote_id).order_by(Enfermedades.fecha).all()
-    
+
+    # Capturar la fecha y hora de generación una sola vez
+    fecha_hora_generacion = datetime.now()
+    fecha_generacion_str = fecha_hora_generacion.strftime('%d/%m/%Y')
+    fecha_hora_str = fecha_hora_generacion.strftime('%d/%m/%Y %H:%M')
+
     # Crear instancia de PDF avanzado
-    pdf = PDFReporteAvanzado(f"Reporte de Enfermedades - Lote: {lote.nombre}")
+    pdf = PDFReporteAvanzado(f"Reporte de Enfermedades - Lote: {lote.nombre}", fecha_hora_str=fecha_hora_str, fecha_generacion_str=fecha_generacion_str)
     pdf.alias_nb_pages()  # Para numeración de páginas
     pdf.add_page()
     

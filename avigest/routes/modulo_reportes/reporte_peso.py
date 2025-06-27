@@ -17,9 +17,11 @@ from datetime import datetime
 import statistics
 
 class PDFReporteAvanzado(FPDF):
-    def __init__(self, titulo=None):
+    def __init__(self, titulo=None, fecha_hora_str=None, fecha_generacion_str=None):
         super().__init__()
         self.titulo = titulo
+        self.fecha_hora_str = fecha_hora_str
+        self.fecha_generacion_str = fecha_generacion_str
         # Colores - Esquema de azul corporativo
         self.color_primario = (0, 102, 204)      # Azul principal
         self.color_secundario = (51, 153, 255)   # Azul secundario 
@@ -42,7 +44,7 @@ class PDFReporteAvanzado(FPDF):
         # Fecha y hora actual en la esquina superior derecha
         self.set_font('Arial', 'I', 8)
         self.set_text_color(255, 255, 255)
-        fecha_actual = datetime.now().strftime('%d/%m/%Y %H:%M')
+        fecha_actual = self.fecha_hora_str if self.fecha_hora_str else datetime.now().strftime('%d/%m/%Y %H:%M')
         self.set_xy(self.w - 50, 2)
         self.cell(45, 8, fecha_actual, 0, 0, 'R')
         
@@ -79,7 +81,7 @@ class PDFReporteAvanzado(FPDF):
         self.cell(50, 5, 'AVIGEST - Sistema de Gestión Avícola', 0, 0, 'L')
         
         # Fecha de generación
-        fecha_gen = datetime.now().strftime('%d/%m/%Y')
+        fecha_gen = self.fecha_generacion_str if self.fecha_generacion_str else datetime.now().strftime('%d/%m/%Y')
         self.set_y(-8)
         self.set_x(self.w - 60)
         self.cell(50, 5, f'Generado: {fecha_gen}', 0, 0, 'R')
@@ -190,7 +192,10 @@ def generar_reporte_peso_promedio(lote_id):
     registros = PesoPromedio.query.filter_by(lote_id=lote.id).order_by(PesoPromedio.fecha_registro).all()
 
     # Crear instancia de PDF avanzado
-    pdf = PDFReporteAvanzado(f"Reporte de Peso Promedio - Lote: {lote.nombre}")
+    fecha_hora_generacion = datetime.now()
+    fecha_generacion_str = fecha_hora_generacion.strftime('%d/%m/%Y')
+    fecha_hora_str = fecha_hora_generacion.strftime('%d/%m/%Y %H:%M')
+    pdf = PDFReporteAvanzado(f"Reporte de Peso Promedio - Lote: {lote.nombre}", fecha_hora_str=fecha_hora_str, fecha_generacion_str=fecha_generacion_str)
     pdf.alias_nb_pages()
     pdf.add_page()
     
